@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GaadiDesk</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0c1118; --panel:#141b26; --panel2:#1b2432; --line:#273244; --text:#e7edf6; --mute:#8b9ab0;
+  --ticket:#22c55e; --sop:#38bdf8; --ask:#a78bfa; --hold:#fb923c; --ign:#7d8ba1; --bad:#f87171; --warn:#facc15;
+  --mono: ui-monospace, "JetBrains Mono", Menlo, monospace;
+}
+*{box-sizing:border-box} html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header h1{font-size:16px;margin:0;letter-spacing:.02em}
+header .sp{flex:1}
+.badge{font:12px var(--mono);padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.badge.arm{border-color:var(--bad);color:var(--bad)}
+select,button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--sop)} button.go{border-color:var(--ticket);color:var(--ticket)} button.no{border-color:var(--bad);color:var(--bad)}
+:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:300px 1.2fr 1fr;gap:1px;background:var(--line)}
+.pane{background:var(--bg);min-height:0;display:flex;flex-direction:column}
+.pane h2{margin:0;padding:8px 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);background:var(--panel);border-bottom:1px solid var(--line)}
+.scroll{overflow:auto;padding:10px 12px;flex:1;min-height:0}
+.right{display:grid;grid-template-rows:1fr 1fr;gap:1px;background:var(--line);min-height:0}
+.inc{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c,var(--ign));border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.inc.sel{background:var(--panel2);border-color:var(--c,var(--sop))}
+.inc .t{font-size:13px;margin-bottom:4px;overflow-wrap:anywhere}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:11px var(--mono);padding:1px 7px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}
+.chip.act{color:var(--c);border-color:var(--c)}
+.bubble{max-width:92%;padding:7px 10px;border-radius:10px;margin:4px 0;background:var(--panel2);overflow-wrap:anywhere;white-space:pre-wrap}
+.bubble.bot{margin-left:auto;background:#12372a}
+.bubble small{display:block;color:var(--mute);font-size:11px;margin-bottom:2px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.step{font-family:var(--mono);color:var(--mute)}
+.model{font-family:var(--mono);font-size:12px}
+.bar{height:8px;background:var(--panel2);border-radius:4px;position:relative;overflow:hidden;min-width:80px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--sop)}
+.bar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--warn)}
+.sec{margin:12px 0 6px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.reason{font-size:12px;color:var(--mute)}
+pre{margin:0;font:12px/1.4 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.tabs{display:flex;gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;border-radius:0;background:var(--panel);color:var(--mute);padding:8px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--text);box-shadow:inset 0 -2px var(--sop)}
+.act-row{border:1px solid var(--line);border-left:4px solid var(--hold);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--panel)}
+.act-row .btns{display:flex;gap:8px;margin-top:6px}
+.tk{border:1px solid var(--line);border-left:4px solid var(--ticket);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--panel)}
+footer{padding:6px 16px;border-top:1px solid var(--line);background:var(--panel);font:12px var(--mono);color:var(--mute)}
+.banner{background:#3b1d1d;color:#fecaca;padding:6px 16px;display:none}
+@media (max-width:1000px){main{grid-template-columns:1fr;grid-auto-rows:minmax(320px,auto)} body{height:auto}}
+</style>
+</head>
+<body>
+<div class="banner" id="banner" role="alert"></div>
+<header>
+  <h1>GaadiDesk <span class="badge">Fleet Portal support triage</span></h1>
+  <span class="badge" id="health">health: ...</span>
+  <span class="sp"></span>
+  <label for="arm" class="badge">ablation arm</label>
+  <select id="arm" aria-label="Ablation arm">
+    <option>full</option><option>no_rerank</option><option>no_decide</option><option>decide_on_gloss</option><option>no_ocr_fix</option><option>no_portal_rules</option>
+  </select>
+</header>
+<main>
+  <section class="pane" aria-label="Incident feed"><h2>Incident feed</h2><div class="scroll" id="feed"></div></section>
+  <section class="pane" aria-label="SIE trace"><h2>SIE trace and evidence</h2><div class="scroll" id="trace"><p class="reason">Select an incident.</p></div></section>
+  <div class="right">
+    <section class="pane" aria-label="Decision JSON"><h2>Decision record (JSON) <button id="copy" style="float:right;padding:1px 8px">Copy</button></h2><div class="scroll"><pre id="json">Select an incident.</pre></div></section>
+    <section class="pane" aria-label="Approvals and tickets">
+      <div class="tabs" role="tablist"><button role="tab" id="tab-ap" aria-selected="true">Approvals inbox</button><button role="tab" id="tab-tk" aria-selected="false">Ticket board</button></div>
+      <div class="scroll" id="side"></div>
+    </section>
+  </div>
+</main>
+<footer id="ledger">SIE ledger: ...</footer>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ACTCOL = {raise_ticket:"var(--ticket)", reply_sop:"var(--sop)", ask_clarification:"var(--ask)", hold_for_approval:"var(--hold)", ignore:"var(--ign)"};
+const FMT = {text:"txt", image:"img", document:"pdf", audio:"voice"};
+let sel = null, tab = "ap", lastRec = null;
+
+async function j(url, opt) { const r = await fetch(url, opt); if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }
+
+async function loadFeed() {
+  const rows = await j("/api/incidents?limit=60");
+  $("#feed").innerHTML = rows.map(r => {
+    const c = ACTCOL[r.action] || "var(--ign)";
+    const chips = [(r.formats || []).map(f => FMT[f] || f).join(" "), r.language, r.rule_id, r.ticket_id, r.arm && r.arm !== "full" ? "arm:" + r.arm : ""]
+      .filter(Boolean).map((x, i) => `<span class="chip ${i === 2 ? "act" : ""}" style="--c:${c}">${esc(x)}</span>`).join("");
+    return `<button class="inc ${r.incident_id === sel ? "sel" : ""}" style="--c:${c}" data-id="${esc(r.incident_id)}">
+      <div class="t"><b>${esc(r.sender)}</b>: ${esc(r.first_text_masked || "(media)")}</div>
+      <div class="chips"><span class="chip">${esc(r.status)}</span>${chips}</div></button>`;
+  }).join("") || '<p class="reason">No incidents yet. Run a scenario in the simulator at :8090.</p>';
+  document.querySelectorAll(".inc").forEach(b => b.onclick = () => { sel = b.dataset.id; loadIncident(); loadFeed(); });
+}
+
+function pct(v) { return (Math.max(0, Math.min(1, v)) * 100).toFixed(0) + "%"; }
+function bars(probs, thr) {
+  return Object.entries(probs || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+    `<tr><td>${esc(k)}</td><td style="width:50%"><div class="bar"><i style="width:${pct(v)}"></i>${thr ? `<b style="left:${pct(thr)}"></b>` : ""}</div></td><td class="n">${v.toFixed(2)}</td></tr>`).join("");
+}
+
+async function loadIncident() {
+  if (!sel) return;
+  const [inc, trace] = await Promise.all([j("/api/incidents/" + encodeURIComponent(sel)), j("/api/traces/" + encodeURIComponent(sel)).catch(() => [])]);
+  const rec = inc.decision_record; lastRec = rec;
+  let h = "";
+  h += '<div class="sec">Group chat</div>' + (inc.messages || []).map(m =>
+    `<div class="bubble"><small>${esc(m.sender_name || m.sender_id)} · ${esc(m.type)}</small>${esc(m.text || "(media)")}</div>`).join("");
+  if (rec && rec.reply) h += `<div class="bubble bot"><small>GaadiDesk (${esc(rec.reply.language)})</small>${esc(rec.reply.text)}</div>`;
+  if (rec) {
+    h += `<div class="sec">Decision</div><div><span class="chip act" style="--c:${ACTCOL[rec.decision.action] || "var(--ign)"}">${esc(rec.decision.rule_id)}</span>
+      <span class="chip">${esc(rec.decision.action)}</span><span class="chip">${esc(rec.decision.risk_tier)}</span>
+      ${rec.decision.overrode_planner ? '<span class="chip" style="color:var(--warn)">overrode planner</span>' : ""}</div>
+      <p style="margin:6px 0">${esc(rec.decision.explanation)}</p>`;
+    if (rec.match && rec.match.length) {
+      h += '<div class="sec">Match candidates</div><table><tr><th>query</th><th>status</th><th>best</th><th>conf</th><th>why</th></tr>' +
+        rec.match.map(m => `<tr><td class="model">${esc(m.query)}</td><td>${esc(m.status)}</td><td>${esc(m.best ? m.best.display : "none")}</td>
+          <td class="n">${m.best ? m.best.confidence.toFixed(2) : "-"}</td><td class="reason">${esc((m.best ? m.best.reasons : []).join("; "))}${m.alternatives && m.alternatives[0] ? " | runner-up " + esc(m.alternatives[0].display) + " " + m.alternatives[0].confidence.toFixed(2) : ""}</td></tr>`).join("") + "</table>";
+    }
+    if (rec.classification) {
+      const c = rec.classification;
+      h += `<div class="sec">Decide: bug or how-to (${esc(c.model)})</div><table>${bars(c.kind_probs, 0.5)}</table>
+        <div class="sec">Module: ${esc(c.module)}</div><table>${bars(c.module_probs, 0.45)}</table>`;
+    }
+    if (rec.sop && rec.sop.hits && rec.sop.hits.length) {
+      h += '<div class="sec">SOP retrieval (dense / sparse / rerank)</div><table>' + rec.sop.hits.map(x =>
+        `<tr><td class="model">${esc(x.chunk_id)}</td><td>${esc(x.title)}</td><td class="n">${x.dense.toFixed(2)} / ${x.sparse.toFixed(2)} / ${x.rerank == null ? "-" : x.rerank.toFixed(2)}</td></tr>`).join("") + "</table>";
+    }
+  }
+  h += '<div class="sec">SIE and model calls</div><table><tr><th>step</th><th>model</th><th>ms</th><th>credits</th><th>status</th></tr>' +
+    trace.map(t => `<tr><td class="step">${esc(t.step)}</td><td class="model">${esc(t.model || t.provider)}<div class="reason">${esc(t.output_summary || "")}</div></td>
+      <td class="n">${Math.round(t.latency_ms)}</td><td class="n">${t.credits == null ? "-" : t.credits}</td><td>${esc(t.status)}</td></tr>`).join("") + "</table>";
+  $("#trace").innerHTML = h;
+  $("#json").textContent = rec ? JSON.stringify(rec, null, 2) : "Incident still processing...";
+}
+
+async function loadSide() {
+  if (tab === "ap") {
+    const rows = await j("/api/approvals");
+    $("#side").innerHTML = rows.map(a => `<div class="act-row"><b>${esc(a.action_type)}</b> <span class="chip">${esc(a.status)}</span> <span class="chip">${esc(a.rule_id)}</span>
+      <div>${a.amount_inr ? "Rs " + a.amount_inr + " · " : ""}${esc(a.explanation)}</div><div class="reason">${esc(JSON.stringify(a.args))}</div>
+      ${a.status === "PENDING" ? `<div class="btns"><button class="go" data-a="${esc(a.action_id)}" data-op="approve">Approve as Neha</button><button class="no" data-a="${esc(a.action_id)}" data-op="reject">Reject</button></div>` : `<div class="reason">${esc(a.decided_by || "")} ${esc(JSON.stringify(a.execution_result || ""))}</div>`}</div>`).join("") || '<p class="reason">Nothing waiting for approval.</p>';
+    document.querySelectorAll("[data-op]").forEach(b => b.onclick = async () => {
+      const body = JSON.stringify({approver_id: "ops_neha", note: "approved in UI", reason: "rejected in UI"});
+      try { await j(`/api/approvals/${b.dataset.a}/${b.dataset.op}`, {method: "POST", headers: {"content-type": "application/json"}, body}); } catch (e) { alert(e.message); }
+      loadSide(); loadFeed();
+    });
+  } else {
+    const rows = await j("/api/tickets");
+    $("#side").innerHTML = rows.map(t => `<div class="tk"><b>${esc(t.ticket_id)}</b> <span class="chip">${esc(t.pod)}</span> <span class="chip">${esc(t.severity)}</span> <span class="chip">${esc(t.status)}</span>
+      <div>${esc(t.title)}</div><div class="reason">${(t.reporters || []).length} reporter(s) · ${esc((t.entity_refs || []).join(", "))}${t.error_code ? " · " + esc(t.error_code) : ""}</div></div>`).join("") || '<p class="reason">No tickets yet.</p>';
+  }
+}
+
+async function loadMeta() {
+  try {
+    const [h, l] = await Promise.all([j("/healthz"), j("/api/sie/ledger")]);
+    $("#health").textContent = `sie: ${h.sie} · portal: ${h.portal} · tickets: ${h.ticketing}`;
+    $("#banner").style.display = h.sie === "fatal" ? "block" : "none"; $("#banner").textContent = "SIE key problem: new incidents are paused.";
+    const t = l.totals || {};
+    $("#ledger").textContent = `${t.calls || 0} SIE calls · ${((t.ms || 0) / 1000).toFixed(1)} s · ${(t.credits || 0).toFixed(4)} credits · arm: ${h.arm || "full"}`;
+    $("#arm").value = h.arm || "full";
+  } catch (e) { $("#health").textContent = "health: unreachable"; }
+}
+
+$("#arm").onchange = async e => { await j("/api/ablation", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({arm: e.target.value})}); loadMeta(); };
+$("#copy").onclick = async () => { try { await navigator.clipboard.writeText($("#json").textContent); $("#copy").textContent = "Copied"; } catch (e) { $("#copy").textContent = "Select and copy"; } setTimeout(() => $("#copy").textContent = "Copy", 1500); };
+function setTab(t) { tab = t; $("#tab-ap").setAttribute("aria-selected", t === "ap"); $("#tab-tk").setAttribute("aria-selected", t === "tk"); loadSide(); }
+$("#tab-ap").onclick = () => setTab("ap"); $("#tab-tk").onclick = () => setTab("tk");
+
+async function tick() { try { await Promise.all([loadFeed(), loadSide(), loadMeta(), sel ? loadIncident() : null]); } catch (e) {} }
+tick(); setInterval(tick, 2000);
+</script>
+</body>
+</html>

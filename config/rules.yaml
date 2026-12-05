@@ -10,7 +10,7 @@ thresholds:
   module_margin: 0.10
   shield_instructs_bot: 0.70  # R14
   tau_sop: 0.50               # SOP answerable if top rerank >= tau_sop ... (calibrate!)
-  delta_sop: 0.05             # ... and top - third >= delta_sop
+  delta_sop: 0.0              # calibrated live: several chunks of one SOP all score ~1.0, so the gap is not informative
   dedupe_cosine: 0.85
   dedupe_window_h: 72
   incident_reporters: 3       # R15: distinct reporters ...

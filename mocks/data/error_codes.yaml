@@ -1,0 +1,29 @@
+# Synthetic Fleet Portal error-code catalogue (spec 10.3). kind_hint: bug | user_error | ambiguous.
+- code: ASN-409
+  title: "Vehicle already mapped"
+  module: assignment
+  kind_hint: ambiguous          # bug if the mapped driver is inactive; user_error if the active mapping is legit
+  portal_check: "active_assignment.driver.status"
+  sop: SOP-ASN-02
+- code: ASN-423
+  title: "Vehicle under maintenance"
+  module: assignment
+  kind_hint: user_error         # R05: expected while an open work order exists
+  portal_check: "open_work_orders > 0"
+  sop: SOP-ASN-03
+- {code: VEH-422, title: "Chassis number invalid", module: vehicle_creation, kind_hint: ambiguous, sop: SOP-VEH-01}
+- {code: VEH-409, title: "Registration number already exists", module: vehicle_creation, kind_hint: bug, sop: SOP-VEH-01}
+- {code: VEH-400, title: "Invalid registration format", module: vehicle_creation, kind_hint: bug, note: "BH/temporary formats wrongly rejected", sop: SOP-VEH-02}
+- {code: DRV-409, title: "Driver with this phone exists", module: driver_creation, kind_hint: user_error, sop: SOP-DRV-01}
+- {code: ONB-429, title: "OTP limit reached, retry after 30 min", module: onboarding, kind_hint: user_error, portal_check: "onboarding.otp_attempts_24h >= 3", sop: SOP-ONB-01}
+- {code: ONB-504, title: "OTP gateway timeout", module: onboarding, kind_hint: bug, sop: SOP-ONB-01}
+- {code: KYC-500, title: "Verification service error", module: documents_kyc, kind_hint: bug, sop: SOP-KYC-01}
+- {code: KYC-412, title: "Document pending manual review", module: documents_kyc, kind_hint: user_error, sop: SOP-KYC-01}
+- {code: DOC-413, title: "File too large (max 5 MB)", module: documents_kyc, kind_hint: user_error, sop: SOP-DOC-01}
+- {code: DOC-415, title: "Unsupported file type", module: documents_kyc, kind_hint: user_error, sop: SOP-DOC-01}
+- {code: MNT-409, title: "Work order already open", module: maintenance, kind_hint: user_error, sop: SOP-MNT-01}
+- {code: MNT-422, title: "Invoice amount mismatch", module: maintenance, kind_hint: bug, sop: SOP-MNT-02}
+- {code: PAY-500, title: "Settlement computation failed", module: payouts, kind_hint: bug, sop: SOP-PAY-01}
+- {code: AUTH-401, title: "Session expired", module: access_app, kind_hint: user_error, sop: SOP-ACC-01}
+- {code: GEN-500, title: "Something went wrong", module: access_app, kind_hint: bug, sop: SOP-GEN-01}
+- {code: VEH-202, title: "Vehicle pending approval", module: vehicle_creation, kind_hint: user_error, sop: SOP-VEH-03}

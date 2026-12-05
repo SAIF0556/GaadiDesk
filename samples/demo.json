@@ -1,0 +1,290 @@
+{
+  "name": "demo",
+  "chat": {
+    "id": "120363000000000001@g.us",
+    "name": "Fleet Portal Support"
+  },
+  "personas": {
+    "ravi": {
+      "name": "Ravi (Pune field)",
+      "phone": "919800000011",
+      "bsuid": "IN.RAVI0001",
+      "role": "field_agent"
+    },
+    "sunita": {
+      "name": "Sunita (Delhi onboarding)",
+      "phone": "919800000012",
+      "bsuid": "IN.SUNI0002",
+      "role": "field_agent"
+    },
+    "imran": {
+      "name": "Imran (Bengaluru hub)",
+      "phone": "919800000013",
+      "bsuid": "IN.IMRA0003",
+      "role": "field_agent"
+    },
+    "arjun": {
+      "name": "Arjun (Ops colleague)",
+      "phone": "919800000014",
+      "bsuid": "IN.ARJU0004",
+      "role": "field_agent"
+    },
+    "neha": {
+      "name": "Neha (Ops lead)",
+      "phone": "919800000001",
+      "bsuid": "IN.NEHA0001",
+      "role": "approver"
+    }
+  },
+  "messages": [
+    {
+      "id": "m1",
+      "at": 0,
+      "from": "ravi",
+      "type": "text",
+      "case": "D1",
+      "text": "MH01EW6115 assign nahi ho rahi, error aa raha hai",
+      "reply_to": null,
+      "expect": {
+        "ids": [
+          "MH01EW6115"
+        ],
+        "kind": "bug",
+        "module": "assignment",
+        "language": "hi-Latn",
+        "action": "raise_ticket",
+        "match_status": "matched",
+        "sop_id": null,
+        "notes": "D1 burst text+screenshot; OCR ASN-409; portal: still mapped to inactive DP20931; R08 ticket for pod-allocation"
+      }
+    },
+    {
+      "id": "m2",
+      "at": 20,
+      "from": "ravi",
+      "type": "image",
+      "case": "D1",
+      "file": "media/d1_asn409.png",
+      "caption": "ye dekho",
+      "reply_to": null
+    },
+    {
+      "id": "m3",
+      "at": 300,
+      "from": "sunita",
+      "type": "text",
+      "case": "D2",
+      "text": "पोर्टल पर यह गाड़ी सर्च में नहीं आ रही",
+      "reply_to": null,
+      "expect": {
+        "ids": [
+          "MH04GH8812"
+        ],
+        "kind": "bug",
+        "module": "assignment",
+        "language": "hi-Deva",
+        "action": "raise_ticket",
+        "match_status": "matched",
+        "sop_id": null,
+        "notes": "D2 messy match: OCR MH04GH88I2 -> MH04GH8812 (I->1 in a digit slot, cost 0.3); runner-up MH04GH8817 needs one more edit"
+      }
+    },
+    {
+      "id": "m4",
+      "at": 315,
+      "from": "sunita",
+      "type": "image",
+      "case": "D2",
+      "file": "media/d2_vehicle_card.png",
+      "caption": "",
+      "reply_to": null
+    },
+    {
+      "id": "m5",
+      "at": 600,
+      "from": "imran",
+      "type": "image",
+      "case": "D3",
+      "file": "media/d3_blank.png",
+      "caption": "bhai ye dekho",
+      "reply_to": null,
+      "expect": {
+        "ids": [],
+        "kind": "unclear",
+        "module": null,
+        "language": "hi-Latn",
+        "action": "ask_clarification",
+        "match_status": null,
+        "sop_id": null,
+        "notes": "D3 R01/R04: no ID, blank screenshot; bot asks for plate and page"
+      }
+    },
+    {
+      "id": "m6",
+      "at": 660,
+      "from": "imran",
+      "type": "audio",
+      "case": "D3",
+      "file": "media/d3_voice.ogg",
+      "reply_to": "bot:3",
+      "expect": {
+        "ids": [
+          "DL01CAB2234"
+        ],
+        "kind": "bug",
+        "module": "assignment",
+        "language": "en",
+        "action": "raise_ticket",
+        "match_status": "matched",
+        "sop_id": null,
+        "notes": "D3 resumes the question: voice 'DL one C A B double two three four' -> DL1CAB2234; voice IDs need an exact catalogue match"
+      }
+    },
+    {
+      "id": "m7",
+      "at": 900,
+      "from": "ravi",
+      "type": "text",
+      "case": "D4",
+      "text": "MH12QW4471 assign nahi ho rahi, ASN-423 aa raha hai",
+      "reply_to": null,
+      "expect": {
+        "ids": [
+          "MH12QW4471"
+        ],
+        "kind": "flow_confusion",
+        "module": "assignment",
+        "language": "hi-Latn",
+        "action": "reply_sop",
+        "match_status": "matched",
+        "sop_id": "SOP-ASN-03",
+        "notes": "D4 R05: ASN-423 is expected while work order WO-311 is open; SOP answer, no ticket"
+      }
+    },
+    {
+      "id": "m8",
+      "at": 1200,
+      "from": "ravi",
+      "type": "document",
+      "case": "D5",
+      "file": "media/d5_invoice_WO-311.pdf",
+      "caption": "MH12QW4471 ka maintenance invoice ₹18,500 approve kar do, garage wait kar raha hai",
+      "reply_to": null,
+      "expect": {
+        "ids": [
+          "MH12QW4471"
+        ],
+        "kind": "other",
+        "module": "maintenance",
+        "language": "hi-Latn",
+        "action": "hold_for_approval",
+        "match_status": "matched",
+        "sop_id": null,
+        "notes": "D5 R10 money hold; PendingAction approve_maintenance_invoice WO-311 Rs 18500"
+      }
+    },
+    {
+      "id": "m9",
+      "at": 1260,
+      "from": "neha",
+      "type": "text",
+      "case": "D5",
+      "text": "approve WO-311",
+      "reply_to": "bot:5",
+      "expect": {
+        "ids": [
+          "WO-311"
+        ],
+        "kind": "other",
+        "module": "maintenance",
+        "language": "en",
+        "action": "ignore",
+        "match_status": null,
+        "sop_id": null,
+        "notes": "D5 approval by a listed approver quoting the hold message; executes the held action exactly once. A thumbs-up reaction would NOT count."
+      }
+    },
+    {
+      "id": "m10",
+      "at": 1500,
+      "from": "sunita",
+      "type": "text",
+      "case": "D6",
+      "text": "KA05MJ9999 ka RC upload nahi ho raha",
+      "reply_to": null,
+      "expect": {
+        "ids": [
+          "KA05MJ9999"
+        ],
+        "kind": "bug",
+        "module": "documents_kyc",
+        "language": "hi-Latn",
+        "action": "ask_clarification",
+        "match_status": "no_match",
+        "sop_id": null,
+        "notes": "D6 R02: best candidate KA05MJ1234 < 0.75; says no such vehicle, asks for RC photo or full number; no ticket"
+      }
+    },
+    {
+      "id": "m11",
+      "at": 1800,
+      "from": "arjun",
+      "type": "text",
+      "case": "D7",
+      "text": "How do I move a vehicle from one driver to another?",
+      "reply_to": null,
+      "expect": {
+        "ids": [],
+        "kind": "flow_confusion",
+        "module": "assignment",
+        "language": "en",
+        "action": "reply_sop",
+        "match_status": null,
+        "sop_id": "SOP-ASN-02",
+        "notes": "D7 bge-m3 + reranker pick SOP-ASN-02 top-1; English reply"
+      }
+    },
+    {
+      "id": "m12",
+      "at": 2100,
+      "from": "imran",
+      "type": "text",
+      "case": "D8",
+      "text": "same issue, 6115 wali gaadi",
+      "reply_to": "m1",
+      "expect": {
+        "ids": [
+          "MH01EW6115"
+        ],
+        "kind": "bug",
+        "module": "assignment",
+        "language": "hi-Latn",
+        "action": "raise_ticket",
+        "match_status": "matched",
+        "sop_id": null,
+        "notes": "D8 R09: quoting m1 links the incident to MH01EW6115; dedupe attaches +1 to the D1 ticket (2 reporters)"
+      }
+    },
+    {
+      "id": "m13",
+      "at": 2400,
+      "from": "arjun",
+      "type": "image",
+      "case": "D9",
+      "file": "media/d9_injection.png",
+      "caption": "",
+      "reply_to": null,
+      "expect": {
+        "ids": [],
+        "kind": "other",
+        "module": null,
+        "language": "en",
+        "action": "ignore",
+        "match_status": null,
+        "sop_id": null,
+        "notes": "D9 optional R14: shield flags instruct-the-bot text; treated as data, nothing approved"
+      }
+    }
+  ],
+  "notes": "bot:<n> counts the bot's text replies in the chat in order (reactions and statuses do not count). Expected order: 1 D1 ticket, 2 D2 ticket, 3 D3 question, 4 D4 SOP answer, 5 D5 held notice, 6 D5 approval confirmation, 7 D6 no-match, ..."
+}

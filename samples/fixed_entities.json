@@ -1,0 +1,166 @@
+{
+  "_comment": "Entities the labelled scenarios rely on. The mock seed (mocks/data/seed.py) must contain these exact rows with this state, and must NOT contain anything in must_not_exist. Plates are canonical (DL01CAB2234 displays as DL1CAB2234).",
+  "vehicles": [
+    {
+      "reg": "MH01EW6115",
+      "status": "active",
+      "state": "stale mapping to inactive DP20931 (inactive since 2026-11-30)",
+      "used_by": "D1, D8, v1"
+    },
+    {
+      "reg": "MH01EW6175",
+      "status": "active",
+      "state": "stale mapping to an inactive driver; one digit from MH01EW6115",
+      "used_by": "v4"
+    },
+    {
+      "reg": "MH04GH8812",
+      "status": "active",
+      "state": "plain",
+      "used_by": "D2, s12"
+    },
+    {
+      "reg": "MH04GH8817",
+      "status": "active",
+      "state": "plain; runner-up of MH04GH8812",
+      "used_by": "D2, n11"
+    },
+    {
+      "reg": "MH12QW4471",
+      "status": "under_maintenance",
+      "state": "open work order WO-311, invoice Rs 18,500",
+      "used_by": "D4, D5, s22, v6"
+    },
+    {
+      "reg": "KA05MJ1234",
+      "status": "active",
+      "state": "created twice (duplicate record)",
+      "used_by": "s5"
+    },
+    {
+      "reg": "DL01CAB2234",
+      "status": "active",
+      "state": "stale mapping to an inactive driver",
+      "used_by": "D3, s3"
+    },
+    {
+      "reg": "DL03CAB1234",
+      "status": "active",
+      "state": "stale mapping to an inactive driver",
+      "used_by": "v3"
+    },
+    {
+      "reg": "22BH1234AA",
+      "status": "active",
+      "state": "BH series",
+      "used_by": "s6"
+    },
+    {
+      "reg": "MH12RS4408",
+      "status": "active",
+      "state": "stale mapping to an inactive driver",
+      "used_by": "s1, s26"
+    },
+    {
+      "reg": "MH43PQ2290",
+      "status": "active",
+      "state": "stale mapping to an inactive driver",
+      "used_by": "v2"
+    },
+    {
+      "reg": "MH29BV8120",
+      "status": "active",
+      "state": "stale mapping to an inactive driver",
+      "used_by": "v5"
+    },
+    {
+      "reg": "MH47ZA5532",
+      "status": "active",
+      "state": "stale mapping to an inactive driver",
+      "used_by": "v15, n5, n8"
+    },
+    {
+      "reg": "MH15NV6605",
+      "status": "active",
+      "state": "stale mapping to an inactive driver",
+      "used_by": "n1"
+    },
+    {
+      "reg": "MH14TX5520",
+      "status": "active",
+      "state": "plain; RC PDF in samples/media",
+      "used_by": "s4, v12"
+    },
+    {
+      "reg": "MH20KL7712",
+      "status": "active",
+      "state": "plain",
+      "used_by": "s9"
+    },
+    {
+      "reg": "KA03MP4410",
+      "status": "under_maintenance",
+      "state": "status stuck: every work order is closed",
+      "used_by": "s10"
+    },
+    {
+      "reg": "MH31DE9087",
+      "status": "active",
+      "state": "work order with an amount bug (4500 entered, 450000 shown)",
+      "used_by": "s11"
+    },
+    {
+      "reg": "MH02AB7781",
+      "status": "active",
+      "state": "plain",
+      "used_by": "s23"
+    }
+  ],
+  "drivers": [
+    {
+      "dp_id": "DP20931",
+      "status": "inactive",
+      "note": "old driver of MH01EW6115"
+    },
+    {
+      "dp_id": "DP10452",
+      "status": "active",
+      "onboarding": {
+        "stage": "created",
+        "otp_attempts_24h": 3
+      },
+      "used_by": "s7, v7"
+    },
+    {
+      "dp_id": "DP10477",
+      "status": "active",
+      "onboarding": {
+        "stage": "created",
+        "otp_attempts_24h": 4
+      },
+      "used_by": "v8, n6"
+    },
+    {
+      "dp_id": "DP10566",
+      "status": "active",
+      "kyc_status": "pending (DL uploaded 2 days ago)",
+      "used_by": "s8"
+    },
+    {
+      "dp_id": "DP30117",
+      "status": "active",
+      "note": "left the vehicle",
+      "used_by": "s23"
+    },
+    {
+      "dp_id": "DP31244",
+      "status": "active",
+      "note": "name shown in the D1 screenshot (Suresh Patil)"
+    }
+  ],
+  "must_not_exist": [
+    "KA05MJ9999",
+    "KA09ZZ4040",
+    "DP99999"
+  ]
+}

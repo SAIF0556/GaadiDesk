@@ -1,7 +1,11 @@
 """Probe which SIE models answer on Serverless and with what shape. Dev tool, safe to rerun."""
-import json, os, sys, time
+import json
+import os
+import time
 from pathlib import Path
+
 from dotenv import load_dotenv
+
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 from sie_sdk import SIEClient
 from sie_sdk.types import Item

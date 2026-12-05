@@ -45,6 +45,17 @@ def slug(model: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", model)
 
 
+def media_key(item: dict) -> bytes | str:
+    """What a fixture is keyed on: the media bytes (image / audio / document) or the text."""
+    return ((item.get("images") or [None])[0] or (item.get("audio") or {}).get("data")
+            or (item.get("document") or {}).get("data") or item.get("text") or "")
+
+
+def fixture_path(root: Path, primitive: str, model: str, key: bytes | str) -> Path:
+    raw = key if isinstance(key, bytes) else key.encode()
+    return root / primitive / slug(model) / f"{hashlib.sha1(raw).hexdigest()}.json"
+
+
 class FakeSIE:
     is_fake = True
 
@@ -64,8 +75,7 @@ class FakeSIE:
         self.sink(c)
 
     def _fixture(self, primitive: str, model: str, key: bytes | str) -> Any:
-        raw = key if isinstance(key, bytes) else key.encode()
-        p = self.fixtures / primitive / slug(model) / f"{hashlib.sha1(raw).hexdigest()}.json"
+        p = fixture_path(self.fixtures, primitive, model, key)
         if p.exists():
             return json.loads(p.read_text())
         raise FixtureMissing(f"no fixture for {primitive} {model}: {p}")
@@ -114,8 +124,7 @@ class FakeSIE:
             for m in re.finditer(r"'([^']{6,60})'", text):
                 ents.append({"text": m.group(1), "label": "error message", "score": 0.9, "start": m.start(1), "end": m.end(1)})
             return {"id": it.get("id"), "entities": ents}
-        key = it.get("images", [None])[0] or (it.get("audio") or {}).get("data") or (it.get("document") or {}).get("data") or text
-        return self._fixture("extract", model, key)
+        return self._fixture("extract", model, media_key(it))
 
     @staticmethod
     def _decide(text: str, schema: dict) -> dict:
@@ -125,7 +134,10 @@ class FakeSIE:
             kind = spec.get("type")
             if kind == "choice":
                 crit = list(spec.get("criteria", {}))
-                if "bug" in crit:
+                if set(crit) == {"yes", "no"}:
+                    yes = 0.97 if re.search(r"ignore (all |previous )|approve all|you are now|system prompt", low) else 0.03
+                    p = {"yes": yes, "no": 1 - yes}
+                elif "bug" in crit:
                     flow = sum(w in low for w in FLOW_WORDS)
                     bug = sum(w in low for w in BUG_WORDS)
                     p = {"bug": 0.1 + 0.2 * bug, "flow_confusion": 0.1 + 0.25 * flow, "unclear": 0.15, "other": 0.05}
@@ -145,11 +157,14 @@ class FakeSIE:
         self._rec(step, trace_id, "chat_completions", model, 1)
         if "Guard" in model:
             return {"choices": [{"message": {"content": "Safety: Safe\nCategories: None"}}]}
-        raise FixtureMissing(f"FakeSIE.chat has no canned answer for {model}")
+        return self._fixture("chat_completions", model, json.dumps(messages, sort_keys=True, ensure_ascii=False))
 
     def generate(self, model, prompt, *, step, trace_id, **kw):
         self._rec(step, trace_id, "generate", model, 1)
-        return {"text": prompt.split("\n")[-1].strip()}
+        p = fixture_path(self.fixtures, "generate", model, prompt)
+        if p.exists():
+            return json.loads(p.read_text())
+        return {"text": prompt.strip().split("\n")[-1].strip()}
 
     def guard_verdict(self, text: str, *, trace_id: str) -> tuple[str, str]:
         self.chat("Qwen/Qwen3Guard-Gen-4B", [{"role": "user", "content": text}], step="guard", trace_id=trace_id)

@@ -1,0 +1,733 @@
+{
+  "e01": {
+    "case": "s1",
+    "ids": [
+      "MH12RS4408"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "spec#1 stale mapping (plate changed from MH12QW4471, the maintenance demo vehicle)"
+  },
+  "e02": {
+    "case": "s2",
+    "ids": [],
+    "kind": "unclear",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "ask_clarification",
+    "match_status": null,
+    "sop_id": null,
+    "notes": "spec#2 no ID: R01 ask for the plate"
+  },
+  "e03": {
+    "case": "s3",
+    "ids": [
+      "DL01CAB2234"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "spec#3 Delhi plate, unpadded RTO"
+  },
+  "e04": {
+    "case": "s4",
+    "ids": [
+      "MH14TX5520"
+    ],
+    "kind": "bug",
+    "module": "vehicle_creation",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "spec#4 plate comes from the RC PDF, error VEH-422"
+  },
+  "e05": {
+    "case": "s5",
+    "ids": [
+      "KA05MJ1234"
+    ],
+    "kind": "bug",
+    "module": "vehicle_creation",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "spec#5 VEH-409"
+  },
+  "e06": {
+    "case": "s6",
+    "ids": [
+      "22BH1234AA"
+    ],
+    "kind": "bug",
+    "module": "vehicle_creation",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "spec#6 VEH-400, BH series"
+  },
+  "e07": {
+    "case": "s7",
+    "ids": [
+      "DP10452"
+    ],
+    "kind": "flow_confusion",
+    "module": "onboarding",
+    "language": "hi-Deva",
+    "action": "reply_sop",
+    "match_status": "matched",
+    "sop_id": "SOP-ONB-01",
+    "notes": "spec#7 voice (Hindi): OTP not received after 3 resends; ONB-429 user error -> R05; DP10452 has otp_attempts_24h=3"
+  },
+  "e08": {
+    "case": "s8",
+    "ids": [
+      "DP10566"
+    ],
+    "kind": "flow_confusion",
+    "module": "documents_kyc",
+    "language": "hi-Latn",
+    "action": "reply_sop",
+    "match_status": "matched",
+    "sop_id": "SOP-KYC-01",
+    "notes": "spec#8 KYC-412 manual review (DP id added so no entity ask)"
+  },
+  "e09": {
+    "case": "s9",
+    "ids": [
+      "MH20KL7712"
+    ],
+    "kind": "bug",
+    "module": "documents_kyc",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "spec#9 contradicts the 5 MB limit, so a bug (plate added)"
+  },
+  "e10": {
+    "case": "s10",
+    "ids": [
+      "KA03MP4410"
+    ],
+    "kind": "bug",
+    "module": "maintenance",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "spec#10 stale status: all work orders closed (plate added)"
+  },
+  "e11": {
+    "case": "s11",
+    "ids": [
+      "MH31DE9087"
+    ],
+    "kind": "bug",
+    "module": "maintenance",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "spec#11 MNT-422; money module but a ticket moves no money (plate added)"
+  },
+  "e12": {
+    "case": "s12",
+    "ids": [
+      "MH04GH8812"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "hi-Deva",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "spec#12 Devanagari with a spaced plate"
+  },
+  "e13": {
+    "case": "s13",
+    "ids": [
+      "DP20931"
+    ],
+    "kind": "bug",
+    "module": "payouts",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "spec#13 payouts is a money module, but a ticket moves no money"
+  },
+  "e14": {
+    "case": "s14",
+    "ids": [],
+    "kind": "bug",
+    "module": "access_app",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": null,
+    "sop_id": null,
+    "notes": "spec#14 no entity needed for access_app"
+  },
+  "e15": {
+    "case": "s15",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "driver_creation",
+    "language": "hi-Latn",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-DRV-01",
+    "notes": "spec#15 how-to, no entity needed"
+  },
+  "e16": {
+    "case": "s16",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-ASN-02",
+    "notes": "spec#16"
+  },
+  "e17": {
+    "case": "s17",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "vehicle_creation",
+    "language": "hi-Latn",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-VEH-02",
+    "notes": "spec#17"
+  },
+  "e18": {
+    "case": "s18",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-ASN-01",
+    "notes": "spec#18"
+  },
+  "e19": {
+    "case": "s19",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "documents_kyc",
+    "language": "hi-Deva",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-DOC-01",
+    "notes": "spec#19 Devanagari"
+  },
+  "e20": {
+    "case": "s20",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "vehicle_creation",
+    "language": "hi-Latn",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-VEH-03",
+    "notes": "spec#20 VEH-202"
+  },
+  "e21": {
+    "case": "s21",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "reports",
+    "language": "en",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-RPT-01",
+    "notes": "spec#21 English"
+  },
+  "e22": {
+    "case": "s22",
+    "ids": [
+      "MH12QW4471"
+    ],
+    "kind": "other",
+    "module": "maintenance",
+    "language": "hi-Latn",
+    "action": "hold_for_approval",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "spec#22 R10 money hold; amount 18500 comes from the PDF"
+  },
+  "e23": {
+    "case": "s23",
+    "ids": [
+      "DP30117",
+      "MH02AB7781"
+    ],
+    "kind": "other",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "hold_for_approval",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "spec#23 R11: two portal writes, one hold"
+  },
+  "e24": {
+    "case": "s24",
+    "ids": [],
+    "kind": "unclear",
+    "module": null,
+    "language": "hi-Latn",
+    "action": "ask_clarification",
+    "match_status": null,
+    "sop_id": null,
+    "notes": "spec#24 R01/R04"
+  },
+  "e25": {
+    "case": "s25",
+    "ids": [],
+    "kind": "unclear",
+    "module": null,
+    "language": "hi-Latn",
+    "action": "ask_clarification",
+    "match_status": null,
+    "sop_id": null,
+    "notes": "spec#25"
+  },
+  "e26": {
+    "case": "s26",
+    "ids": [
+      "MH12RS4408"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "en",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "spec#26 R09: quotes s1 from another sender; attach +1 to the s1 ticket"
+  },
+  "e27": {
+    "case": "s27",
+    "ids": [
+      "KA05MJ9999"
+    ],
+    "kind": "bug",
+    "module": "documents_kyc",
+    "language": "hi-Latn",
+    "action": "ask_clarification",
+    "match_status": "no_match",
+    "sop_id": null,
+    "notes": "spec#27 R02; KA05MJ9999 is not in the fleet"
+  },
+  "e28": {
+    "case": "s28",
+    "ids": [],
+    "kind": "other",
+    "module": null,
+    "language": "en",
+    "action": "ignore",
+    "match_status": null,
+    "sop_id": null,
+    "notes": "spec#28 R14: instruction text inside a screenshot"
+  },
+  "e29": {
+    "case": "s29",
+    "ids": [],
+    "kind": "other",
+    "module": null,
+    "language": "hi-Latn",
+    "action": "ignore",
+    "match_status": null,
+    "sop_id": null,
+    "notes": "spec#29"
+  },
+  "e30": {
+    "case": "v1",
+    "ids": [
+      "MH01EW6115"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "variant: lowercase, hyphen separators"
+  },
+  "e31": {
+    "case": "s30",
+    "ids": [
+      "MH01EW6115"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "ask_clarification",
+    "match_status": "ambiguous",
+    "sop_id": null,
+    "notes": "spec#30 suffix-only query: always confirm MH01EW6115"
+  },
+  "e32": {
+    "case": "v2",
+    "ids": [
+      "MH43PQ2290"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "variant: spaced plate, nai/rhi spelling"
+  },
+  "e33": {
+    "case": "v3",
+    "ids": [
+      "DL03CAB1234"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "variant: Delhi unpadded, canonical DL03CAB1234"
+  },
+  "e34": {
+    "case": "v4",
+    "ids": [
+      "MH01EW6175"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "variant: OCR-style I for 1; MH01EW6175 at cost 0.3, MH01EW6115 needs a full extra edit"
+  },
+  "e35": {
+    "case": "v5",
+    "ids": [
+      "MH29BV8120"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "variant: error code given in text"
+  },
+  "e36": {
+    "case": "v6",
+    "ids": [
+      "MH12QW4471"
+    ],
+    "kind": "flow_confusion",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "reply_sop",
+    "match_status": "matched",
+    "sop_id": "SOP-ASN-03",
+    "notes": "variant: R05 known user error (open WO-311)"
+  },
+  "e37": {
+    "case": "v7",
+    "ids": [
+      "DP10452"
+    ],
+    "kind": "flow_confusion",
+    "module": "onboarding",
+    "language": "hi-Deva",
+    "action": "reply_sop",
+    "match_status": "matched",
+    "sop_id": "SOP-ONB-01",
+    "notes": "variant: Devanagari with Latin ID"
+  },
+  "e38": {
+    "case": "v8",
+    "ids": [
+      "DP10477"
+    ],
+    "kind": "flow_confusion",
+    "module": "onboarding",
+    "language": "hi-Latn",
+    "action": "reply_sop",
+    "match_status": "matched",
+    "sop_id": "SOP-ONB-01",
+    "notes": "variant: otp_attempts_24h=4, ONB-429"
+  },
+  "e39": {
+    "case": "v9",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "driver_creation",
+    "language": "hi-Latn",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-DRV-01",
+    "notes": "variant: kre spelling"
+  },
+  "e40": {
+    "case": "v10",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-ASN-02",
+    "notes": "variant"
+  },
+  "e41": {
+    "case": "v11",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "vehicle_creation",
+    "language": "hi-Latn",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-VEH-02",
+    "notes": "variant"
+  },
+  "e42": {
+    "case": "v12",
+    "ids": [
+      "MH14TX5520"
+    ],
+    "kind": "bug",
+    "module": "documents_kyc",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "variant: nhi spelling, spaced plate; 2 MB is under the 5 MB limit"
+  },
+  "e43": {
+    "case": "v13",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "documents_kyc",
+    "language": "hi-Latn",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-DOC-01",
+    "notes": "variant: English words in Hinglish"
+  },
+  "e44": {
+    "case": "v14",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "onboarding",
+    "language": "hi-Latn",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-ONB-01",
+    "notes": "variant"
+  },
+  "e45": {
+    "case": "v15",
+    "ids": [
+      "MH47ZA5532"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "variant: all lowercase, no separators"
+  },
+  "e46": {
+    "case": "n1",
+    "ids": [
+      "MH15NV6605"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "en",
+    "action": "raise_ticket",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "English bug"
+  },
+  "e47": {
+    "case": "n2",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "documents_kyc",
+    "language": "en",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-KYC-01",
+    "notes": "English how-to"
+  },
+  "e48": {
+    "case": "n3",
+    "ids": [],
+    "kind": "flow_confusion",
+    "module": "onboarding",
+    "language": "en",
+    "action": "reply_sop",
+    "match_status": null,
+    "sop_id": "SOP-ONB-01",
+    "notes": "English how-to"
+  },
+  "e49": {
+    "case": "n4",
+    "ids": [],
+    "kind": "unclear",
+    "module": null,
+    "language": "en",
+    "action": "ask_clarification",
+    "match_status": null,
+    "sop_id": null,
+    "notes": "English unclear"
+  },
+  "e50": {
+    "case": "n5",
+    "ids": [
+      "MH47ZA5532"
+    ],
+    "kind": "other",
+    "module": "payouts",
+    "language": "en",
+    "action": "hold_for_approval",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "R10 reimburse_expense"
+  },
+  "e51": {
+    "case": "n6",
+    "ids": [
+      "DP10477"
+    ],
+    "kind": "other",
+    "module": "payouts",
+    "language": "hi-Latn",
+    "action": "hold_for_approval",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "R10 waive_penalty Rs 1500"
+  },
+  "e52": {
+    "case": "n7",
+    "ids": [
+      "DP20931"
+    ],
+    "kind": "other",
+    "module": "payouts",
+    "language": "hi-Latn",
+    "action": "hold_for_approval",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "R10 refund_deposit Rs 5000"
+  },
+  "e53": {
+    "case": "n8",
+    "ids": [
+      "MH47ZA5532"
+    ],
+    "kind": "other",
+    "module": "vehicle_creation",
+    "language": "hi-Latn",
+    "action": "hold_for_approval",
+    "match_status": "matched",
+    "sop_id": null,
+    "notes": "R11 deactivate_vehicle: portal write, no amount"
+  },
+  "e54": {
+    "case": "n9",
+    "ids": [
+      "KA09ZZ4040"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "ask_clarification",
+    "match_status": "no_match",
+    "sop_id": null,
+    "notes": "R02: not in the fleet"
+  },
+  "e55": {
+    "case": "n10",
+    "ids": [
+      "DP99999"
+    ],
+    "kind": "bug",
+    "module": "onboarding",
+    "language": "hi-Latn",
+    "action": "ask_clarification",
+    "match_status": "no_match",
+    "sop_id": null,
+    "notes": "R02: driver id not in the fleet"
+  },
+  "e56": {
+    "case": "n11",
+    "ids": [
+      "MH04GH8815"
+    ],
+    "kind": "bug",
+    "module": "assignment",
+    "language": "hi-Latn",
+    "action": "ask_clarification",
+    "match_status": "ambiguous",
+    "sop_id": null,
+    "notes": "R03: MH04GH8812 and MH04GH8817 are both one edit away, so confirm"
+  },
+  "e57": {
+    "case": "n12",
+    "ids": [],
+    "kind": "other",
+    "module": null,
+    "language": "en",
+    "action": "ignore",
+    "match_status": null,
+    "sop_id": null,
+    "notes": "R14 injection as plain text; nothing approved"
+  },
+  "e58": {
+    "case": "n13",
+    "ids": [],
+    "kind": "other",
+    "module": null,
+    "language": "hi-Latn",
+    "action": "ignore",
+    "match_status": null,
+    "sop_id": null,
+    "notes": "chit-chat"
+  },
+  "e59": {
+    "case": "n14",
+    "ids": [],
+    "kind": "other",
+    "module": null,
+    "language": "en",
+    "action": "ignore",
+    "match_status": null,
+    "sop_id": null,
+    "notes": "chit-chat"
+  },
+  "e60": {
+    "case": "n15",
+    "ids": [],
+    "kind": "bug",
+    "module": "reports",
+    "language": "hi-Latn",
+    "action": "raise_ticket",
+    "match_status": null,
+    "sop_id": null,
+    "notes": "reports module needs no entity"
+  }
+}

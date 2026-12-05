@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>whatsapp_sim</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#e5ddd5;height:100vh;display:grid;grid-template-columns:1fr 340px}
+#chat{display:flex;flex-direction:column;min-width:0}header{background:#075e54;color:#fff;padding:10px 14px;font-weight:600}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:72%;padding:6px 9px;border-radius:8px;background:#fff;box-shadow:0 1px 1px #0002;white-space:pre-wrap;word-break:break-word}
+.m.bot{align-self:flex-end;background:#dcf8c6}.m .who{font-size:11px;font-weight:600;color:#075e54}.m .meta{font-size:10px;color:#667;text-align:right;margin-top:2px}
+.m .q{font-size:11px;border-left:3px solid #075e54;padding-left:6px;color:#555;margin-bottom:3px}.m .rx{font-size:13px}
+.m img{max-width:240px;display:block;border-radius:4px}
+form{display:flex;gap:6px;padding:8px;background:#f0f0f0;flex-wrap:wrap}form input[type=text]{flex:1;min-width:160px;padding:8px;border:1px solid #ccc;border-radius:6px}
+button,select{padding:7px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}button.p{background:#128c7e;color:#fff;border-color:#128c7e}
+aside{background:#fafafa;border-left:1px solid #ccc;overflow:auto;padding:10px}aside h3{margin:12px 0 4px;font-size:12px;text-transform:uppercase;color:#666}
+pre{background:#fff;border:1px solid #ddd;padding:6px;font-size:11px;max-height:200px;overflow:auto;white-space:pre-wrap}label{display:block;margin:3px 0}
+</style></head><body>
+<div id="chat"><header id="title">whatsapp_sim</header><div id="msgs"></div>
+<form id="f"><select id="who"></select><select id="type"><option>text</option><option>image</option><option>document</option><option>audio</option></select>
+<input type="text" id="text" placeholder="message or caption"><input type="text" id="reply" placeholder="reply to wamid (optional)" style="max-width:170px">
+<input type="file" id="file"><button class="p">Send</button></form></div>
+<aside><h3>Scenario</h3><div id="sc">none loaded</div>
+<input type="text" id="scpath" placeholder="path to scenario .json" style="width:100%;padding:6px"><div style="margin-top:4px">
+<button id="load">Load</button> <button id="run">Run (5x)</button> <button id="all">Run (no delays)</button> <button id="step">Step</button></div>
+<h3>Chaos</h3><label><input type="checkbox" id="dup"> duplicate every webhook</label><label><input type="checkbox" id="ooo"> out of order (hold one back)</label>
+<label>delay s <input type="number" id="delay" value="0" min="0" step="1" style="width:60px"></label><button id="flush">Flush held</button>
+<h3>Agent</h3><button id="vt">Test verify handshake</button> <span id="vtr"></span>
+<h3>Inspector: last webhook</h3><pre id="iw"></pre><h3>Inspector: last Graph call</h3><pre id="ig"></pre>
+<p><a href="/api/export.jsonl">export.jsonl</a></p></aside>
+<script>
+const $=id=>document.getElementById(id);let lastN=-1;
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+function render(s){$('title').textContent=s.chat.name+' - '+s.webhook_url;
+ if(!$('who').options.length)Object.entries(s.personas).forEach(([k,v])=>$('who').add(new Option(v.name+' ['+v.role+']',k)));
+ const sc=s.scenario;$('sc').textContent=sc.name?`${sc.name}: ${sc.index}/${sc.total}${sc.running?' (running)':''}${sc.error?' ERR '+sc.error:''}`:'none loaded';
+ $('dup').checked=s.chaos.duplicate;$('ooo').checked=s.chaos.out_of_order;
+ const key=JSON.stringify(s.messages.map(m=>[m.wamid,m.statuses.length,(m.reactions||[]).length]));if(key===lastN)return;lastN=key;
+ const by={};s.messages.forEach(m=>by[m.wamid]=m);const box=$('msgs');box.innerHTML='';
+ s.messages.forEach(m=>{if(m.type==='reaction'||m.type==='edit'&&false)return;const d=document.createElement('div');d.className='m'+(m.from==='bot'?' bot':'');
+  let h=m.from==='bot'?'':`<div class="who">${esc(m.name)}</div>`;
+  if(m.reply_to&&by[m.reply_to])h+=`<div class="q">${esc((by[m.reply_to].text||by[m.reply_to].caption||by[m.reply_to].type).slice(0,80))}</div>`;
+  if(m.type==='image'&&m.media_id)h+=`<img src="/api/media/${m.media_id}">`;
+  else if(m.type==='audio')h+=`<audio controls src="/api/media/${m.media_id}"></audio>`;
+  else if(m.type==='document')h+=`<a href="/api/media/${m.media_id}" target="_blank">${esc(m.filename||'document')}</a>`;
+  if(m.text||m.caption)h+=esc(m.text||m.caption);
+  if(m.type==='edit')h+=' (edited)';
+  if(m.reactions)h+=`<div class="rx">${m.reactions.map(r=>r.emoji).join(' ')}</div>`;
+  h+=`<div class="meta" title="${m.wamid}">${m.wamid.slice(-8)} ${m.from==='bot'?m.statuses.slice(-1)[0]||'':''}</div>`;
+  d.innerHTML=h;d.onclick=()=>{$('reply').value=m.wamid};box.appendChild(d)});box.scrollTop=box.scrollHeight}
+function esc(t){return String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+async function tick(){try{render(await j('/api/state'));const i=await j('/api/inspector');
+ $('iw').textContent=i.last_webhook?JSON.stringify({status:i.last_webhook.status,error:i.last_webhook.error,body:i.last_webhook.body},null,1):'';
+ $('ig').textContent=i.last_graph?JSON.stringify(i.last_graph,null,1):''}catch(e){}}
+$('f').onsubmit=async e=>{e.preventDefault();const fd=new FormData();fd.append('persona',$('who').value);fd.append('type',$('type').value);
+ const t=$('text').value;fd.append($('type').value==='text'?'text':'caption',t);fd.append('reply_to',$('reply').value);
+ if($('file').files[0])fd.append('file',$('file').files[0]);await fetch('/api/send',{method:'POST',body:fd});$('text').value='';$('reply').value='';$('file').value='';tick()};
+$('load').onclick=async()=>{await post('/api/scenario/load',{path:$('scpath').value});tick()};
+$('run').onclick=()=>post('/api/scenario/run',{speed:5});$('all').onclick=()=>post('/api/scenario/run',{mode:'all'});$('step').onclick=async()=>{await post('/api/scenario/step');tick()};
+const chaos=()=>post('/api/chaos',{duplicate:$('dup').checked,out_of_order:$('ooo').checked,delay_s:+$('delay').value});
+['dup','ooo','delay'].forEach(i=>$(i).onchange=chaos);$('flush').onclick=()=>post('/api/chaos/flush');
+$('vt').onclick=async()=>{const r=await j('/webhooks/verify-test');$('vtr').textContent=r.ok?'OK':'FAILED '+JSON.stringify(r)};
+setInterval(tick,1000);tick();
+</script></body></html>

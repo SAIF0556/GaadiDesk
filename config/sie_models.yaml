@@ -1,0 +1,14 @@
+# Model map. Source for the README "SIE models used" table (scripts/gen_readme_models.py).
+# IDs are case sensitive. `fallback` is what the code does if the model fails.
+models:
+  - {role: asr, id: "openai/whisper-large-v3-turbo", capability: extract, step: ocr/asr, where: "app/ingest/asr.py", fallback: "ffmpeg to WAV and retry, then ask the sender to type the number"}
+  - {role: ocr, id: "lightonai/LightOnOCR-3-4B", capability: extract, where: "app/ingest/ocr.py", fallback: "Qwen3.8 vision, then ask"}
+  - {role: pdf, id: "docling:ocr", capability: extract, where: "app/ingest/pdf.py", fallback: "pypdfium2 text layer, then per-page OCR"}
+  - {role: entities, id: "fastino/gliner2-large-v1", capability: extract, where: "app/sie/entities.py", fallback: "regex only"}
+  - {role: decide, id: "fastino/GLiNER2.5-Decide", capability: extract, where: "app/sie/classify.py", fallback: "knowledgator/gliclass-instruct-large-v1.0, then ask"}
+  - {role: embed, id: "BAAI/bge-m3", capability: encode, where: "app/kb/index.py, app/matching/error_codes.py, app/matching/drivers.py", fallback: "none"}
+  - {role: rerank, id: "Qwen/Qwen3-Reranker-4B", capability: score, where: "app/kb/search.py, app/matching/error_codes.py", fallback: "bge-m3 dense order"}
+  - {role: guard, id: "Qwen/Qwen3Guard-Gen-4B", capability: chat_completions, where: "app/policy/reply_guard.py", fallback: "fastino/gliguard-LLMGuardrails-300M, then safe template"}
+  - {role: planner_fallback, id: "Qwen/Qwen3.8-27B-FP8", capability: chat_completions, where: "app/agent/planner_sie.py", fallback: "template plan from rules"}
+  - {role: pii, id: "superlinked/pii-redact", capability: extract, where: "app/ingest/redact.py", fallback: "regex redactor (primary)"}
+  - {role: gloss, id: "tencent/Hy-MT2-1.8B", capability: generate, where: "eval/arms.py", fallback: "Qwen3.8 chat"}

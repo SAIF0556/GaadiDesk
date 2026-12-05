@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+data/media/
+data/index/
+*.db
+*.db-wal
+*.db-shm
+traces/
+.pytest_cache/
+.ruff_cache/
+eval/results/

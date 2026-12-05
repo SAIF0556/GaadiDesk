@@ -1,0 +1,39 @@
+[project]
+name = "gaadidesk"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.17.0",
+    "fastapi>=0.165.2",
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pypdfium2>=5.15.2",
+    "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.34",
+    "pyyaml>=6.0.4",
+    "rapidfuzz>=3.14.7",
+    "sie-sdk>=0.11.6",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170.28",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["live: calls SIE Serverless (needs SIE_API_KEY)"]
+addopts = "-m 'not live'"
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 130

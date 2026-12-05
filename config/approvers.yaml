@@ -1,0 +1,3 @@
+# Approvers by BSUID and phone. Only these identities may approve held actions.
+approvers:
+  - {id: ops_neha, name: "Neha (Ops lead)", bsuid: "IN.NEHA0001", phone: "919800000001"}

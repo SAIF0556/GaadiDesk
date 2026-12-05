@@ -1,0 +1,7 @@
+devanagari_ratio_hi_deva: 0.30   # >= this share of letters in U+0900-U+097F -> hi-Deva
+hinglish_ratio: 0.20             # Latin text: lexicon hit ratio >= this, or >= 2 hits -> hi-Latn
+hinglish_lexicon: [nahi, nhi, nai, nahin, hai, hain, ho, hota, hoti, rha, raha, rahi, rhi, kar, karo, karein, kre, karen,
+  karna, kaise, kaha, kahan, kya, kyun, kyu, kab, kaun, kaunsa, kis, ka, ki, ke, ko, se, mein, me, pe, par, aur, bhi, bhai,
+  ye, yeh, wo, woh, dekho, dikha, dikh, aa, aaya, aata, gaadi, gadi, driver, phir, fir, tha, thi, the, abhi, sab, koi,
+  kuch, bol, bata, batao, de, do, diya, kiya, kiye, liya, chhod, nikal, wali, wala, jabki, isliye, lekin, magar, tab,
+  jaise, upload, ho, sakte, sakta, sakti, chahiye, milega, hoga, hogi, kal, aaj, haan, ji, sir, madam]

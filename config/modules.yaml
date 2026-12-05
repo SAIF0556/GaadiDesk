@@ -1,0 +1,62 @@
+# config/modules.yaml: single source of truth for routing, classification criteria and SOP tags.
+# Pod names are placeholders; replace with the real list. `description` doubles as Decide `criteria`.
+version: 1
+modules:
+  assignment:
+    pod: pod-allocation
+    pod_prefix: PA
+    description: "assign or unassign a vehicle to a driver partner, 'already mapped', vehicle shows old driver, assign button error, vehicle not found in search"
+    needs_entity: [vehicle]
+    sop_tags: [assignment]
+  vehicle_creation:
+    pod: pod-vehicle-master
+    pod_prefix: VM
+    description: "create or edit a vehicle, registration number or chassis rejected, duplicate vehicle, BH or temporary number not accepted"
+    needs_entity: [vehicle]
+    sop_tags: [vehicle]
+  driver_creation:
+    pod: pod-driver
+    pod_prefix: DR
+    description: "create or edit a driver or driver partner profile, driver not saving, duplicate driver, deactivate driver"
+    needs_entity: [driver]
+    sop_tags: [driver]
+  onboarding:
+    pod: pod-driver
+    pod_prefix: DR
+    description: "driver partner onboarding status stuck, OTP not received, activation pending"
+    needs_entity: [driver]
+    sop_tags: [onboarding]
+  documents_kyc:
+    pod: pod-kyc
+    pod_prefix: KY
+    description: "upload or verify RC, insurance, fitness, permit, DL, Aadhaar or PAN, document missing, KYC verification error"
+    needs_entity: [vehicle, driver]
+    sop_tags: [documents, kyc]
+  maintenance:
+    pod: pod-maintenance
+    pod_prefix: MT
+    description: "maintenance work order, service, odometer, vehicle stuck under maintenance, service invoice amount"
+    needs_entity: [vehicle]
+    sop_tags: [maintenance]
+  payouts:
+    pod: pod-payments
+    pod_prefix: PY
+    description: "driver payout, settlement, deductions, penalty, reimbursement, wrong amount shown"
+    needs_entity: [driver]
+    sop_tags: [payouts]
+    money_module: true  # any action here is at least 'approve' tier
+  access_app:
+    pod: pod-platform
+    pod_prefix: PF
+    description: "login, blank screen, app crash, slow pages, portal down"
+    needs_entity: []
+    sop_tags: [access]
+  reports:
+    pod: pod-platform
+    pod_prefix: PF
+    description: "download or view reports and exports"
+    needs_entity: []
+    sop_tags: [reports]
+fallback_module: other
+fallback_pod: pod-triage-humans
+fallback_pod_prefix: TH

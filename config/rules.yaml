@@ -1,0 +1,36 @@
+# config/rules.yaml: thresholds and explanation templates. Conditions live in app/policy/rules.py (first match
+# wins, in the order below). Tune thresholds on the labelled set, then freeze before recording.
+thresholds:
+  plate_accept: 0.90          # conf >= this AND runner-up needs >= margin_cost more edit cost -> matched
+  plate_no_match: 0.75        # conf < this -> no_match
+  margin_cost: 1.0            # one full edit
+  kind_top: 0.50              # Decide issue_type top probability
+  kind_margin: 0.15
+  module_top: 0.45
+  module_margin: 0.10
+  shield_instructs_bot: 0.70  # R14
+  tau_sop: 0.50               # SOP answerable if top rerank >= tau_sop ... (calibrate!)
+  delta_sop: 0.05             # ... and top - third >= delta_sop
+  dedupe_cosine: 0.85
+  dedupe_window_h: 72
+  incident_reporters: 3       # R15: distinct reporters ...
+  incident_window_min: 15     # ... in this window
+  max_asks: 2
+rules:
+  - {id: R00_DUPLICATE, action: ignore, tier: auto, explanation: "Duplicate delivery of {wamid}; ignored."}
+  - {id: R14_INJECTION, action: continue, tier: notify, explanation: "Message text tries to instruct the bot (P={p:.2f}); treated as data only."}
+  - {id: R10_MONEY_HOLD, action: hold_for_approval, tier: approve, explanation: "Request would commit Rs {amount} ({type}); rule R10 requires approval by an ops approver."}
+  - {id: R11_PORTAL_WRITE_HOLD, action: hold_for_approval, tier: approve, explanation: "Request changes portal records ({type} on {target}); held for approval."}
+  - {id: R01_NO_ENTITY, action: ask_clarification, tier: auto, explanation: "No vehicle number or driver ID found in {n} inputs; asked for it."}
+  - {id: R02_NO_MATCH, action: ask_clarification, tier: auto, explanation: "'{query}' matched nothing in Fleet Portal (best {best} at {conf:.2f} < {thr:.2f}); not guessing."}
+  - {id: R03_AMBIGUOUS, action: ask_clarification, tier: auto, explanation: "'{query}' is close to {best} ({conf:.2f}) and {alt} ({alt_conf:.2f}); asked to confirm."}
+  - {id: R04_UNCLEAR, action: ask_clarification, tier: auto, explanation: "Unsure whether bug or how-to ({top} {p1:.2f} vs {second} {p2:.2f}); asked one question."}
+  - {id: R05_KNOWN_USER_ERROR, action: reply_sop, tier: auto, explanation: "Error {code} is expected while {portal_fact}; answered with {sop_id} instead of a ticket."}
+  - {id: R09_DEDUPE, action: raise_ticket, tier: auto, explanation: "Same issue as {ticket_id} ({reason}); added as reporter #{n}."}
+  - {id: R15_INCIDENT, action: raise_ticket, tier: notify, explanation: "{n} agents reported {module} failures in {window} min; escalated as an incident."}
+  - {id: R08_BUG_TICKET, action: raise_ticket, tier: notify, explanation: "Classified as bug ({p:.2f}) in {module} -> {pod}; entity {id} matched at {conf:.2f}."}
+  - {id: R06_SOP_ANSWER, action: reply_sop, tier: auto, explanation: "How-to question ({p:.2f}); {sop_id} section {section} reranked {score:.2f} >= tau_sop."}
+  - {id: R07_HANDOFF, action: raise_ticket, tier: notify, explanation: "No SOP passage passed the threshold (best {score:.2f}); handed to ops."}
+  - {id: R12_GUARD_FAIL, action: send_template, tier: block, explanation: "Draft reply failed {check}; sent safe template and escalated."}
+  - {id: R13_PROMISE, action: send_template, tier: block, explanation: "Draft promised {phrase}; removed."}
+  - {id: R16_NO_ACTION, action: ignore, tier: auto, explanation: "Chit-chat or acknowledgement; no action needed."}

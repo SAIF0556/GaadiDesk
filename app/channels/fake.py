@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import itertools
 import json
-from typing import Literal, Mapping
+from typing import Literal
+from collections.abc import Mapping
 from zoneinfo import ZoneInfo
 
 from app.channels.parsing import parse_envelope

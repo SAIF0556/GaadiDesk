@@ -29,6 +29,7 @@ from app.contracts.schemas import ARMS, Lang
 from app.conversation.service import ConversationService
 from app.db import open_db
 from app.kb.search import KnowledgeBase
+from app.maintenance import purge_expired_media
 from app.policy import templates
 from app.policy.approvals import ActionNotFound, AlreadyDecided, ApprovalService, NotApprover
 from app.policy.reply_guard import ReplyGuard
@@ -39,6 +40,7 @@ from app.sie.client import SIEFatal
 log = logging.getLogger("gaadidesk.main")
 UI = Path(__file__).parent / "ui" / "static" / "index.html"
 MAX_FAILURES = 3
+PURGE_EVERY_S = 3600
 
 
 def _yaml(path: Path) -> dict:
@@ -64,6 +66,7 @@ class Worker(threading.Thread):
     def run(self) -> None:
         self.svc.recover_stuck(older_than_s=0)  # anything PROCESSING at boot is a leftover of the last process
         last_recover = time.time()
+        last_purge = 0.0  # run once at boot, then hourly
         while not self.stop_flag.is_set():
             self.wake.wait(timeout=0.7)
             self.wake.clear()
@@ -71,6 +74,9 @@ class Worker(threading.Thread):
                 if time.time() - last_recover > 30:
                     self.svc.recover_stuck()
                     last_recover = time.time()
+                if time.time() - last_purge > PURGE_EVERY_S:
+                    last_purge = time.time()
+                    purge_expired_media(self.svc.db, self.svc.s, self.svc.now())
                 if time.time() < self.rt.paused_until:
                     continue
                 for iid in self.svc.due_incidents():

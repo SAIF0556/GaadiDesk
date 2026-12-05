@@ -21,7 +21,8 @@ import re
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
+from collections.abc import Callable
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
@@ -34,7 +35,7 @@ from app.settings import Settings, get_settings
 log = logging.getLogger("gaadidesk.conversation")
 
 OPEN_BUFFERING = "BUFFERING"
-MEDIA_PURGE_DAYS = 30
+MEDIA_PURGE_DAYS = 30  # default; the effective value is Settings.media_retention_days
 EXT = {"image/jpeg": ".jpg", "image/jpg": ".jpg", "image/png": ".png", "image/webp": ".webp", "application/pdf": ".pdf",
        "audio/ogg": ".ogg", "audio/opus": ".opus", "audio/mpeg": ".mp3", "audio/mp4": ".m4a", "audio/wav": ".wav",
        "audio/x-wav": ".wav", "audio/aac": ".aac", "video/mp4": ".mp4"}
@@ -157,7 +158,7 @@ class ConversationService:
     def _insert_message(self, m: InboundMessage, incident_id: str | None) -> None:
         if m.media:
             a = m.media
-            purge = (self.now() + timedelta(days=MEDIA_PURGE_DAYS)).isoformat()
+            purge = (self.now() + timedelta(days=self.s.media_retention_days)).isoformat()
             self.db.execute(
                 "INSERT OR REPLACE INTO media_assets (asset_id, wamid, provider_media_id, mime_type, sha256, filename, is_voice,"
                 " local_path, size_bytes, derived_text, derived_by, derive_status, purge_after) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -415,7 +416,7 @@ class ConversationService:
         now = self.now()
         self.db.execute("UPDATE incidents SET status='CLOSED', state='CLOSED', updated_at=?, ttl_at=NULL WHERE incident_id=?",
                         (now.isoformat(), incident_id))
-        purge = (now + timedelta(days=MEDIA_PURGE_DAYS)).isoformat()
+        purge = (now + timedelta(days=self.s.media_retention_days)).isoformat()
         self.db.execute("UPDATE media_assets SET purge_after=? WHERE wamid IN (SELECT wamid FROM messages WHERE incident_id=?)",
                         (purge, incident_id))
 

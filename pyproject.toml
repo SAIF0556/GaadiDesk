@@ -22,6 +22,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "hypothesis>=6.170.28",
+    "playwright>=1.65.3",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "respx>=0.23.1",
@@ -31,8 +32,11 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-markers = ["live: calls SIE Serverless (needs SIE_API_KEY)"]
-addopts = "-m 'not live'"
+markers = [
+    "live: calls SIE Serverless (needs SIE_API_KEY)",
+    "ui: browser smoke test of the dashboard and simulator (needs playwright and Chromium; run with -m ui)",
+]
+addopts = "-m 'not live and not ui'"
 asyncio_mode = "auto"
 
 [tool.ruff]

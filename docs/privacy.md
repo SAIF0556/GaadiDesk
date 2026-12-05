@@ -30,7 +30,8 @@ Known limits: regex masking misses numbers written as words or split by newlines
 Media goes to SIE unmasked, because masking an image before OCR is not possible. A real deployment should check Superlinked's data-retention terms for that.
 
 ## Retention
-- Media files get `purge_after` = incident close + 30 days. **No purge job is shipped**; the column is there so one can be written.
+- Media files get `purge_after` = incident close + `MEDIA_RETENTION_DAYS` (default 30). `app/maintenance.py::purge_expired_media` runs from the worker loop at boot and then hourly. It deletes the file under `media_dir` and clears `media_assets.local_path` and `derived_text` (OCR/ASR output is not masked); the masked text, the decision record and the audit row `media_purged` stay. It skips incidents that are still BUFFERING or PROCESSING and never deletes a file outside `media_dir`. It is unit-tested with a fake clock but has not run against real traffic.
+- `messages.raw_json` still holds the original `local_path` string of a purged file (a dangling reference, not the file).
 - The `messages` table (raw text), `decision_records`, `trace_events` and the `traces/*.jsonl` files are never pruned.
 - Under India's DPDP Rules 2025 the specifics (logging, retention periods, breach reporting) would need review before real traffic.
 

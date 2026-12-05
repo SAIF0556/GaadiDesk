@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     tz: str = "Asia/Kolkata"
     ablation_arm: str = "full"
     ops_token: str = "ops-dev-token"
+    media_retention_days: int = 30  # stored media is deleted this long after incident close (see app/maintenance.py)
 
     # Paths
     db_path: str = str(ROOT / "gaadidesk.db")

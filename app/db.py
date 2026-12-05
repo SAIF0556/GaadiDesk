@@ -6,7 +6,8 @@ import json
 import sqlite3
 import threading
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
+from collections.abc import Iterable
 
 SCHEMA = Path(__file__).with_name("schema.sql")
 

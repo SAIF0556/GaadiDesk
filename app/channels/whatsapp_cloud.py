@@ -7,7 +7,8 @@ import json
 import logging
 import time
 from pathlib import Path
-from typing import Literal, Mapping
+from typing import Literal
+from collections.abc import Mapping
 from zoneinfo import ZoneInfo
 
 import httpx

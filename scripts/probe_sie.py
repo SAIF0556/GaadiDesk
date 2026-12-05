@@ -21,7 +21,7 @@ def show(label, fn):
     try:
         r = fn()
         print(f"\n== {label} ({time.time()-t:.1f}s)\n", json.dumps(r, default=str, ensure_ascii=False)[:900])
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  probe script: report any failure and keep probing
         print(f"\n== {label} FAILED ({time.time()-t:.1f}s): {type(e).__name__}: {str(e)[:400]}")
 
 msg = "MH01EW6115 assign nahi ho rahi, 'Vehicle already mapped' error aa raha hai jabki driver ne chhod di thi"

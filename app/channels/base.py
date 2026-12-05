@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Literal, Mapping, Protocol
+from typing import Literal, Protocol
+from collections.abc import Mapping
 
 from app.contracts.schemas import ChatRef, InboundEvent
 

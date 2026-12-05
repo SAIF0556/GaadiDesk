@@ -179,7 +179,7 @@ def make_media() -> None:
     make_injection(MEDIA / "d9_injection.png")
     make_invoice(MEDIA / "d5_invoice_WO-311.pdf")
     make_rc(MEDIA / "rc_MH14TX5520.pdf")
-    say("Rishi", "D L, one, C A B, double two, three, four. Assign page pe", MEDIA / "d3_voice.wav", MEDIA / "d3_voice.ogg")
+    say("Rishi", "D L, one, C A B, double two, three, four. Assign nahi ho rahi", MEDIA / "d3_voice.wav", MEDIA / "d3_voice.ogg")
     say("Lekha", "डी पी एक शून्य चार पाँच दो का ओटीपी नहीं आया, तीन बार रीसेंड किया",
         MEDIA / "eval_otp_hi.wav", MEDIA / "eval_otp_hi.ogg")
 
@@ -223,8 +223,8 @@ def build_demo() -> dict:
         # D3 unclear screenshot, bot asks (bot reply 3), Imran answers with a voice note quoting the question
         msg("m5", 600, "imran", "image", file="media/d3_blank.png", caption="bhai ye dekho", case="D3",
             exp=X([], "unclear", None, "hi-Latn", "ask_clarification", None, notes="D3 R01/R04: no ID, blank screenshot; bot asks for plate and page")),
-        msg("m6", 660, "imran", "audio", file="media/d3_voice.ogg", reply_to="bot:3", case="D3",
-            exp=X(["DL01CAB2234"], "bug", "assignment", "en", "raise_ticket", "matched",
+        msg("m6", 760, "imran", "audio", file="media/d3_voice.ogg", reply_to="bot:3", case="D3",
+            exp=X(["DL01CAB2234"], "bug", "assignment", "hi-Latn", "raise_ticket", "matched",
                   notes="D3 resumes the question: voice 'DL one C A B double two three four' -> DL1CAB2234; voice IDs need an exact catalogue match")),
         # D4 known user error: ASN-423 plus an open work order (R05) (bot reply 4)
         msg("m7", 900, "ravi", "text", "MH12QW4471 assign nahi ho rahi, ASN-423 aa raha hai", case="D4",

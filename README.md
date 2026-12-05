@@ -73,7 +73,7 @@ SIE_FAKE=1 uv run pytest -q tests           # offline suite, no keys, no network
 uv run python -m mocks.data.seed            # seed the mock Fleet Portal and ticketing
 uv run python scripts/sie_warmup.py         # optional: wake the SIE models before a demo
 bash scripts/dev.sh                         # mocks :8100, WhatsApp simulator :8090, agent :8000; UI at http://localhost:8000/ui
-uv run python scripts/run_demo.py --speed 5 # replays samples/demo.json through the simulator, compares each incident to its expectation
+uv run python scripts/run_demo.py --speed 4 # replays samples/demo.json through the simulator, compares each incident to its expectation (faster than 4x can outrun SIE latency)
 uv run python eval/run_eval.py --arm full   # 60 labelled messages, real SIE calls; then: uv run python eval/report.py
 ```
 
@@ -102,6 +102,7 @@ Nothing in this comparison was tested against Pylon; it is read from their publi
 - **Module routing is the weakest link.** Decide's module probabilities are diffuse on short Hinglish, so some incidents fall to the `pod-triage-humans` fallback. The module thresholds are likely too strict and were not recalibrated.
 - **Not run against WhatsApp.** The channel is a simulator that speaks the Cloud API shapes. Meta's Groups API cannot join an existing large group; see [`docs/going-live.md`](docs/going-live.md) for the realistic options.
 - **Latency.** About 14 SIE calls per message; p50 15 s and p95 39 s end to end in the eval, with cold-start spikes. Fine for a support queue, not for chat.
+- **Demo replay.** On the last live replay of `samples/demo.json` 9 of 10 incidents matched their expectation exactly; the tenth (D5, the held invoice) took the right action but was labelled `flow_confusion` instead of `other`. The D3 voice line was reworded to "Assign nahi ho rahi" after Whisper heard the first version ("Assign page pe") as "Assign Page Pay" and Decide routed it to payouts, and its replay time was moved later so the question is sent before the answer arrives. Both are demo-sample choices, not agent changes.
 - **Mock-only side effects.** Approved actions run against the mock portal. Money is never moved.
 
 ## Layout

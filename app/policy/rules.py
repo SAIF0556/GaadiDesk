@@ -306,6 +306,10 @@ class RuleEngine:
                 slot = "driver" if needs and needs[0] == "driver" else "vehicle"
             d = self._mk("R01_NO_ENTITY", Action.ask_clarification, plan, n=max(1, len(ev.blocks)))
             d.clarifying_slot, d.reply_hint = slot, ("ask_driver" if slot == "driver" else "ask_vehicle")
+            found = [m.best.id for m in ev.matches if m.status == "matched" and m.best]
+            if found and needs and not hold_wanted:  # something was found, just not what this module needs
+                d.explanation = (f"Module {module} needs a {' or '.join(needs)} but only {', '.join(found)} was matched; "
+                                 f"asked for the {slot}.")
             return d
         if kind in (Kind.flow_confusion, Kind.other) and not hold_wanted:
             return None  # how-to or chit-chat: a matcher miss is not worth a question

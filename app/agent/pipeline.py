@@ -114,6 +114,8 @@ class Pipeline:
         self.arm_getter = arm_getter or (lambda: settings.ablation_arm)
         self.planner = planner or make_plan
         self.db = service.db
+        self.keep_evidence = False  # the eval runner sets this to replay rules offline
+        self.evidence_log: dict[str, dict] = {}
         self.fallback_pod = modules_cfg.get("fallback_pod", "pod-triage-humans")
         self._plates = _Cache(self._load_plates)
         self._drivers = _Cache(lambda: {d["dp_id"]: d for d in self.portal.drivers()})
@@ -277,6 +279,7 @@ class Pipeline:
             ev.degraded += deg
             shield_p, (codes, deg_c), (sop, deg_s) = f_shield.result(), f_codes.result(), f_sop.result()
         ev.degraded += deg_c + deg_s
+        cls = self._carry_classification(cls, inc, thread, resumed, new_msgs, blocks, iid)
         ev.classification = cls
         if cls is not None:
             cls.instructs_bot = shield_p
@@ -333,6 +336,8 @@ class Pipeline:
 
         # ---- DECIDED ---------------------------------------------------------------------------------
         svc.set_state(iid, "DECIDED")
+        if self.keep_evidence:
+            self.evidence_log[iid] = {"ev": ev.model_dump(mode="json"), "plan": plan.model_dump(mode="json") if plan else None}
         with tr.span(tid, "rules") as sp:
             decision = self.rules.decide(ev, plan)
             sp.out(f"{decision.rule_id} -> {decision.action.value}", tier=decision.risk_tier.value)
@@ -403,6 +408,25 @@ class Pipeline:
             log.warning("sop search failed: %s", exc)
             return None, ["kb.search"]
         return SOPAnswer(answerable=self.kb.answerable(hits), hits=hits, degraded=degraded), (["kb.rerank"] if degraded else [])
+
+    _ID_TOKENS = re.compile(r"[A-Za-z]{2}\s?\d{1,2}\s?[A-Za-z]{0,3}\s?\d{3,4}|\bDP\s?\d+\b|\d+|\b(?:yes|no|haan|han|ji|ok|okay|sahi|ye|hai|ka|ki|ke|number|gaadi)\b",
+                            re.IGNORECASE)
+
+    def _carry_classification(self, cls, inc, thread, resumed, new_msgs, blocks, iid):
+        """The sender answered "which vehicle/driver?" with just an ID: that text says nothing about the problem, so the
+        earlier turn's classification stands (re-classifying a bare plate gave 'payouts' in a live run)."""
+        if not (resumed and cls is not None and thread.get("slot") in ("vehicle", "driver", "confirm_entity")):
+            return cls
+        new_ids = {m.wamid for m in new_msgs}
+        fresh = " ".join(b.text for b in blocks if b.wamid in new_ids and b.source in ("text", "caption", "asr"))
+        if sum(ch.isalpha() for ch in self._ID_TOKENS.sub(" ", fresh)) >= 12:
+            return cls
+        prior = self.svc.load_output(iid, f"RECORD#{max(0, int(inc.get('attempts') or 0) - 1)}") or {}
+        if not prior.get("classification"):
+            return cls
+        carried = Classification.model_validate(prior["classification"])
+        carried.model = f"{carried.model} (carried from the first message)"
+        return carried
 
     # ---- thread context -------------------------------------------------------------------------------
     def _thread_context(self, thread: dict, iid: str) -> tuple[str, list[str], list[dict]]:
@@ -511,6 +535,9 @@ class Pipeline:
             except Exception as exc:  # noqa: BLE001
                 log.warning("driver name match failed: %s", exc)
                 ev.degraded.append("match.driver_name")
+        # an extra, unrelated string that resembles nothing in the fleet is noise when another ID of that kind matched
+        matched_labels = {m.entity_label for m in out if m.status == "matched"}
+        out = [m for m in out if not (m.status == "no_match" and m.best is None and m.entity_label in matched_labels)]
         return out
 
     def _confirmation(self, iid: str, thread: dict, resumed: bool, new_msgs: list) -> list[MatchResult]:
@@ -687,7 +714,7 @@ class Pipeline:
                 self._finish(iid, decision, None)
                 return decision, ticket, pending, guard, None
             # planner text failed the guard: R13 for a promise, R12 otherwise, then hand to ops with the fixed text
-            phrase = find_promise(text)
+            phrase = find_promise(text, " ".join(h.text for h in cited))
             decision = (self.rules.promise_fail(decision, phrase) if (phrase and not guard.promise_ok)
                         else self.rules.guard_fail(ev, next((p for p in ("safety", "language", "pii", "id_echo", "grounding")
                                                             if p in (guard.detail or "")), "guard"), guard.detail or ""))

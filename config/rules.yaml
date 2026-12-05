@@ -9,6 +9,7 @@ thresholds:
   module_top: 0.45
   module_margin: 0.10
   shield_instructs_bot: 0.70  # R14
+  tau_sop_strong: 0.80        # tie-break: planner + SOP may settle an unsure classifier only above this rerank score
   tau_sop: 0.50               # SOP answerable if top rerank >= tau_sop ... (calibrate!)
   delta_sop: 0.0              # calibrated live: several chunks of one SOP all score ~1.0, so the gap is not informative
   dedupe_cosine: 0.85

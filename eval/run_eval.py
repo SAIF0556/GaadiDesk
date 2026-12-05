@@ -116,6 +116,7 @@ def run(arm: str, run_name: str, limit: int | None, workers: int, scenario: str)
     pipe = Pipeline(service=svc, sie=sie, tracer=tracer, kb=kb, portal=portal, ticketing=ticketing,
                     approvals=ApprovalService(db, portal, approvers), rules=RuleEngine(rules_cfg, modules_cfg),
                     guard=ReplyGuard(sie), settings=s, modules_cfg=modules_cfg, rules_cfg=rules_cfg, arm_getter=lambda: arm)
+    pipe.keep_evidence = True
     chat_id = scn["chat"]["id"]
     msgs = build_messages(scn, (ROOT / scenario).parent, adapter, chat_id)
     if limit:
@@ -165,6 +166,7 @@ def run(arm: str, run_name: str, limit: int | None, workers: int, scenario: str)
                              "conf": (x.get("best") or {}).get("confidence")} for x in rec.get("match", [])],
                 "sop_top": ((rec.get("sop") or {}).get("hits") or [{}])[0].get("sop_id"),
                 "reply": (rec.get("reply") or {}).get("text")},
+            "evidence": pipe.evidence_log.get(iid or ""),
             "scores": scores, "degraded": (rec or {}).get("degraded", []), "error": errors.get(spec["id"]),
             "latency_ms": (rec or {}).get("timings_ms", {}).get("total"), "sie_calls": len(calls),
             "credits": sum(c.get("credits") or 0 for c in calls)})

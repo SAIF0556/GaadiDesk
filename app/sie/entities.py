@@ -109,7 +109,9 @@ def extract_entities(sie, blocks: list[TextBlock], *, trace_id: str) -> tuple[li
                 continue  # "driver", "ke" ... a name has a capital or at least two words
             elif label == "driver_partner_id":
                 digits = re.sub(r"\D", "", raw)
-                norm = f"DP{digits}" if digits else raw
+                if len(digits) < 5:  # "driver", "DP409": a partner id is DP + 5 digits
+                    continue
+                norm = f"DP{digits}"
             elif label == "error_code":
                 norm = raw.upper()
                 if parse_plate(norm) or find_dp_ids(norm):  # the model sometimes labels an ID as an error code

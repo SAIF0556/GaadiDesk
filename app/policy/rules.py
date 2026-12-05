@@ -117,6 +117,11 @@ class RuleEngine:
             d.reply_hint = "held"
             return d
 
+        # Tie-break: the classifier is unsure, the planner and the evidence agree on a low-risk action
+        tb = self._tiebreak(ev, plan, kind, kp, k_top, k_margin, hold_wanted)
+        if tb is not None:
+            return tb
+
         # R01-R03 ask rules (one decision, possibly converted to handoff)
         ask = self._ask_decision(ev, plan, kind, module, mod_ok, hold_wanted)
         if ask is not None:
@@ -175,6 +180,45 @@ class RuleEngine:
             return self._mk("R16_NO_ACTION", Action.ignore, plan)
         return self._handoff(ev, plan)
 
+    # ------------------------------------------------------------------ tie-break
+    def _tiebreak(self, ev: Evidence, plan: Plan | None, kind, kp, k_top, k_margin, hold_wanted) -> Decision | None:
+        """Decide's probabilities are diffuse on short Hinglish messages (a how-to question scored 0.43 vs 0.29). When the
+        classifier is unsure, the planner AND independent evidence may settle it, but only toward the lowest-risk action:
+        a grounded SOP answer, a ticket for a verified vehicle, or silence for pleasantries. Never a hold, never an
+        action on an unverified entity."""
+        if plan is None or hold_wanted or any(m.status != "matched" for m in ev.matches):
+            return None
+        t = self.t
+        low = kind == Kind.unclear or (kind != Kind.other and (k_top < float(t.get("kind_top", 0.5))
+                                                               or k_margin < float(t.get("kind_margin", 0.15))))
+        no_id = not self._has_id(ev)
+        top = ev.sop.hits[0] if ev.sop and ev.sop.hits else None
+        sop_score = (top.rerank if top is not None and top.rerank is not None else 0.0)
+        strong_sop = bool(ev.sop and ev.sop.answerable and sop_score >= float(t.get("tau_sop_strong", 0.8)))
+        note = f"[classifier unsure ({kind.value} {k_top:.2f}, margin {k_margin:.2f}); "
+        if plan.action == Action.reply_sop and strong_sop and (low or no_id or kind == Kind.other) \
+                and not (kind == Kind.bug and not low and not no_id):
+            h = top
+            d = self._mk("R06_SOP_ANSWER", Action.reply_sop, plan, p=kp.get("flow_confusion", 0.0), sop_id=h.sop_id,
+                         section=h.chunk_id.split("#")[-1], score=sop_score)
+            d.explanation += f" {note}planner and SOP agree]"
+            d.reply_hint = None
+            return d
+        ent = self._best_match(ev)
+        if plan.action == Action.raise_ticket and low and kind in (Kind.bug, Kind.unclear) and ent is not None:
+            module, _ok = self._module(ev)
+            pod = self.modules.get(module, {}).get("pod", self.fallback_pod)
+            d = self._mk("R08_BUG_TICKET", Action.raise_ticket, plan, p=kp.get("bug", k_top), module=module, pod=pod, id=ent.id,
+                         conf=ent.confidence)
+            d.explanation += f" {note}planner proposed a ticket and {ent.id} is verified]"
+            return d
+        if (plan.action == Action.ignore and no_id and not ev.error_codes and len((ev.masked_text or "").split()) <= 6
+                and not any(ch.isdigit() for ch in ev.masked_text or "")):
+            d = self._mk("R16_NO_ACTION", Action.ignore, plan)
+            d.explanation += f" {note}short message, planner sees nothing to act on]"
+            return d
+        return None
+
     # ------------------------------------------------------------------ pieces
     def _injection(self, ev: Evidence) -> float | None:
         p = ev.classification.instructs_bot if ev.classification else None
@@ -209,6 +253,8 @@ class RuleEngine:
         """True when the action's target resolves: a matched entity, or (no matcher output) an explicit target id."""
         label = self._label_for(p.type)
         ms = [m for m in ev.matches if m.entity_label == label]
+        if p.type in MONEY_ACTIONS and not ms:  # "reimburse the towing for MH47ZA5532": the vehicle is the reference
+            ms = [m for m in ev.matches if m.entity_label in ("vehicle_reg", "driver_partner_id", "driver_name")]
         if ms:
             return any(m.status == "matched" for m in ms)
         return bool(p.target_id) and (not ev.entities or any(e.label == label for e in ev.entities))

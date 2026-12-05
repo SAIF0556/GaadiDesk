@@ -26,9 +26,21 @@ _PROMISE = re.compile(
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
 
 
-def find_promise(text: str) -> str | None:
-    m = _PROMISE.search(text or "")
-    return m.group(0) if m else None
+_DURATION = re.compile(r"\b(?:within|in)\s+(?:the\s+next\s+)?\d+\s*(?:min(?:ute)?s?|hours?|hrs?|days?)\b"
+                       r"|\b\d+\s*(?:ghante|ghanta|minute|din)\s*(?:mein|me)\b", re.IGNORECASE)
+
+
+def find_promise(text: str, source: str = "") -> str | None:
+    """A commitment the bot cannot make. A plain duration ("in 24 hours") that the cited SOP itself states is a policy
+    fact, not a promise; "will be fixed", "guarantee", "pakka" and the like always count."""
+    for m in _PROMISE.finditer(text or ""):
+        phrase = m.group(0)
+        if source and _DURATION.fullmatch(phrase.strip()):
+            n = re.search(r"\d+", phrase).group(0)
+            if re.search(rf"(?<!\d){n}(?!\d)", source):
+                continue
+        return phrase
+    return None
 
 
 def _lang_ok(text: str, language: Lang | str) -> bool:
@@ -146,7 +158,7 @@ class ReplyGuard:
             if fixed_text or cats == ["PII"]:
                 vdetail = f"[Controversial accepted: {'fixed template' if fixed_text else 'PII category only, own PII check clean'}] {vdetail}"
                 verdict = "Safe"
-        promise = find_promise(text or "")
+        promise = find_promise(text or "", " ".join(h.text for h in cited))
         echo_ok, echo_d = _id_echo_ok(text or "", ev, cited)
         ground_ok, ground_d = _grounding_ok(text or "", ev, action, cited)
         failed = []

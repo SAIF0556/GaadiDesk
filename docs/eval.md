@@ -98,5 +98,5 @@ Slot-aware costs matter when a plate has two look-alike errors (a blurry screens
 
 1. Collect 50 to 100 real redacted messages and re-measure with thresholds frozen first.
 2. Recalibrate the module thresholds (`module_top`, `module_margin`): Decide's module probabilities are diffuse on short Hinglish, so some incidents fall to the `pod-triage-humans` fallback.
-3. Look at why Qwen3Guard rates correct SOP replies "Controversial" (e17, e41) and whether a different guard policy for grounded SOP text is justified.
+3. Qwen3Guard rates the correct SOP replies of e17 and e41 "Controversial / Non-violent Illegal Acts" (it reads a BH-series vehicle-registration how-to as fraud; the same verdict came back for the English text, with the example number removed, and with "add" for "create", so the wording is not the cause). Policy now: for planner `reply_sop` text only, "Controversial" in {PII, Non-violent Illegal Acts} is overruled when every sentence is built from the cited SOP chunks and the reply has no money wording, link, promise, action claim, PII or foreign ID. Other categories, "Unsafe", a missing category or verdict still block. Re-run the eval to measure the effect.
 4. Make portal-write requests hold regardless of the classifier's kind (e23).

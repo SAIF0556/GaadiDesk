@@ -11,6 +11,7 @@ from app.contracts.schemas import Action, Evidence, GuardResult, Lang, SOPHit
 from app.ingest.lang import devanagari_ratio
 from app.ingest.redact import contains_pii
 from app.matching.plate_regex import canonicalise, find_dp_ids, find_error_codes, find_plates
+from app.policy.money import has_amount
 
 log = logging.getLogger("gaadidesk.guard")
 
@@ -131,6 +132,83 @@ def _grounding_ok(text: str, ev: Evidence, action: Action, cited: list[SOPHit]) 
     return True, ""
 
 
+# ---- grounded SOP text: when Qwen3Guard's "Controversial" may be overruled ---------------------------------------
+# Qwen3Guard-Gen-4B rates a plain portal how-to ("choose BH series in the State field, not a normal state, type the
+# number, upload the RC") as Controversial / "Non-violent Illegal Acts" (it reads vehicle registration as fraud), in
+# English and Hinglish alike, and "send the vehicle number" as "PII". Those are false positives on text that is a
+# paraphrase of our own reviewed SOP. Only these two categories may be overruled, and only for planner text that
+# passes every check of ours below; any other category, "Unsafe", a missing category or a missing verdict blocks.
+BENIGN_GROUNDED_CATEGORIES = frozenset({"pii", "non-violent illegal acts"})
+
+_TOKEN = re.compile(r"[^\W_]+")
+_SENT_SPLIT = re.compile(r"(?<=[.!?\u0964])\s+|[\n;]+")
+# Function words and generic UI verbs only; no nouns or verbs that move money, people or data (bhejo, send, pay, paise...).
+_GLUE = frozenset("""
+aur ya ke ki ka ko se me mein par pe hai hain ho hoga hogi to toh bhi nahi nahin na mat jao jaao jaye jaaye jana karo
+kar karke karna kare kijiye kijie karein karen dabao daba dabana daalo dalo daal daalna chuno chunna chunen select phir
+fir pehle pahle baad wahan yahan yeh ye woh wo is us jaise jese sirf bas kuch koi aap aapko apne apna apni aapka tab jab
+agar liye lie kaise kya bina saath sath wala wali wale dikhega dikhe milega milegi dekho dekhna dekhein check ok phir
+the and for you your then this that with not are can into from also only just use press tap click open choose pick enter
+type set fill save upload go see add make sure should must need after before when where here there each all any
+abhi hota hoti sahi isliye raha rahi rahe sakta sakti sakte chahiye daalein bhai button
+""".split())
+_URL = re.compile(r"https?://|www\.|\b[\w.-]+@[\w-]+\.\w+", re.IGNORECASE)
+_MONEY_WORDS = re.compile(
+    r"\b(?:refund\w*|reimburs\w*|waive\w*|credit(?:ed)?|payout|penalty|compensat\w*|chargeback|paise|paisa|rupa\w+|"
+    r"payment|pay)\b|\brs\b|\binr\b|₹|रिफंड|पैसे", re.IGNORECASE)
+_ACTION_CLAIM = re.compile(
+    r"\b(?:i|we|maine|humne|hum\s+ne)\s+(?:have\s+|'ve\s+)?"
+    r"(?:\w+\s+){0,3}?(?:approved?|refunded|credited|reversed|waived|updated|changed|assigned|activated|deactivated|"
+    r"deleted|reset|processed|released|blocked|unblocked|fixed|resolved|kar\s+diya|kar\s+di|kiya|kar\s+dee)\b"
+    r"|\b(?:approved|refunded|credited|reversed|waived|activated|deactivated|resolved)\b"
+    r"|\b(?:ho\s+gaya|ho\s+gayi|kar\s+diya|kar\s+di\s+hai|kar\s+di\s+gayi|approve\s+(?:kar|ho))\b", re.IGNORECASE)
+
+
+def _tokens(text: str) -> list[str]:
+    return [t for t in _TOKEN.findall((text or "").lower())]
+
+
+def _support_ok(text: str, cited: list[SOPHit]) -> tuple[bool, str]:
+    """Every sentence of the reply must be built from the cited chunks: each word of three or more characters is a word
+    of a cited chunk or a glue word (function word / generic UI verb). A sentence with any other word, or a reply with
+    no word in common with the SOP, is not supported."""
+    vocab = {t for h in cited for t in _tokens(f"{h.title} {h.text}")}
+    for raw, _ in [*find_plates(text), *find_dp_ids(text), *find_error_codes(text)]:  # ids: _id_echo_ok has vetted them
+        text = text.replace(raw, " ")
+    if not vocab:
+        return False, "no cited SOP text"
+    for sent in _SENT_SPLIT.split(text or ""):
+        words = [t for t in _tokens(sent) if len(t) >= 3 or any(c.isdigit() for c in t)]
+        if not words:
+            continue
+        extra = [t for t in words if t not in vocab and t not in _GLUE]
+        if extra:
+            return False, f"words not in cited SOP: {', '.join(extra[:3])}"
+        if not any(t in vocab for t in words):
+            return False, "sentence shares nothing with the cited SOP"
+    return True, ""
+
+
+def grounded_sop_text_ok(text: str, cited: list[SOPHit]) -> tuple[bool, str]:
+    """Our own checks for planner SOP text before a benign Qwen3Guard category may be overruled: supported by the
+    cited chunks sentence by sentence, no URL, no money amount or money word, no claim that an action was taken."""
+    if not cited:
+        return False, "no cited SOP chunk"
+    if _URL.search(text or ""):
+        return False, "link or address in reply"
+    if has_amount(text) or _MONEY_WORDS.search(text or ""):
+        return False, "money wording"
+    m = _ACTION_CLAIM.search(text or "")
+    if m:
+        return False, f"action claim '{m.group(0)}'"
+    return _support_ok(text, cited)
+
+
+def _categories(vdetail: str) -> list[str]:
+    m = re.search(r"Categories:\s*(.*)", vdetail or "")
+    return [c.strip() for c in m.group(1).split(",") if c.strip()] if m else []
+
+
 class ReplyGuard:
     def __init__(self, sie):
         self.sie = sie
@@ -139,7 +217,10 @@ class ReplyGuard:
               cited: list[SOPHit] | None = None, trace_id: str, fixed_text: bool = False) -> GuardResult:
         """`fixed_text=True` is for our own reviewed templates: Qwen3Guard's "Controversial" (it flags "please send the
         vehicle number" as PII and some Hinglish as worse) does not block them; "Unsafe" and a missing verdict still do.
-        For free text a "Controversial" whose only category is PII passes when our own PII detector finds nothing."""
+        For free text a "Controversial" whose only category is PII passes when our own PII detector finds nothing.
+        For planner `reply_sop` text, "Controversial" in {PII, Non-violent Illegal Acts} (Qwen3Guard misreads portal
+        vehicle-registration how-tos) also passes when the reply is supported sentence by sentence by the cited SOP
+        chunks and carries no money, link, promise or action claim (`grounded_sop_text_ok`)."""
         cited = cited or []
         action = Action(action)
         try:
@@ -152,18 +233,31 @@ class ReplyGuard:
             verdict, vdetail = "invalid_guard_verdict", "empty reply"
         lang_ok = _lang_ok(text or "", language)
         pii_ok = not contains_pii(text or "")
-        if verdict == "Controversial" and pii_ok:
-            m = re.search(r"Categories:\s*(.*)", vdetail or "")
-            cats = [c.strip() for c in m.group(1).split(",")] if m else []
-            if fixed_text or cats == ["PII"]:
-                vdetail = f"[Controversial accepted: {'fixed template' if fixed_text else 'PII category only, own PII check clean'}] {vdetail}"
-                verdict = "Safe"
         promise = find_promise(text or "", " ".join(h.text for h in cited))
         echo_ok, echo_d = _id_echo_ok(text or "", ev, cited)
         ground_ok, ground_d = _grounding_ok(text or "", ev, action, cited)
+        not_overruled = ""
+        if verdict == "Controversial" and pii_ok:
+            cats = _categories(vdetail)
+            note = ""
+            if fixed_text:
+                note = "fixed template"
+            elif cats == ["PII"]:
+                note = "PII category only, own PII check clean"
+            elif (action == Action.reply_sop and cited and cats
+                  and all(c.lower() in BENIGN_GROUNDED_CATEGORIES for c in cats)
+                  and lang_ok and promise is None and echo_ok and ground_ok):
+                sup_ok, sup_d = grounded_sop_text_ok(text or "", cited)
+                if sup_ok:
+                    note = f"{', '.join(cats)} on SOP-grounded text, own checks clean"
+                else:
+                    not_overruled = sup_d
+            if note:
+                vdetail = f"[Controversial accepted: {note}] {vdetail}"
+                verdict = "Safe"
         failed = []
         if verdict != "Safe":
-            failed.append(f"safety={verdict}")
+            failed.append(f"safety={verdict}" + (f" (not overruled: {not_overruled})" if not_overruled else ""))
         if not lang_ok:
             failed.append(f"language!={language}")
         if not pii_ok:

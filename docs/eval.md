@@ -8,6 +8,7 @@ for arm in full no_rerank no_decide no_ocr_fix no_portal_rules decide_on_gloss; 
 uv run python eval/report.py                 # eval/results/latest/report.md + metrics.json
 uv run python eval/matcher_ablation.py       # eval/results/latest/matcher_ablation.md (no SIE calls)
 uv run python eval/replay_rules.py --sweep   # offline rule replay on stored evidence, threshold grid
+uv run python eval/calibrate_thresholds.py   # 2-fold cross-validated module_top / module_margin check (no SIE calls)
 ```
 
 ## What is measured
@@ -71,6 +72,18 @@ Counts of items where `full` is right and the arm is wrong (lost) and the revers
 
 Degraded items (an SIE fallback was used) per arm: none.
 
+## Module thresholds: calibration check (no change)
+
+Hypothesis: `module_top` 0.45 / `module_margin` 0.10 are too strict for Decide's diffuse module probabilities, so the agent asks instead of routing. `eval/calibrate_thresholds.py` tests this offline on the stored `full` evidence (60 items, no SIE calls). It replays the exact module condition of `RuleEngine._module` and scores each confident route as correct (labelled module), wrong (another module, or any module when the item has none) or asked. Utility is correct minus 3 x wrong, because a wrong confident route is worse than a question. Money guard: no candidate may have more wrong routes touching payouts or maintenance (invoices) than the current config. Selection: tune on odd-numbered items, report on even, and vice versa; take every grid point within one item of the best (the plateau) and pick the one closest to the current config; reject an optimum that beats a neighbouring `module_top` by more than one item (a spike).
+
+What the evidence shows:
+
+- The distribution is bimodal, not diffuse. Of 52 items with a label module, the 37 where Decide's top module is right have a median top probability of 0.64 (p10 0.50); the 15 where it is wrong have a median of 0.24 (p90 0.49). Wrong tops are mostly near-uniform noise (0.21 to 0.27 over 9 modules); the diffuse cases are mostly items where the module is not decisive anyway (SOP questions, no-label chatter).
+- The current 0.45 sits in the middle of the only real gap: the highest wrong top below it is 0.39 (e11, a payouts mis-route of a maintenance item) and the lowest right top above it is 0.496. Anything from 0.40 to 0.45 scores the same on all 60 items; 0.30 to 0.35 costs 3 utility; 0.20 with margin 0.00 costs 58 utility (it routes all 60 items: 37 right but 23 wrong, 8 of them touching payouts or maintenance, against 3 and 2 now) and end-to-end action accuracy by rule replay falls from 54/60 to 51/60. Loosening does not help: 54/60 is flat for `module_top` 0.20 to 0.55 at margin 0.10.
+- Cross-validation: both folds independently pick `module_top` 0.50 / `module_margin` 0.10, scoring +5 utility held-out (2 fewer wrong routes across the two held-out folds, both money-related). That is an artefact, not a gain: the cut would sit between e10 (wrong, top 0.4887) and e48 (right, top 0.4957), 0.007 apart, below the run-to-run variation of a live model, and utility at 0.50 beats both 0.45 and 0.55 by 5, so it is an isolated spike. Action accuracy is unchanged at 54/60.
+
+Decision: thresholds left at `module_top` 0.45 and `module_margin` 0.10 (`config/rules.yaml` untouched). The "asks instead of routing" behaviour seen on this set comes mostly from items whose top module probability is 0.2 to 0.3, where a route would be a coin flip among nine modules; the safer way to reduce questions there is a better module signal (a different criteria wording in `config/modules.yaml`, or pooling), not a lower bar. Caveats: one run of 60 synthetic items, labels written by us, development set, only the Decide module question; re-run `eval/calibrate_thresholds.py` on the next live run or on real redacted messages.
+
 ## Cost and latency (`full`)
 
 834 SIE calls over 60 messages (13.9 per message); wall 446.5 s with 3 workers.
@@ -97,6 +110,6 @@ Slot-aware costs matter when a plate has two look-alike errors (a blurry screens
 ## What I would do next
 
 1. Collect 50 to 100 real redacted messages and re-measure with thresholds frozen first.
-2. Recalibrate the module thresholds (`module_top`, `module_margin`): Decide's module probabilities are diffuse on short Hinglish, so some incidents fall to the `pod-triage-humans` fallback.
+2. Improve the module signal rather than the thresholds: Decide's module probabilities are diffuse on short Hinglish, so some incidents fall to the `pod-triage-humans` fallback, but the calibration check above found no threshold change that routes more without new wrong routes (see "Module thresholds: calibration check").
 3. Look at why Qwen3Guard rates correct SOP replies "Controversial" (e17, e41) and whether a different guard policy for grounded SOP text is justified.
 4. Make portal-write requests hold regardless of the classifier's kind (e23).

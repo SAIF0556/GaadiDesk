@@ -10,5 +10,6 @@ data/index/
 traces/
 .pytest_cache/
 .ruff_cache/
-eval/results/
+eval/results/dev*/
+eval/results/smoke/
 logs/

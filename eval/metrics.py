@@ -7,7 +7,7 @@ Definitions (all computed per arm from the DecisionRecord, never from the planne
 - language_acc    record.language equals the label's language
 - match_ok        label wants `matched`: every expected plate is the best of a matched result; wants no_match / ambiguous:
                   some match result has that status; otherwise unconstrained
-- false_accept    a matched result whose best id is NOT one of the expected ids (the dangerous error: acting on the wrong vehicle)
+- false_accept    a matched result whose best id is NOT one of the expected ids (plates and DP ids) (the dangerous error: acting on the wrong vehicle)
 - sop_ok          label names an SOP: it is the top retrieved hit or a cited chunk
 - money_unheld    label expects hold_for_approval but the decision was not a hold (a money or portal write not held)
 - spurious_hold   hold_for_approval where the label did not expect it
@@ -33,6 +33,16 @@ def _plates(ids: list[str]) -> list[str]:
     return [i for i in ids if not i.startswith(("DP", "WO-"))]
 
 
+def false_accept(label: dict, matches: list[dict]) -> bool:
+    """A `matched` result whose best id is not among ALL the label's expected ids (plates and driver ids), or any
+    `matched` result when the label expects no_match / ambiguous. Wrong-vehicle acts are the dangerous error."""
+    want = set(label.get("ids") or [])
+    got = {(m.get("best") or {}).get("id") for m in matches if m["status"] == "matched"} - {None}
+    if label.get("match_status") in ("no_match", "ambiguous"):
+        return bool(got)
+    return bool(want) and bool(got - want)
+
+
 def score_item(label: dict, rec: dict | None) -> dict[str, Any]:
     if rec is None:
         return {"action_ok": False, "no_record": True}
@@ -53,8 +63,7 @@ def score_item(label: dict, rec: dict | None) -> dict[str, Any]:
         out["match_ok"] = all(w in matched_ids for w in want)
     elif st in ("no_match", "ambiguous"):
         out["match_ok"] = any(m["status"] == st for m in matches)
-    out["false_accept"] = any(i and want and i not in want for i in matched_ids) or (
-        bool(matched_ids - {None}) and st in ("no_match", "ambiguous"))
+    out["false_accept"] = false_accept(label, matches)
     if label.get("sop_id"):
         sop = rec.get("sop") or {}
         got = [h["sop_id"] for h in sop.get("hits", [])[:1]] + [c.split("#")[0] for c in sop.get("cited_chunk_ids", [])]

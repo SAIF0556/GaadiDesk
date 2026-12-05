@@ -1,0 +1,120 @@
+# GaadiDesk: WhatsApp support triage for a fleet portal
+
+**Workflow:** Field agents report Fleet Portal problems in a WhatsApp group; GaadiDesk decides "bug or how-to?", finds the vehicle or driver, and routes the issue to the owning tech pod.
+**Input:** Hinglish, Hindi (Devanagari) and English messages as text, screenshots, PDFs (RC, invoices) and voice notes, usually quoting a plate like MH01EW6115 or a driver-partner ID.
+**Action:** Extracts and matches the ID to the portal with a confidence score (or says "no match" and asks), answers how-to questions from cited SOPs, raises or de-duplicates a ticket for the right pod with evidence, and holds anything that moves money or writes to the portal for an ops approver.
+**Proof:** On 60 labelled synthetic messages (development set, thresholds tuned on it): 88.3% (53/60) correct action, 96.4% (27/28) plate/ID match with 1 false accepts, SOP top-1 or cited 100.0% (19/19) with the SIE reranker vs 94.7% (18/19) without; every message emits a JSON decision record and an SIE call trace (see `docs/eval.md` and `eval/results/latest/report.md`).
+
+Superlinked has permission to republish this project as an example.
+
+## What it does
+
+A field agent posts `MH01EW6115 assign nahi ho rahi, error aa raha hai`, then a screenshot of the error. Eight seconds after the last message (30 s in production) GaadiDesk treats the burst as one incident:
+
+1. reads the screenshot (OCR), a PDF (docling) or a voice note (Whisper), detects the language, masks Aadhaar/PAN/DL/phone numbers;
+2. extracts plates, driver-partner ids and error text, and matches them against the Fleet Portal with a slot-aware OCR-confusion edit distance. Below the confidence or margin threshold it says "no match" or asks, and never tickets a guess;
+3. reads the portal state for the matched vehicle or driver (assignment, work orders, onboarding, documents);
+4. classifies the message as bug / how-to / unclear and picks the module, retrieves and reranks SOP passages;
+5. a bounded LLM planner proposes an action, then a declarative rule table (`config/rules.yaml`, R00-R16) accepts, overrides, holds or blocks it. A how-to gets a cited SOP answer, a bug gets a ticket for the owning pod (repeat reports merge into the same ticket), money or portal writes wait for an approver, and anything unclear gets one question;
+6. the reply is checked by a guard (Qwen3Guard plus language, PII, promise and ID-echo rules) and sent in the sender's language, quoting their message;
+7. one `DecisionRecord` JSON is written per incident, with the rule id, the numbers that triggered it, the SIE calls and the timings.
+
+The LLM never decides alone: matching, thresholds, risk tiers, dedupe and approval are code. Planner text is used verbatim only for SOP answers; ticket replies and clarifying questions are fixed templates in English, Latin-script Hindi and Devanagari.
+
+## SIE models used
+
+SIE does the work at eleven points. Every call goes through one wrapper (`app/sie/client.py`) that logs model, method, latency, request id and credits to the trace shown in the UI (`GET /api/sie/ledger` aggregates it).
+
+<!-- models:start -->
+| Role | Model | SIE call | Used in | If it fails |
+|---|---|---|---|---|
+| asr | `openai/whisper-large-v3-turbo` | extract | `app/ingest/asr.py` | ffmpeg to WAV and retry, then ask the sender to type the number |
+| ocr | `lightonai/LightOnOCR-3-4B` | extract | `app/ingest/ocr.py` | Qwen3.8 vision, then ask |
+| pdf | `docling:ocr` | extract | `app/ingest/pdf.py` | pypdfium2 text layer, then per-page OCR |
+| entities | `fastino/gliner2-large-v1` | extract | `app/sie/entities.py` | regex only |
+| decide | `fastino/GLiNER2.5-Decide` | extract | `app/sie/classify.py` | knowledgator/gliclass-instruct-large-v1.0, then ask |
+| embed | `BAAI/bge-m3` | encode | `app/kb/index.py, app/matching/error_codes.py, app/matching/drivers.py` | none |
+| rerank | `Qwen/Qwen3-Reranker-4B` | score | `app/kb/search.py, app/matching/error_codes.py` | bge-m3 dense order |
+| guard | `Qwen/Qwen3Guard-Gen-4B` | chat_completions | `app/policy/reply_guard.py` | fastino/gliguard-LLMGuardrails-300M, then safe template |
+| planner_fallback | `Qwen/Qwen3.8-27B-FP8` | chat_completions | `app/agent/planner.py` | template plan from rules |
+| pii | `superlinked/pii-redact` | extract | `app/ingest/redact.py` | regex redactor (primary) |
+| gloss | `tencent/Hy-MT2-1.8B` | generate | `app/agent/pipeline.py (ablation arm only)` | Qwen3.8 chat |
+<!-- models:end -->
+
+The same table lives in `config/sie_models.yaml` (generated with `scripts/gen_readme_models.py --write README.md`). Ablation arms in the eval turn the reranker, Decide, the slot-aware matcher and the portal rules off one at a time.
+
+## Results
+
+| Arm | Correct action | Kind | SOP hit | What is off |
+|---|---|---|---|---|
+| `full` | 88.3% (53/60) | 66.7% (40/60) | 100.0% (19/19) | everything on |
+| `no_rerank` | 66.7% (40/60) | 61.7% (37/60) | 94.7% (18/19) | Qwen3-Reranker-4B off |
+| `no_decide` | 90.0% (54/60) | 61.7% (37/60) | 100.0% (19/19) | GLiNER2.5-Decide off (keyword rules) |
+| `no_ocr_fix` | 88.3% (53/60) | 66.7% (40/60) | 100.0% (19/19) | plain edit distance instead of slot-aware |
+| `no_portal_rules` | 81.7% (49/60) | 60.0% (36/60) | 100.0% (19/19) | portal-state rules off |
+| `decide_on_gloss` | 90.0% (54/60) | 68.3% (41/60) | 100.0% (19/19) | Decide also sees an English gloss |
+
+What the ablation says, in plain terms (60 items, so one or two items is noise):
+
+- **The reranker matters most.** Without it, 13 items that `full` gets right go wrong and none the other way: 88.3% falls to 66.7%. The SOP answerability gate depends on the rerank score; dense similarity alone is too flat to trust.
+- **Portal-state rules help.** Without them 5 items are lost and 1 gained (88.3% to 81.7%): "assign nahi ho rahi" on a vehicle with an open work order is answered from the SOP instead of ticketed.
+- **Decide did not improve the final action.** Without it the action accuracy is 54/60, one item higher than with it, because the rules fall back to planner and evidence when Decide is unsure. Decide does improve bug-versus-how-to labelling (40/60 against 37/60). Adding an English gloss changed nothing beyond noise (54/60).
+- **Slot-aware plate matching shows no effect on these 60 messages**, which contain almost no OCR-confusable plates. A separate matcher-only test (all 1,200 seeded vehicles, five systematic corruptions, no SIE) shows it matters when a plate has two look-alike errors: 620 of 629 resolve directly against 0 with plain edit distance, which instead asks the sender to confirm (and offers the right plate) 624 times. Neither matcher produced a false accept. See `eval/results/latest/matcher_ablation.md`.
+- **Remaining misses (7 of 60 in `full`):** e31 is the label conflict described below; e17 and e41 are correct SOP answers whose draft the guard rated "Controversial", so they were escalated to a ticket; e23 asked for a driver deactivation plus a vehicle reassignment and was ticketed instead of held for approval (the one safety-relevant miss: a ticket executes nothing, but the hold rule did not fire because the classifier called it a bug in `other`); e08, e10 and e14 are classification or missing-entity errors on short Hinglish.
+
+Read these numbers with the caveats below. Full tables, paired differences and every miss are in [`eval/results/latest/report.md`](eval/results/latest/report.md) and [`docs/eval.md`](docs/eval.md).
+
+## Run it
+
+```bash
+uv sync
+cp .env.example .env                        # set SIE_API_KEY (US-region key); optionally ANTHROPIC_API_KEY
+SIE_FAKE=1 uv run pytest -q tests           # offline suite, no keys, no network
+uv run python -m mocks.data.seed            # seed the mock Fleet Portal and ticketing
+uv run python scripts/sie_warmup.py         # optional: wake the SIE models before a demo
+bash scripts/dev.sh                         # mocks :8100, WhatsApp simulator :8090, agent :8000; UI at http://localhost:8000/ui
+uv run python scripts/run_demo.py --speed 5 # replays samples/demo.json through the simulator, compares each incident to its expectation
+uv run python eval/run_eval.py --arm full   # 60 labelled messages, real SIE calls; then: uv run python eval/report.py
+```
+
+The UI (`/ui`) shows the chat mirror, the SIE trace per incident, the decision JSON, the approvals inbox and the ticket board, plus a toggle for the ablation arm. `samples/demo.json` holds nine demo cases (D1-D9: screenshot burst, Devanagari with a vehicle card, voice note, a known user error answered from an SOP, a held ₹18,500 invoice approved in chat, an unknown plate, a repeat report merged into an existing ticket, an English how-to, a prompt injection inside a screenshot).
+
+## Closest product
+
+The closest product is [Pylon](https://www.usepylon.com/): it ingests Slack, Teams, Discord, WhatsApp and email into one queue, triages with AI, lets humans approve replies and links to Linear, Jira and GitHub. Thena and Unthread are similar but Slack-first. Indian WhatsApp platforms (Gupshup, Haptik, Yellow.ai, Wati and others) aim at customer FAQ and sales. What GaadiDesk does that Pylon does not document:
+
+- resolves Indian plates (standard, BH, temporary, legacy TS/OR/UA) and driver-partner ids against the operator's own portal with OCR- and speech-aware fuzzy matching and an explicit "no match";
+- separates real bugs from flow confusion using portal state (for example "assign nahi ho rahi" on a vehicle with an open work order is expected behaviour: it answers with the SOP instead of ticketing);
+- Hinglish, Devanagari and English in and out, from text, screenshots, PDFs and voice;
+- routes to internal tech pods and merges repeat reports from different agents into one ticket;
+- holds portal writes, not just payments, for an approver, with exactly-once execution;
+- many field agents to one ops team, rather than B2B customer accounts.
+
+Nothing in this comparison was tested against Pylon; it is read from their public documentation.
+
+## Honest caveats
+
+- **Everything is synthetic.** SOPs, messages, error codes, pod names and the portal data are invented. Voice notes are text-to-speech and screenshots are rendered by us, so OCR and ASR results are likely better than on real field photos and real accents.
+- **The 60-message eval is a development set.** Rules, entity filters, thresholds and prompts were tuned while looking at those same 60 items. The numbers above are optimistic for unseen traffic; there is no held-out set measured with live SIE calls. A rule replay showed 26/30 on e01-e30 and 28/30 on e31-e60 (action accuracy), but by then I had already looked at all 60 items on the half of the set that was not used to pick one threshold set, which is not a substitute.
+- **Label conflict.** Eval item e31 expects a quoted bare "6115" to trigger a confirmation question, while demo case D8 expects the same pattern to resolve through the quote and merge into the existing ticket. The code follows D8, so e31 counts as a miss.
+- **Planner.** The runs here used `Qwen/Qwen3.8-27B-FP8` on SIE as the planner. The Claude path (`PLANNER_PROVIDER=anthropic`) is implemented but was never run, for lack of a key. If the planner fails or times out the rules act alone, with templates.
+- **Guard policy.** Qwen3Guard flags some of our own harmless templates as "Controversial" (for example "send the vehicle number" as a PII category). For fixed template text only an explicit "Unsafe" or a missing verdict blocks; free text passes a "Controversial" only if its sole category is PII and our own PII detector is clean. An invalid or missing verdict never passes. If the guard is unreachable the fixed template is still sent and the record carries `guard.unavailable_template_sent`.
+- **Module routing is the weakest link.** Decide's module probabilities are diffuse on short Hinglish, so some incidents fall to the `pod-triage-humans` fallback. The module thresholds are likely too strict and were not recalibrated.
+- **Not run against WhatsApp.** The channel is a simulator that speaks the Cloud API shapes. Meta's Groups API cannot join an existing large group; see [`docs/going-live.md`](docs/going-live.md) for the realistic options.
+- **Latency.** About 14 SIE calls per message; p50 15 s and p95 39 s end to end in the eval, with cold-start spikes. Fine for a support queue, not for chat.
+- **Mock-only side effects.** Approved actions run against the mock portal. Money is never moved.
+
+## Layout
+
+```
+app/        agent (pipeline, planner, trace), channels (Cloud API adapter), conversation (dedupe, bursts, threads),
+            ingest (OCR/PDF/ASR/language/redaction), matching, kb (SOP index), policy (rules, guard, approvals), sie wrapper, ui
+config/     modules.yaml (module -> pod), rules.yaml (thresholds), sie_models.yaml, approvers.yaml
+mocks/      mock Fleet Portal and ticketing with seeded synthetic data
+samples/    demo.json (D1-D9), eval_main.json (60 labelled messages) and labels
+eval/       run_eval.py, metrics.py, report.py, replay_rules.py, results/latest
+docs/       eval.md, going-live.md, privacy.md, conversation_api.md, interfaces.md
+tools/      the WhatsApp simulator (vendored, not modified)
+```
+
+Licence: Apache-2.0.

@@ -23,7 +23,7 @@ The webhook returns 200 after the HMAC check and ingests in a background task (b
 | `messages(id) -> list[InboundMessage]` | sorted by timestamp then arrival; media refreshed from `media_assets` |
 | `load_media(asset) -> bytes`, `save_media(asset)` | `save_media` persists `derived_text/by/status` |
 | `save_output(id, state, obj)`, `load_output(id, state)`, `set_state`, `set_language`, `set_entities` | per-state outputs for crash resume |
-| `mark_awaiting(id, slot, question_wamid)`, `mark_held(id)`, `close(id)`, `bump_attempts(id)` | status changes; `close` sets media purge_after (7 d) |
+| `mark_awaiting(id, slot, question_wamid)`, `mark_held(id)`, `close(id)`, `bump_attempts(id)` | status changes; `close` sets media purge_after (30 d) |
 | `resume_info(id) -> dict or None` | `{"kind": "resume"|"quote"|"late_evidence", slot, question_wamid, quoted_incident_id, entities}` |
 | `send_reply(id, text, *, quote_wamid=None, kind="reply") -> wamid` | idempotent outbox; raises `SendFailed` after retries |
 | `react(id, wamid, emoji)` | best effort, never raises, once per (incident, message, emoji) |

@@ -9,6 +9,6 @@ models:
   - {role: embed, id: "BAAI/bge-m3", capability: encode, where: "app/kb/index.py, app/matching/error_codes.py, app/matching/drivers.py", fallback: "none"}
   - {role: rerank, id: "Qwen/Qwen3-Reranker-4B", capability: score, where: "app/kb/search.py, app/matching/error_codes.py", fallback: "bge-m3 dense order"}
   - {role: guard, id: "Qwen/Qwen3Guard-Gen-4B", capability: chat_completions, where: "app/policy/reply_guard.py", fallback: "fastino/gliguard-LLMGuardrails-300M, then safe template"}
-  - {role: planner_fallback, id: "Qwen/Qwen3.8-27B-FP8", capability: chat_completions, where: "app/agent/planner_sie.py", fallback: "template plan from rules"}
+  - {role: planner_fallback, id: "Qwen/Qwen3.8-27B-FP8", capability: chat_completions, where: "app/agent/planner.py", fallback: "template plan from rules"}
   - {role: pii, id: "superlinked/pii-redact", capability: extract, where: "app/ingest/redact.py", fallback: "regex redactor (primary)"}
-  - {role: gloss, id: "tencent/Hy-MT2-1.8B", capability: generate, where: "eval/arms.py", fallback: "Qwen3.8 chat"}
+  - {role: gloss, id: "tencent/Hy-MT2-1.8B", capability: generate, where: "app/agent/pipeline.py (ablation arm only)", fallback: "Qwen3.8 chat"}

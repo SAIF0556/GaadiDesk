@@ -50,7 +50,7 @@ def _tokens(text: str) -> list[str]:
 
 def _cos(a: list[float], b: list[float]) -> float:
     na, nb = math.sqrt(sum(x * x for x in a)), math.sqrt(sum(y * y for y in b))
-    return sum(x * y for x, y in zip(a, b)) / (na * nb) if na and nb else 0.0
+    return float(sum(x * y for x, y in zip(a, b)) / (na * nb)) if na and nb else 0.0  # float(): SIE vectors are numpy float32
 
 
 def _aliases(rec: dict) -> list[str]:

@@ -34,7 +34,7 @@ The webhook returns 200 after the HMAC check and ingests in a background task (b
 - Quoting a closed incident's reply opens a new incident with `possible_duplicate_of` and `resume_info.kind == "quote"`.
 - Media within 10 min of the sender's last CLOSED incident opens a new incident with `kind == "late_evidence"`.
 - An edit while the incident is BUFFERING replaces the original text; later edits are stored as an `edit` note.
-- Quiet window is `BURST_QUIET_S` (8 s), capped by `BURST_MAX_WAIT_S` (90 s). Demo D1 posts 20 s apart, so use a >= 30 s quiet window or the simulator's compressed replay for it.
+- Quiet window is `BURST_QUIET_S` (8 s), capped by `BURST_MAX_WAIT_S` (90 s). Demo D1 and D2 post the screenshot 5 s after the text, inside the 8 s demo window; production uses 30 s (set `BURST_QUIET_S`).
 - Reactions and bot messages never open incidents. Statuses are deduped in `processed_statuses`.
 
 ## Simulator

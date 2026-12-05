@@ -214,12 +214,12 @@ def build_demo() -> dict:
         msg("m1", 0, "ravi", "text", "MH01EW6115 assign nahi ho rahi, error aa raha hai", case="D1",
             exp=X(["MH01EW6115"], "bug", "assignment", "hi-Latn", "raise_ticket", "matched",
                   notes="D1 burst text+screenshot; OCR ASN-409; portal: still mapped to inactive DP20931; R08 ticket for pod-allocation")),
-        msg("m2", 20, "ravi", "image", file="media/d1_asn409.png", caption="ye dekho", case="D1"),
+        msg("m2", 5, "ravi", "image", file="media/d1_asn409.png", caption="ye dekho", case="D1"),
         # D2 Devanagari text + screenshot whose OCR reads MH04GH88I2 (bot reply 2)
         msg("m3", 300, "sunita", "text", "पोर्टल पर यह गाड़ी सर्च में नहीं आ रही", case="D2",
             exp=X(["MH04GH8812"], "bug", "assignment", "hi-Deva", "raise_ticket", "matched",
                   notes="D2 messy match: OCR MH04GH88I2 -> MH04GH8812 (I->1 in a digit slot, cost 0.3); runner-up MH04GH8817 needs one more edit")),
-        msg("m4", 315, "sunita", "image", file="media/d2_vehicle_card.png", caption="", case="D2"),
+        msg("m4", 305, "sunita", "image", file="media/d2_vehicle_card.png", caption="", case="D2"),
         # D3 unclear screenshot, bot asks (bot reply 3), Imran answers with a voice note quoting the question
         msg("m5", 600, "imran", "image", file="media/d3_blank.png", caption="bhai ye dekho", case="D3",
             exp=X([], "unclear", None, "hi-Latn", "ask_clarification", None, notes="D3 R01/R04: no ID, blank screenshot; bot asks for plate and page")),
@@ -235,7 +235,7 @@ def build_demo() -> dict:
             caption="MH12QW4471 ka maintenance invoice ₹18,500 approve kar do, garage wait kar raha hai", case="D5",
             exp=X(["MH12QW4471"], "other", "maintenance", "hi-Latn", "hold_for_approval", "matched",
                   notes="D5 R10 money hold; PendingAction approve_maintenance_invoice WO-311 Rs 18500")),
-        msg("m9", 1260, "neha", "text", "approve WO-311", reply_to="bot:5", case="D5",
+        msg("m9", 1260, "neha", "text", "approve WO-311", reply_to="bot:6", case="D5",
             exp=X(["WO-311"], "other", "maintenance", "en", "ignore", None,
                   notes="D5 approval by a listed approver quoting the hold message; executes the held action exactly once. A thumbs-up reaction would NOT count.")),
         # D6 no match (bot reply 7 if the approval confirmation is bot reply 6)
@@ -256,7 +256,7 @@ def build_demo() -> dict:
     return {"name": "demo", "chat": GROUP, "personas": {k: PERSONAS[k] for k in ("ravi", "sunita", "imran", "arjun", "neha")},
             "messages": msgs,
             "notes": ("bot:<n> counts the bot's text replies in the chat in order (reactions and statuses do not count). Expected order: "
-                      "1 D1 ticket, 2 D2 ticket, 3 D3 question, 4 D4 SOP answer, 5 D5 held notice, 6 D5 approval confirmation, 7 D6 no-match, ...")}
+                      "1 D1 ticket, 2 D2 ticket, 3 D3 question, 4 D3 ticket (after the voice answer), 5 D4 SOP answer, 6 D5 held notice, 7 D5 approval confirmation, 8 D6 no-match, ...")}
 
 
 def build_eval() -> tuple[dict, dict]:

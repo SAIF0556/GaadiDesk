@@ -11,3 +11,4 @@ traces/
 .pytest_cache/
 .ruff_cache/
 eval/results/
+logs/

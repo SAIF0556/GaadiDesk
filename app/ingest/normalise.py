@@ -48,6 +48,11 @@ def build_blocks(sie, messages: list[InboundMessage], *, trace_id: str,
     msgs = sorted(messages, key=lambda m: m.ts)
     jobs = [(i, _kind(m)) for i, m in enumerate(msgs) if _kind(m)]
     results: dict[int, tuple[str, str] | Exception] = {}
+    # Media already derived in an earlier pass (a resumed incident) is reused, not paid for again.
+    cached = [(i, k) for i, k in jobs if msgs[i].media.derive_status in ("ok", "empty") and msgs[i].media.derived_by]
+    for i, _k in cached:
+        results[i] = (msgs[i].media.derived_text or "", msgs[i].media.derived_by or "cached")
+    jobs = [j for j in jobs if j not in cached]
 
     def run(job: tuple[int, str]):
         i, kind = job

@@ -235,6 +235,10 @@ class ConversationService:
         row = self.db.one("SELECT incident_id FROM outbound_messages WHERE wamid=?", (wamid,))
         return row["incident_id"] if row else None
 
+    def incident_of_wamid(self, wamid: str | None) -> str | None:
+        """Incident that owns an inbound message or one of our replies (used to resolve 'quote the held notice')."""
+        return self._incident_of_wamid(wamid)
+
     def _resolve_incident(self, m: InboundMessage) -> str:
         now = self.now()
         quoted_incident = self._incident_of_wamid(m.reply_to_wamid)

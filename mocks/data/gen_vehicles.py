@@ -26,7 +26,15 @@ DEMO = {
     "DL01CAB2234": ("active", "Delhi"), "22BH1234AA": ("active", "Bengaluru"),
     "MH02AB7781": ("active", "Mumbai"), "TG09EA1234": ("active", "Hyderabad"),
     "OD02AB4321": ("active", "Bhubaneswar"), "UK07CD1111": ("active", "Dehradun"),
+    # samples/fixed_entities.json: the labelled eval scenarios rely on these rows (see tests/unit/mocks/test_fixed_entities.py)
+    "DL03CAB1234": ("active", "Delhi"), "MH12RS4408": ("active", "Pune"), "MH43PQ2290": ("active", "Pune"),
+    "MH29BV8120": ("active", "Pune"), "MH47ZA5532": ("active", "Mumbai"), "MH15NV6605": ("active", "Pune"),
+    "MH14TX5520": ("active", "Pune"), "MH20KL7712": ("active", "Mumbai"), "MH31DE9087": ("active", "Pune"),
+    "KA03MP4410": ("under_maintenance", "Bengaluru"),
 }
+# eval plates that must resolve to exactly one vehicle: nothing else may sit within weighted cost 1.0 of them
+EVAL_PLATES = ["DL03CAB1234", "MH12RS4408", "MH43PQ2290", "MH29BV8120", "MH47ZA5532", "MH15NV6605", "MH14TX5520", "MH20KL7712",
+               "MH31DE9087", "KA03MP4410"]
 # (query, exempt plates, minimum weighted cost every OTHER vehicle must keep from the query)
 DEMO_GUARDS = [
     ("MH04GH88I2", {"MH04GH8812", "MH04GH8817"}, 2.0),
@@ -37,6 +45,7 @@ DEMO_GUARDS = [
     ("OR02AB4321", {"OD02AB4321"}, 1.1),
     ("UA07CD1111", {"UK07CD1111"}, 1.1),
     ("22BH1234AA", {"22BH1234AA"}, 1.0),
+    *[(plate, {plate}, 1.0) for plate in EVAL_PLATES],
 ]
 SUFFIX_UNIQUE = {"6115": "MH01EW6115"}
 

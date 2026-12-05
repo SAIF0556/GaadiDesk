@@ -20,6 +20,7 @@ LABEL_MAP = {"vehicle registration number": "vehicle_reg", "driver partner id": 
 
 # Plate-shaped but not a valid plate, e.g. an OCR slip such as "MH04GH88I2": state code + 6-9 more characters
 # (of which at least three real digits). The matcher decides what it is; we only surface the candidate.
+_DIGIT_LOOKALIKE = set("OQDILZSB")  # letters OCR/typing swap for digits in the RTO slot
 _LOOSE = re.compile(rf"(?<![A-Za-z0-9])({STATE}(?:[\s\-\.]?[A-Za-z0-9]){{6,9}})(?![A-Za-z0-9])", re.IGNORECASE)
 
 
@@ -38,6 +39,8 @@ def _loose_plates(block: TextBlock, known: set[str]) -> list[ExtractedEntity]:
         if canon in known or parse_plate(canon) or not (8 <= len(canon) <= 11):
             continue
         if sum(ch.isdigit() for ch in canon[2:]) < 3 or not any(ch.isalpha() for ch in canon[2:]):
+            continue
+        if not all(ch.isdigit() or ch in _DIGIT_LOOKALIKE for ch in canon[2:4]):  # RTO slot: "ASN-423 aa" is not a plate
             continue
         known.add(canon)
         out.append(ExtractedEntity(label="vehicle_reg", raw=raw, normalised=canon, score=0.6, source="regex",
@@ -99,11 +102,18 @@ def extract_entities(sie, blocks: list[TextBlock], *, trace_id: str) -> tuple[li
                 continue
             if label == "vehicle_reg":
                 norm = canonicalise(raw)
+                # the model also returns chassis numbers and words ("driver", "RC"): a plate starts with a state code
+                if not (6 <= len(norm) <= 11 and re.match(rf"^(?:{STATE}|\d{{2}}BH|T\d{{4}})", norm, re.IGNORECASE)):
+                    continue
+            elif label == "driver_name" and (len(raw) < 3 or (raw.islower() and " " not in raw)):
+                continue  # "driver", "ke" ... a name has a capital or at least two words
             elif label == "driver_partner_id":
                 digits = re.sub(r"\D", "", raw)
                 norm = f"DP{digits}" if digits else raw
             elif label == "error_code":
                 norm = raw.upper()
+                if parse_plate(norm) or find_dp_ids(norm):  # the model sometimes labels an ID as an error code
+                    continue
             else:
                 norm = None
             key = (label, norm or raw)

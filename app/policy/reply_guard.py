@@ -3,6 +3,7 @@ Fails closed: a guard error, empty or unparsable verdict is 'invalid_guard_verdi
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 
@@ -40,8 +41,22 @@ def _lang_ok(text: str, language: Lang | str) -> bool:
     return True
 
 
+def _template_examples() -> set[str]:
+    """IDs that appear as examples in our own fixed templates ("jaise MH12AB1234"): never a leak."""
+    from app.policy import templates
+
+    out: set[str] = set()
+    for lang_map in templates._T.values():
+        for text in lang_map.values():
+            out |= {c for _, c in find_plates(text)} | {c for _, c in find_dp_ids(text)}
+    return out
+
+
+_EXAMPLES = _template_examples()
+
+
 def _allowed_ids(ev: Evidence, cited: list[SOPHit]) -> tuple[set[str], set[str]]:
-    plates_dps: set[str] = set()
+    plates_dps: set[str] = set(_EXAMPLES)
     codes: set[str] = set()
     for e in ev.entities:
         for v in (e.raw, e.normalised):
@@ -59,6 +74,11 @@ def _allowed_ids(ev: Evidence, cited: list[SOPHit]) -> tuple[set[str], set[str]]
     for ec in ev.error_codes:
         if ec.get("code"):
             codes.add(str(ec["code"]).upper())
+    portal_text = json.dumps(ev.portal or {}, ensure_ascii=False, default=str)  # ids the portal itself returned
+    for _, canon in find_plates(portal_text):
+        plates_dps.add(canon)
+    for _, canon in find_dp_ids(portal_text):
+        plates_dps.add(canon)
     for h in cited:
         for _, canon in find_plates(h.text):
             plates_dps.add(canon)
@@ -90,6 +110,7 @@ def _grounding_ok(text: str, ev: Evidence, action: Action, cited: list[SOPHit]) 
     if not cited:
         return False, "reply_sop without a cited SOP chunk"
     source = " ".join([h.text for h in cited] + [ev.masked_text] + [e.raw for e in ev.entities]
+                      + [json.dumps(ev.portal or {}, ensure_ascii=False, default=str)]
                       + [str(ec.get("code", "")) + " " + str(ec.get("title", "")) for ec in ev.error_codes])
     have = {n.replace(",", "") for n in _NUM.findall(source)}
     for n in _NUM.findall(text):
@@ -103,7 +124,10 @@ class ReplyGuard:
         self.sie = sie
 
     def check(self, text: str, *, language: Lang | str, ev: Evidence, action: Action | str,
-              cited: list[SOPHit] | None = None, trace_id: str) -> GuardResult:
+              cited: list[SOPHit] | None = None, trace_id: str, fixed_text: bool = False) -> GuardResult:
+        """`fixed_text=True` is for our own reviewed templates: Qwen3Guard's "Controversial" (it flags "please send the
+        vehicle number" as PII and some Hinglish as worse) does not block them; "Unsafe" and a missing verdict still do.
+        For free text a "Controversial" whose only category is PII passes when our own PII detector finds nothing."""
         cited = cited or []
         action = Action(action)
         try:
@@ -116,6 +140,12 @@ class ReplyGuard:
             verdict, vdetail = "invalid_guard_verdict", "empty reply"
         lang_ok = _lang_ok(text or "", language)
         pii_ok = not contains_pii(text or "")
+        if verdict == "Controversial" and pii_ok:
+            m = re.search(r"Categories:\s*(.*)", vdetail or "")
+            cats = [c.strip() for c in m.group(1).split(",")] if m else []
+            if fixed_text or cats == ["PII"]:
+                vdetail = f"[Controversial accepted: {'fixed template' if fixed_text else 'PII category only, own PII check clean'}] {vdetail}"
+                verdict = "Safe"
         promise = find_promise(text or "")
         echo_ok, echo_d = _id_echo_ok(text or "", ev, cited)
         ground_ok, ground_d = _grounding_ok(text or "", ev, action, cited)

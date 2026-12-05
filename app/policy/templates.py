@@ -54,6 +54,18 @@ _T: dict[str, dict[str, str]] = {
         "en": "I could not find a documented answer for this, so I have passed it to the ops team.",
         "hi-Latn": "Iska documented jawab mujhe nahi mila, isliye maine ise ops team ko bhej diya hai.",
         "hi-Deva": "इसका डॉक्यूमेंटेड जवाब मुझे नहीं मिला, इसलिए मैंने इसे ऑप्स टीम को भेज दिया है।"},
+    "approval_failed": {
+        "en": "The ops team approved this, but the portal update did not go through. Ops will look into it.",
+        "hi-Latn": "Ops team ne approve kiya, lekin portal update nahi ho paya. Ops dekh legi.",
+        "hi-Deva": "ऑप्स टीम ने अप्रूव किया, लेकिन पोर्टल अपडेट नहीं हो पाया। ऑप्स देख लेगी।"},
+    "not_approver": {
+        "en": "Only listed ops approvers can approve or reject this request.",
+        "hi-Latn": "Is request ko sirf listed ops approvers hi approve ya reject kar sakte hain.",
+        "hi-Deva": "इस रिक्वेस्ट को सिर्फ़ लिस्टेड ऑप्स अप्रूवर ही अप्रूव या रिजेक्ट कर सकते हैं।"},
+    "already_decided": {
+        "en": "This request was already decided; nothing was changed again.",
+        "hi-Latn": "Is request par pehle hi decision ho chuka hai; dobara kuch change nahi kiya.",
+        "hi-Deva": "इस रिक्वेस्ट पर पहले ही फ़ैसला हो चुका है; दोबारा कुछ नहीं बदला।"},
     "sop_missing": {
         "en": "I could not find this in the guides. The ops team will take a look.",
         "hi-Latn": "Yeh guide mein nahi mila. Ops team dekh legi.",

@@ -73,7 +73,7 @@ class PortalClient:
         return self._get(f"/drivers/{dp_id}")
 
     def drivers(self, name: str | None = None, hub: str | None = None) -> list[dict]:
-        return self._get("/drivers", name=name, hub=hub) or []
+        return self._get("/drivers", name=name, hub=hub, limit=1000) or []
 
     def assignments(self, vehicle: str | None = None, driver: str | None = None, active: bool = True) -> list[dict]:
         return self._get("/assignments", vehicle=vehicle, driver=driver, active=str(active).lower()) or []

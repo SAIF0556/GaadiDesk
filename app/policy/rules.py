@@ -63,6 +63,14 @@ class RuleEngine:
         d.planner_action, d.reply_hint, d.clarifying_slot = prior.planner_action, "safe_fallback", prior.clarifying_slot
         return d
 
+    def dedupe_target(self, ev: Evidence) -> tuple[str, str, int] | None:
+        """(ticket_id, reason, reporter_number) of the open ticket this report duplicates, or None."""
+        return self._dedupe(ev)
+
+    def module_of(self, ev: Evidence) -> tuple[str, bool]:
+        """(module, confident). Falls back to 'other' when the classifier is unsure."""
+        return self._module(ev)
+
     # ------------------------------------------------------------------ decide
     def decide(self, ev: Evidence, plan: Plan | None) -> Decision:
         d = self._decide(ev, plan)
@@ -81,10 +89,17 @@ class RuleEngine:
             wamid = ev.blocks[0].wamid if ev.blocks else ev.incident_id
             return self._mk("R00_DUPLICATE", Action.ignore, plan, wamid=wamid)
 
+        # R14 with nothing else in the message: an instruction aimed at the bot is not a support request; say nothing.
+        if self._injection(ev) is not None and not self._has_id(ev):
+            if ev.classification is not None:
+                ev.classification.kind = Kind.other
+                ev.classification.overridden_by_rule = "R14_INJECTION"
+            return self._mk("R16_NO_ACTION", Action.ignore, plan)
+
         kind, kp, k_top, k_margin = self._kind(ev, plan)
         module, mod_ok = self._module(ev)
         prop = self.proposed_action(ev, plan)
-        has_ent = bool(ev.entities or ev.matches)
+        has_ent = self._has_id(ev)
         hold_wanted = prop is not None and (prop.type in MONEY_ACTIONS or prop.type in PORTAL_WRITE_ACTIONS)
 
         # R10 money hold
@@ -206,6 +221,12 @@ class RuleEngine:
     def _needs(self, module: str) -> list[str]:
         return list(self.modules.get(module, {}).get("needs_entity", []))
 
+    @staticmethod
+    def _has_id(ev: Evidence) -> bool:
+        """Something to look up: a vehicle, a driver (id or name) or a matched ID. Screen names and error text do not count."""
+        return bool(ev.matches) or any(e.label in ("vehicle_reg", "driver_partner_id", "driver_name", "error_code")
+                                       for e in ev.entities)
+
     def _has_entity(self, ev: Evidence, needs: list[str]) -> bool:
         want = {"vehicle": "vehicle_reg", "driver": "driver_partner_id"}
         labels = {want[n] for n in needs if n in want}
@@ -227,13 +248,16 @@ class RuleEngine:
     def _ask_decision(self, ev, plan, kind, module, mod_ok, hold_wanted) -> Decision | None:
         needs = self._needs(module)
         # R01: nothing to look up
+        strong = [ec for ec in ev.error_codes if ec.get("source") == "exact" or float(ec.get("score", 0) or 0) >= 0.75]
+        # a report with no ID, no error code and no confident module ("bhai ye dekho" plus an empty screenshot)
+        nothing_said = (not mod_ok and kind in (Kind.bug, Kind.unclear) and not strong and not self._has_id(ev))
         no_entity = ((mod_ok and needs and kind in (Kind.bug, Kind.unclear) and not self._has_entity(ev, needs))
-                     or (hold_wanted and not ev.matches and not ev.entities))
+                     or (hold_wanted and not ev.matches and not ev.entities) or nothing_said)
         if no_entity:
             if hold_wanted:
                 slot = "vehicle" if self._label_for(plan.proposed_portal_action.type) == "vehicle_reg" else "driver"
             else:
-                slot = "driver" if needs[0] == "driver" else "vehicle"
+                slot = "driver" if needs and needs[0] == "driver" else "vehicle"
             d = self._mk("R01_NO_ENTITY", Action.ask_clarification, plan, n=max(1, len(ev.blocks)))
             d.clarifying_slot, d.reply_hint = slot, ("ask_driver" if slot == "driver" else "ask_vehicle")
             return d
@@ -354,8 +378,9 @@ class RuleEngine:
                 return f"the file is {max(float(s) for s in sizes) / 1024:.1f} MB, above the 5 MB limit"
         elif code == "ASN-409":
             asg = g(pt, "active_assignment") or {}
-            drv = g(pt, "driver") or g(asg, "driver") or {}
-            if asg and str(g(drv, "status") or g(asg, "driver_status") or "").lower() == "active":
+            # the driver the vehicle is mapped to (not the driver id named in the message, which is a different person)
+            status = g(pt, "assigned_driver_status") or g(asg, "driver_status") or g(g(asg, "driver") or {}, "status")
+            if asg and str(status or "").lower() == "active":
                 return "the vehicle is actively mapped to an active driver"
         return None
 

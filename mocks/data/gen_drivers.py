@@ -27,10 +27,25 @@ FIXED_DRIVERS = {
     "DP30117": ("Anil Jadhav", None, "Mumbai", "active", None),
     "DP40218": ("Suresh Kamble", "सुरेश कांबले", "Pune", "active", None),
     "DP50612": ("Irfan Khan", None, "Delhi", "inactive", "2026-11-18"),
+    "DP31244": ("Suresh Patil", None, "Pune", "active", None),  # named in the D1 screenshot
+    "DP10477": ("Vijay Solanki", None, "Mumbai", "active", None),  # onboarding stuck at "created", 4 OTP attempts (ONB-429)
+    "DP10566": ("Kiran Tiwari", "किरण तिवारी", "Pune", "active", None),  # KYC pending: DL uploaded 2 days ago (see gen_documents)
+    # inactive drivers that still hold an active assignment (the stale-mapping vehicles in PINNED)
+    "DP20944": ("Mahesh Gaikwad", None, "Pune", "inactive", "2026-11-24"),
+    "DP51307": ("Vikas Rathod", None, "Delhi", "inactive", "2026-11-21"),
+    "DP22810": ("Pramod Shinde", "प्रमोद शिंदे", "Pune", "inactive", "2026-11-26"),
+    "DP23375": ("Nitin Mane", None, "Pune", "inactive", "2026-11-19"),
+    "DP24096": ("Sachin Pawar", None, "Pune", "inactive", "2026-11-22"),
+    "DP25861": ("Yogesh Thakur", None, "Mumbai", "inactive", "2026-11-27"),
+    "DP26642": ("Harish Chauhan", None, "Pune", "inactive", "2026-11-25"),
 }
 # vehicles that must stay unassigned for the demo, and the pinned assignments
-UNASSIGNED = {"MH04GH8812", "MH04GH8817", "KA05MJ1234", "22BH1234AA", "TG09EA1234", "OD02AB4321", "UK07CD1111", "MH01EW6175"}
-PINNED = {"MH01EW6115": "DP20931", "DL01CAB2234": "DP50612", "MH02AB7781": "DP30117"}
+UNASSIGNED = {"MH04GH8812", "MH04GH8817", "KA05MJ1234", "22BH1234AA", "TG09EA1234", "OD02AB4321", "UK07CD1111",
+              "MH14TX5520", "MH20KL7712", "MH31DE9087"}  # the last three: "plain" eval vehicles, kept free of incidental mappings
+PINNED = {"MH01EW6115": "DP20931", "DL01CAB2234": "DP50612", "MH02AB7781": "DP30117",
+          # stale mappings (inactive driver, active assignment) required by samples/fixed_entities.json
+          "MH01EW6175": "DP20944", "DL03CAB1234": "DP51307", "MH12RS4408": "DP22810", "MH43PQ2290": "DP23375",
+          "MH29BV8120": "DP24096", "MH47ZA5532": "DP25861", "MH15NV6605": "DP26642"}
 N_DRIVERS, N_ACTIVE, N_HISTORICAL, N_STALE = 900, 700, 300, 12
 
 
@@ -42,7 +57,9 @@ def _date(rng: random.Random, lo: tuple[int, int], hi: tuple[int, int]) -> str:
 def gen_drivers(rng: random.Random, vehicles: list[dict], total: int = N_DRIVERS) -> dict:
     # exact status mix: 760 active, 90 inactive, 50 pending (fixed drivers count towards it)
     n_inactive, n_pending = 90, 50
-    statuses = ["inactive"] * (n_inactive - 2) + ["pending"] * (n_pending - 1) + ["active"] * (total - n_inactive - n_pending - 2)
+    fixed = [f[3] for f in FIXED_DRIVERS.values()]
+    statuses = (["inactive"] * (n_inactive - fixed.count("inactive")) + ["pending"] * (n_pending - fixed.count("pending"))
+                + ["active"] * (total - n_inactive - n_pending - fixed.count("active")))
     rng.shuffle(statuses)
     fixed_ids = set(FIXED_DRIVERS)
     ids: list[str] = []

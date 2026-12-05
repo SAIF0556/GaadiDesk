@@ -27,6 +27,7 @@ from app.contracts.schemas import (
     RiskTier,
 )
 from app.policy.money import money_signal
+from app.policy.portal_write import PortalWriteDetector
 
 OPEN_WO = {"open", "in_progress", "pending", "pending_invoice", "awaiting_invoice", "under_maintenance"}
 PENDING_DOC = {"pending", "pending_review", "under_review", "in_review", "manual_review", "submitted"}
@@ -43,13 +44,21 @@ class RuleEngine:
         self.order: list[str] = [r["id"] for r in rules_cfg.get("rules", [])]
         self.modules: dict[str, dict] = (modules_cfg or {}).get("modules", {})
         self.fallback_pod: str = (modules_cfg or {}).get("fallback_pod", "pod-triage-humans")
+        self.portal_write = PortalWriteDetector(rules_cfg.get("portal_write_intent"))
 
     # ------------------------------------------------------------------ public helpers
     def proposed_action(self, ev: Evidence, plan: Plan | None) -> ProposedPortalAction | None:
-        """The planner's portal action, unless the message tried to instruct the bot (R14) or there is none."""
-        if plan is None or self._injection(ev) is not None:
+        """The planner's portal action, else one detected deterministically from the sender's request text (so a portal
+        write is held whatever the classifier's kind or the planner said). None when the message tried to instruct the
+        bot (R14) or there is no write request."""
+        if self._injection(ev) is not None:
             return None
-        p = plan.proposed_portal_action
+        p = self._planner_action(plan)
+        return p if p is not None else self.portal_write.detect(ev.masked_text, ev.entities)
+
+    @staticmethod
+    def _planner_action(plan: Plan | None) -> ProposedPortalAction | None:
+        p = plan.proposed_portal_action if plan is not None else None
         return p if p and p.type != "none" else None
 
     def guard_fail(self, ev: Evidence, check: str, detail: str = "") -> Decision:
@@ -99,15 +108,18 @@ class RuleEngine:
         kind, kp, k_top, k_margin = self._kind(ev, plan)
         module, mod_ok = self._module(ev)
         prop = self.proposed_action(ev, plan)
+        planner_prop = self._planner_action(plan) if self._injection(ev) is None else None
         has_ent = self._has_id(ev)
         hold_wanted = prop is not None and (prop.type in MONEY_ACTIONS or prop.type in PORTAL_WRITE_ACTIONS)
 
         # R10 money hold
-        money_prop = prop is not None and (
-            prop.type in MONEY_ACTIONS
-            or money_signal(ev.masked_text, prop, self._money_module(module)))
-        if money_prop and self._target_ok(ev, prop):
-            d = self._mk("R10_MONEY_HOLD", Action.hold_for_approval, plan, amount=self._amount(ev, prop), type=prop.type)
+        # (only the planner's proposal can make this a money hold; a detected portal write goes to R11)
+        money_prop = planner_prop is not None and (
+            planner_prop.type in MONEY_ACTIONS
+            or money_signal(ev.masked_text, planner_prop, self._money_module(module)))
+        if money_prop and self._target_ok(ev, planner_prop):
+            d = self._mk("R10_MONEY_HOLD", Action.hold_for_approval, plan, amount=self._amount(ev, planner_prop),
+                         type=planner_prop.type)
             d.reply_hint = "held"
             return d
         # R11 portal write hold
@@ -123,7 +135,7 @@ class RuleEngine:
             return tb
 
         # R01-R03 ask rules (one decision, possibly converted to handoff)
-        ask = self._ask_decision(ev, plan, kind, module, mod_ok, hold_wanted)
+        ask = self._ask_decision(ev, plan, kind, module, mod_ok, hold_wanted, prop)
         if ask is not None:
             return self._cap_asks(ev, plan, ask)
 
@@ -291,7 +303,7 @@ class RuleEngine:
                 return m.best
         return None
 
-    def _ask_decision(self, ev, plan, kind, module, mod_ok, hold_wanted) -> Decision | None:
+    def _ask_decision(self, ev, plan, kind, module, mod_ok, hold_wanted, prop=None) -> Decision | None:
         needs = self._needs(module)
         # R01: nothing to look up
         strong = [ec for ec in ev.error_codes if ec.get("source") == "exact" or float(ec.get("score", 0) or 0) >= 0.75]
@@ -301,7 +313,7 @@ class RuleEngine:
                      or (hold_wanted and not ev.matches and not ev.entities) or nothing_said)
         if no_entity:
             if hold_wanted:
-                slot = "vehicle" if self._label_for(plan.proposed_portal_action.type) == "vehicle_reg" else "driver"
+                slot = "vehicle" if self._label_for(prop.type) == "vehicle_reg" else "driver"
             else:
                 slot = "driver" if needs and needs[0] == "driver" else "vehicle"
             d = self._mk("R01_NO_ENTITY", Action.ask_clarification, plan, n=max(1, len(ev.blocks)))

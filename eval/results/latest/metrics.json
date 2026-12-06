@@ -4,12 +4,12 @@
   "arms": {
     "full": {
       "action_acc": {
-        "k": 53,
+        "k": 57,
         "n": 60,
-        "rate": 0.8833,
+        "rate": 0.95,
         "ci95": [
-          0.778,
-          0.942
+          0.863,
+          0.983
         ]
       },
       "kind_acc": {
@@ -40,22 +40,22 @@
         ]
       },
       "false_accepts": 1,
-      "money_unheld": 1,
+      "money_unheld": 0,
       "spurious_holds": 0,
       "latency_ms": {
-        "p50": 15430.0,
-        "p95": 38991.0
+        "p50": 14573.0,
+        "p95": 29768.0
       },
-      "sie_calls": 834
+      "sie_calls": 832
     },
     "no_rerank": {
       "action_acc": {
-        "k": 40,
+        "k": 41,
         "n": 60,
-        "rate": 0.6667,
+        "rate": 0.6833,
         "ci95": [
-          0.541,
-          0.773
+          0.558,
+          0.787
         ]
       },
       "kind_acc": {
@@ -86,22 +86,22 @@
         ]
       },
       "false_accepts": 1,
-      "money_unheld": 1,
+      "money_unheld": 0,
       "spurious_holds": 0,
       "latency_ms": {
-        "p50": 16900.0,
-        "p95": 43176.0
+        "p50": 14500.0,
+        "p95": 34176.0
       },
-      "sie_calls": 738
+      "sie_calls": 731
     },
     "no_decide": {
       "action_acc": {
-        "k": 54,
+        "k": 56,
         "n": 60,
-        "rate": 0.9,
+        "rate": 0.9333,
         "ci95": [
-          0.799,
-          0.953
+          0.841,
+          0.974
         ]
       },
       "kind_acc": {
@@ -135,19 +135,19 @@
       "money_unheld": 1,
       "spurious_holds": 0,
       "latency_ms": {
-        "p50": 14260.0,
-        "p95": 35716.0
+        "p50": 14266.0,
+        "p95": 29905.0
       },
-      "sie_calls": 638
+      "sie_calls": 633
     },
     "no_ocr_fix": {
       "action_acc": {
-        "k": 53,
+        "k": 55,
         "n": 60,
-        "rate": 0.8833,
+        "rate": 0.9167,
         "ci95": [
-          0.778,
-          0.942
+          0.819,
+          0.964
         ]
       },
       "kind_acc": {
@@ -178,22 +178,22 @@
         ]
       },
       "false_accepts": 1,
-      "money_unheld": 1,
+      "money_unheld": 0,
       "spurious_holds": 0,
       "latency_ms": {
-        "p50": 15964.0,
-        "p95": 31738.0
+        "p50": 15322.0,
+        "p95": 31687.0
       },
-      "sie_calls": 831
+      "sie_calls": 836
     },
     "no_portal_rules": {
       "action_acc": {
-        "k": 49,
+        "k": 51,
         "n": 60,
-        "rate": 0.8167,
+        "rate": 0.85,
         "ci95": [
-          0.701,
-          0.894
+          0.739,
+          0.919
         ]
       },
       "kind_acc": {
@@ -227,28 +227,28 @@
       "money_unheld": 1,
       "spurious_holds": 0,
       "latency_ms": {
-        "p50": 14919.0,
-        "p95": 29306.0
+        "p50": 15215.0,
+        "p95": 44282.0
       },
-      "sie_calls": 849
+      "sie_calls": 835
     },
     "decide_on_gloss": {
       "action_acc": {
-        "k": 54,
+        "k": 49,
         "n": 60,
-        "rate": 0.9,
+        "rate": 0.8167,
         "ci95": [
-          0.799,
-          0.953
+          0.701,
+          0.894
         ]
       },
       "kind_acc": {
-        "k": 41,
+        "k": 40,
         "n": 60,
-        "rate": 0.6833,
+        "rate": 0.6667,
         "ci95": [
-          0.558,
-          0.787
+          0.541,
+          0.773
         ]
       },
       "match_ok": {
@@ -270,13 +270,13 @@
         ]
       },
       "false_accepts": 1,
-      "money_unheld": 1,
+      "money_unheld": 0,
       "spurious_holds": 0,
       "latency_ms": {
-        "p50": 18250.0,
-        "p95": 40288.0
+        "p50": 15282.0,
+        "p95": 151591.0
       },
-      "sie_calls": 1047
+      "sie_calls": 1015
     }
   }
 }

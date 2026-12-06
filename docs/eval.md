@@ -17,12 +17,13 @@ uv run python eval/calibrate_thresholds.py   # 2-fold cross-validated module_top
 
 ## Read this before trusting any number
 
-- **Development set.** The thresholds, entity filters, the rule tie-break and the prompts were tuned while looking at these same 60 items (after a first live run scored 53% and a second 61.7%). The 88.3% below is therefore optimistic for unseen traffic. No held-out set has been run with live SIE calls. An offline replay of the rules on stored evidence scored 26/30 on e01-e30 and 28/30 on e31-e60, but all 60 had been inspected by then.
+- **Development set.** The thresholds, entity filters, the rule tie-break and the prompts were tuned while looking at these same 60 items (after a first live run scored 53% and a second 61.7%; the later rule changes below were made after looking at the misses too). The 95.0% below is therefore optimistic for unseen traffic. No held-out set has been run with live SIE calls. An offline replay of the rules on stored evidence scored 26/30 on e01-e30 and 28/30 on e31-e60, but all 60 had been inspected by then.
 - **Synthetic.** The messages are written by us, voice notes are text-to-speech, screenshots and PDFs are rendered by us. OCR and ASR are likely easier than on real field photos and accents.
 - **Small.** With 60 items a difference of one or two is noise (Wilson 95% intervals are in the table).
 - **One label conflict.** e31 expects a quoted bare "6115" to trigger a confirmation question, while demo case D8 expects the same pattern to resolve through the quote and merge into the open ticket. The code follows D8, so e31 is a miss and counts as the single false accept.
 - **Planner.** Runs used `Qwen/Qwen3.8-27B-FP8` on SIE. The Claude planner path was not run.
-- **Run-to-run variation.** Live SIE answers are not bit-stable. The first `full` run after the last rule change scored 53/60; replaying the same rules offline on the earlier evidence gave 54/60.
+- **Run-to-run variation.** Live SIE answers are not bit-stable. Before the last round of fixes the `full` arm scored 53/60 live while an offline replay of the same rules on the earlier evidence gave 54/60. In the final run, e10 flipped from wrong to right (the planner's draft was caught by R13_PROMISE and ticketed) without any change aimed at it, so of the 4 items `full` gained against the previous run (53/60 to 57/60), 3 are the intended fixes (e17, e41, e23) and 1 is noise. The `no_ocr_fix` arm differs from `full` on e10 and e17, which are the same planner and guard variation, not matching.
+- **Arms that hit SIE failures were re-run.** In the first pass of the last run, three arms (`no_ocr_fix`, `no_portal_rules`, `decide_on_gloss`) were run concurrently with others and 6-9 items each fell back to templates (`sie.extract`, planner and guard unavailable, p95 latency near 10 minutes). Those results were discarded and the arms re-run one at a time; the tables show the clean re-runs, with no degraded items in any arm.
 - **A bug the ablation found.** The first `no_rerank` run lost 15 items to a numpy-float serialisation error in the error-code matcher (it also affects the production path when the reranker is down). It is fixed and covered by a test; the table shows the re-run.
 
 ## Results
@@ -30,12 +31,12 @@ uv run python eval/calibrate_thresholds.py   # 2-fold cross-validated module_top
 
 | Arm | Action correct | Kind | Plate/ID match | SOP top-1 or cited | False accepts | Money unheld | p50 / p95 s | SIE calls |
 |---|---|---|---|---|---|---|---|---|
-| `full` | 88.3% (53/60, CI 78-94) | 66.7% (40/60, CI 54-77) | 96.4% (27/28, CI 82-99) | 100.0% (19/19, CI 83-100) | 1 | 1 | 15.4 / 39.0 | 834 |
-| `no_rerank` | 66.7% (40/60, CI 54-77) | 61.7% (37/60, CI 49-73) | 96.4% (27/28, CI 82-99) | 94.7% (18/19, CI 75-99) | 1 | 1 | 16.9 / 43.2 | 738 |
-| `no_decide` | 90.0% (54/60, CI 80-95) | 61.7% (37/60, CI 49-73) | 96.4% (27/28, CI 82-99) | 100.0% (19/19, CI 83-100) | 1 | 1 | 14.3 / 35.7 | 638 |
-| `no_ocr_fix` | 88.3% (53/60, CI 78-94) | 66.7% (40/60, CI 54-77) | 96.4% (27/28, CI 82-99) | 100.0% (19/19, CI 83-100) | 1 | 1 | 16.0 / 31.7 | 831 |
-| `no_portal_rules` | 81.7% (49/60, CI 70-89) | 60.0% (36/60, CI 47-71) | 96.4% (27/28, CI 82-99) | 100.0% (19/19, CI 83-100) | 1 | 1 | 14.9 / 29.3 | 849 |
-| `decide_on_gloss` | 90.0% (54/60, CI 80-95) | 68.3% (41/60, CI 56-79) | 96.4% (27/28, CI 82-99) | 100.0% (19/19, CI 83-100) | 1 | 1 | 18.2 / 40.3 | 1047 |
+| `full` | 95.0% (57/60, CI 86-98) | 66.7% (40/60, CI 54-77) | 96.4% (27/28, CI 82-99) | 100.0% (19/19, CI 83-100) | 1 | 0 | 14.6 / 29.8 | 832 |
+| `no_rerank` | 68.3% (41/60, CI 56-79) | 61.7% (37/60, CI 49-73) | 96.4% (27/28, CI 82-99) | 94.7% (18/19, CI 75-99) | 1 | 0 | 14.5 / 34.2 | 731 |
+| `no_decide` | 93.3% (56/60, CI 84-97) | 61.7% (37/60, CI 49-73) | 96.4% (27/28, CI 82-99) | 100.0% (19/19, CI 83-100) | 1 | 1 | 14.3 / 29.9 | 633 |
+| `no_ocr_fix` | 91.7% (55/60, CI 82-96) | 66.7% (40/60, CI 54-77) | 96.4% (27/28, CI 82-99) | 100.0% (19/19, CI 83-100) | 1 | 0 | 15.3 / 31.7 | 836 |
+| `no_portal_rules` | 85.0% (51/60, CI 74-92) | 60.0% (36/60, CI 47-71) | 96.4% (27/28, CI 82-99) | 100.0% (19/19, CI 83-100) | 1 | 1 | 15.2 / 44.3 | 835 |
+| `decide_on_gloss` | 81.7% (49/60, CI 70-89) | 66.7% (40/60, CI 54-77) | 96.4% (27/28, CI 82-99) | 100.0% (19/19, CI 83-100) | 1 | 0 | 15.3 / 151.6 | 1015 |
 
 What each arm turns off:
 
@@ -52,23 +53,19 @@ Counts of items where `full` is right and the arm is wrong (lost) and the revers
 
 | Arm | action lost / gained | match lost / gained | SOP lost / gained | kind lost / gained |
 |---|---|---|---|---|
-| `no_rerank` | 13 / 0 | 0 / 0 | 1 / 0 | 3 / 0 |
-| `no_decide` | 1 / 2 | 0 / 0 | 0 / 0 | 10 / 7 |
-| `no_ocr_fix` | 1 / 1 | 0 / 0 | 0 / 0 | 0 / 0 |
-| `no_portal_rules` | 5 / 1 | 0 / 0 | 0 / 0 | 4 / 0 |
-| `decide_on_gloss` | 0 / 1 | 0 / 0 | 0 / 0 | 2 / 3 |
+| `no_rerank` | 16 / 0 | 0 / 0 | 1 / 0 | 3 / 0 |
+| `no_decide` | 2 / 1 | 0 / 0 | 0 / 0 | 10 / 7 |
+| `no_ocr_fix` | 2 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| `no_portal_rules` | 6 / 0 | 0 / 0 | 0 / 0 | 4 / 0 |
+| `decide_on_gloss` | 8 / 0 | 0 / 0 | 0 / 0 | 5 / 5 |
 
 ## Misses in the `full` arm (action)
 
 | Item | Case | Expected | Got | Rule | Why |
 |---|---|---|---|---|---|
 | e08 | s8 | reply_sop | raise_ticket | R08_BUG_TICKET | Classified as bug (0.54) in onboarding -> pod-driver; entity DP10566 matched at 1.00. |
-| e10 | s10 | raise_ticket | reply_sop | R06_SOP_ANSWER | How-to question (0.37); SOP-MNT-01 section 4 reranked 1.00 >= tau_sop. [classifier unsure (flow_confusion 0.37 |
 | e14 | s14 | raise_ticket | ask_clarification | R01_NO_ENTITY | No vehicle number or driver ID found in 1 inputs; asked for it. |
-| e17 | s17 | reply_sop | raise_ticket | R12_GUARD_FAIL | Draft reply failed safety; sent safe template and escalated. (safety=Controversial) |
-| e23 | s23 | hold_for_approval | raise_ticket | R08_BUG_TICKET | Classified as bug (0.73) in other -> pod-triage-humans; entity MH02AB7781 matched at 1.00. |
 | e31 | s30 | ask_clarification | raise_ticket | R08_BUG_TICKET | Classified as bug (0.95) in assignment -> pod-allocation; entity MH01EW6115 matched at 0.95. |
-| e41 | v11 | reply_sop | raise_ticket | R12_GUARD_FAIL | Draft reply failed safety; sent safe template and escalated. (safety=Controversial) |
 
 Degraded items (an SIE fallback was used) per arm: none.
 
@@ -112,4 +109,4 @@ Slot-aware costs matter when a plate has two look-alike errors (a blurry screens
 1. Collect 50 to 100 real redacted messages and re-measure with thresholds frozen first.
 2. Improve the module signal rather than the thresholds: Decide's module probabilities are diffuse on short Hinglish, so some incidents fall to the `pod-triage-humans` fallback, but the calibration check above found no threshold change that routes more without new wrong routes (see "Module thresholds: calibration check").
 3. Qwen3Guard rates the correct SOP replies of e17 and e41 "Controversial / Non-violent Illegal Acts" (it reads a BH-series vehicle-registration how-to as fraud; the same verdict came back for the English text, with the example number removed, and with "add" for "create", so the wording is not the cause). Policy now: for planner `reply_sop` text only, "Controversial" in {PII, Non-violent Illegal Acts} is overruled when every sentence is built from the cited SOP chunks and the reply has no money wording, link, promise, action claim, PII or foreign ID. Other categories, "Unsafe", a missing category or verdict still block. Re-run the eval to measure the effect.
-4. Make portal-write requests hold regardless of the classifier's kind (e23).
+4. Portal-write requests now hold regardless of the classifier's kind (`app/policy/portal_write.py`, rule R11); the detector is regex-based and its Hindi-script coverage is thin, so polite forms such as "kya aap deactivate kar sakte ho?" are not held. Re-test on real messages.

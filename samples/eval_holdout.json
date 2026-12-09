@@ -1,0 +1,390 @@
+{
+  "name": "eval_holdout",
+  "chat": {
+    "id": "120363000000000002@g.us",
+    "name": "Fleet Portal Support (holdout)"
+  },
+  "personas": {
+    "farhan": {
+      "name": "Farhan (Mumbai field)",
+      "phone": "919800000021",
+      "bsuid": "IN.FARH0021",
+      "role": "field_agent"
+    },
+    "lakshmi": {
+      "name": "Lakshmi (Chennai hub)",
+      "phone": "919800000022",
+      "bsuid": "IN.LAKS0022",
+      "role": "field_agent"
+    },
+    "deepa": {
+      "name": "Deepa (Lucknow onboarding)",
+      "phone": "919800000023",
+      "bsuid": "IN.DEEP0023",
+      "role": "field_agent"
+    },
+    "gurpreet": {
+      "name": "Gurpreet (Gurugram field)",
+      "phone": "919800000024",
+      "bsuid": "IN.GURP0024",
+      "role": "field_agent"
+    },
+    "anand": {
+      "name": "Anand (Pune field)",
+      "phone": "919800000025",
+      "bsuid": "IN.ANAN0025",
+      "role": "field_agent"
+    },
+    "shalini": {
+      "name": "Shalini (Delhi ops)",
+      "phone": "919800000026",
+      "bsuid": "IN.SHAL0026",
+      "role": "field_agent"
+    },
+    "naveen": {
+      "name": "Naveen (Hyderabad hub)",
+      "phone": "919800000027",
+      "bsuid": "IN.NAVE0027",
+      "role": "field_agent"
+    },
+    "sneha": {
+      "name": "Sneha (Bengaluru onboarding)",
+      "phone": "919800000028",
+      "bsuid": "IN.SNEH0028",
+      "role": "field_agent"
+    }
+  },
+  "messages": [
+    {
+      "id": "h01",
+      "at": 0,
+      "from": "farhan",
+      "type": "image",
+      "file": "media/holdout/h01_assign_asn409.png",
+      "caption": "Naye driver ko lagana tha, ye error aa raha hai. Purana driver to November mein hi chhod chuka hai",
+      "reply_to": null
+    },
+    {
+      "id": "h02",
+      "at": 1200,
+      "from": "lakshmi",
+      "type": "text",
+      "text": "Quick question: can a driver partner have two vehicles assigned at the same time? One of our partners wants a second car for night shifts.",
+      "reply_to": null
+    },
+    {
+      "id": "h03",
+      "at": 2400,
+      "from": "deepa",
+      "type": "text",
+      "text": "UP14QX3021 ka fitness certificate upload karte hi screen hang ho jati hai, 4 baar try kar liya",
+      "reply_to": null
+    },
+    {
+      "id": "h04",
+      "at": 3600,
+      "from": "gurpreet",
+      "type": "document",
+      "file": "media/holdout/h04_invoice_WO-308.pdf",
+      "caption": "Final bill from the garage for WO-308, Rs 11,500. Please pass it today so they release the car.",
+      "reply_to": null
+    },
+    {
+      "id": "h05",
+      "at": 4800,
+      "from": "anand",
+      "type": "audio",
+      "file": "media/holdout/h05_voice_blank_screen.ogg",
+      "reply_to": null
+    },
+    {
+      "id": "h06",
+      "at": 6000,
+      "from": "shalini",
+      "type": "text",
+      "text": "KA25ZH6759 assign karne jao to VEH-202 Vehicle pending approval aata hai. Ye approve kaun karta hai?",
+      "reply_to": null
+    },
+    {
+      "id": "h07",
+      "at": 7200,
+      "from": "naveen",
+      "type": "text",
+      "text": "MH07DY4442 का स्टेटस Active है और कोई वर्क ऑर्डर खुला नहीं है, फिर भी ड्राइवर असाइन करने पर ASN-423 Vehicle under maintenance आ रहा है।",
+      "reply_to": null
+    },
+    {
+      "id": "h08",
+      "at": 8400,
+      "from": "sneha",
+      "type": "text",
+      "text": "Thik hai bhai, thank you 🙏 kaam ho gaya",
+      "reply_to": null
+    },
+    {
+      "id": "h09",
+      "at": 9600,
+      "from": "farhan",
+      "type": "text",
+      "text": "MH26QP6201 pe naya driver assign kar raha hoon par ASN-409 Vehicle already mapped aa raha hai. Kya karna padega?",
+      "reply_to": null
+    },
+    {
+      "id": "h10",
+      "at": 10800,
+      "from": "lakshmi",
+      "type": "text",
+      "text": "DP93472 onboarding: Send OTP fails with ONB-504 OTP gateway timeout every time. Only two attempts so far today and the mobile number is correct.",
+      "reply_to": null
+    },
+    {
+      "id": "h11",
+      "at": 12000,
+      "from": "deepa",
+      "type": "text",
+      "text": "Kya aap DP11789 ko deactivate kar sakte ho? Usne pichle hafte job chhod di aur gaadi bhi wapas kar di",
+      "reply_to": null
+    },
+    {
+      "id": "h12",
+      "at": 13200,
+      "from": "gurpreet",
+      "type": "audio",
+      "file": "media/holdout/h12_voice_new_driver.ogg",
+      "reply_to": null
+    },
+    {
+      "id": "h13",
+      "at": 14400,
+      "from": "anand",
+      "type": "document",
+      "file": "media/holdout/h13_fitness_MH25EG5501.pdf",
+      "caption": "MH25EG5501's fitness certificate expired in October, the renewed one is attached. Uploading it under Documents > Fitness certificate gives DOC-415 Unsupported file type. It is a normal PDF, well under 5 MB, and a JPG photo of it gives the same error.",
+      "reply_to": null
+    },
+    {
+      "id": "h14",
+      "at": 15600,
+      "from": "shalini",
+      "type": "text",
+      "text": "MH07NZ4769 के फिटनेस सर्टिफिकेट की वैलिड-टिल तारीख गलत दिख रही है, 2025 दिखा रहा है जबकि सर्टिफिकेट 2027 तक वैलिड है",
+      "reply_to": null
+    },
+    {
+      "id": "h15",
+      "at": 16800,
+      "from": "naveen",
+      "type": "image",
+      "file": "media/holdout/h15_assign_asn423.png",
+      "caption": "ये गाड़ी किसी भी ड्राइवर को असाइन नहीं हो रही, हर बार यही एरर आता है। हमें क्या करना होगा?",
+      "reply_to": null
+    },
+    {
+      "id": "h16",
+      "at": 18000,
+      "from": "sneha",
+      "type": "text",
+      "text": "23BH7862CB ki insurance expiry date edit karke Save kiya to VEH-400 Invalid registration format aa gaya. Registration type pehle se BH series hai, number bhi sahi hai",
+      "reply_to": null
+    },
+    {
+      "id": "h17",
+      "at": 19200,
+      "from": "farhan",
+      "type": "text",
+      "text": "Who approves maintenance invoices? The garage keeps calling me. Can the bot approve it directly?",
+      "reply_to": null
+    },
+    {
+      "id": "h18",
+      "at": 20400,
+      "from": "lakshmi",
+      "type": "text",
+      "text": "MH32LP4855 को DP45245 से हटाकर DP12472 को असाइन कर दीजिए। DP45245 दो हफ़्ते की छुट्टी पर गया है।",
+      "reply_to": null
+    },
+    {
+      "id": "h19",
+      "at": 21600,
+      "from": "deepa",
+      "type": "image",
+      "file": "media/holdout/h19_kyc500_remarks.png",
+      "caption": "DL dobara upload kar rahe hain, ye error aa raha hai. 3 baar try kiya",
+      "reply_to": null
+    },
+    {
+      "id": "h20",
+      "at": 22800,
+      "from": "gurpreet",
+      "type": "document",
+      "file": "media/holdout/h20_rc_MH34YU9134.pdf",
+      "caption": "Is gaadi ka RC upload kiya tha, abhi tak KYC-412 pending manual review dikha raha hai. Kya dobara upload kar du?",
+      "reply_to": null
+    },
+    {
+      "id": "h21",
+      "at": 24000,
+      "from": "anand",
+      "type": "text",
+      "text": "4271 wali gaadi ka RC upload karte hi KYC-500 aa raha hai, 2 din se",
+      "reply_to": null
+    },
+    {
+      "id": "h22",
+      "at": 25200,
+      "from": "shalini",
+      "type": "audio",
+      "file": "media/holdout/h22_voice_plate_search.ogg",
+      "reply_to": null
+    },
+    {
+      "id": "h23",
+      "at": 26400,
+      "from": "naveen",
+      "type": "text",
+      "text": "Driver ko deactivate karne ka process kya hai? Ek banda company chhod ke chala gaya hai",
+      "reply_to": null
+    },
+    {
+      "id": "h24",
+      "at": 27600,
+      "from": "sneha",
+      "type": "text",
+      "text": "KA50QK5973 का नया इंश्योरेंस अपलोड किया था, वो Verified भी हो गया, लेकिन Documents टैब में अब भी पुराना Expired वाला ही दिख रहा है।",
+      "reply_to": null
+    },
+    {
+      "id": "h25",
+      "at": 28800,
+      "from": "farhan",
+      "type": "image",
+      "file": "media/holdout/h25_payout_penalty.png",
+      "caption": "Ye Rs 750 ka late return penalty galat laga hai, gaadi time pe hub pe jama ho gayi thi. Please isko waive kar do",
+      "reply_to": null
+    },
+    {
+      "id": "h26",
+      "at": 30000,
+      "from": "lakshmi",
+      "type": "text",
+      "text": "DP21792 का OTP नहीं आ रहा। चार बार रीसेंड कर चुके हैं, अब ONB-429 दिख रहा है। क्या करें?",
+      "reply_to": null
+    },
+    {
+      "id": "h27",
+      "at": 31200,
+      "from": "deepa",
+      "type": "text",
+      "text": "TN70G5295: assigning a new driver fails with ASN-409 Vehicle already mapped. The card still shows the previous partner, who went inactive in October, and there is no End assignment button.",
+      "reply_to": null
+    },
+    {
+      "id": "h28",
+      "at": 32400,
+      "from": "gurpreet",
+      "type": "text",
+      "text": "Assign karte waqt error aa raha hai, gaadi abhi bhi us driver pe dikh rahi hai jo pichle mahine chhod gaya",
+      "reply_to": null
+    },
+    {
+      "id": "h29",
+      "at": 33600,
+      "from": "anand",
+      "type": "text",
+      "text": "T0626MH1522X got its permanent registration number today. How do I replace the temporary number on the vehicle card?",
+      "reply_to": null
+    },
+    {
+      "id": "h30",
+      "at": 34800,
+      "from": "shalini",
+      "type": "text",
+      "text": "DP61563 ka mobile number 9800000000 update karke Save dabaya, loader ghoomta rehta hai aur kuch save nahi hota. 3 baar try kiya",
+      "reply_to": null
+    },
+    {
+      "id": "h31",
+      "at": 36000,
+      "from": "naveen",
+      "type": "document",
+      "file": "media/holdout/h31_rc_KA20YB2577.pdf",
+      "caption": "इस गाड़ी की RC पहले रिजेक्ट हो गई थी। नई स्कैन कॉपी 7 MB की है और अपलोड करने पर DOC-413 आ रहा है। अब क्या करें?",
+      "reply_to": null
+    },
+    {
+      "id": "h32",
+      "at": 37200,
+      "from": "sneha",
+      "type": "document",
+      "file": "media/holdout/h32_invoice_WO-315.pdf",
+      "caption": "KA66R5385 ka WO-315 wala invoice bhej raha hoon, total Rs 18,000. Approval ke liye aage bhej do please",
+      "reply_to": null
+    },
+    {
+      "id": "h33",
+      "at": 38400,
+      "from": "farhan",
+      "type": "text",
+      "text": "Reports mein Monthly driver report Export karte hi GEN-500 Something went wrong aata hai, kal se. Vehicle report theek download ho rahi hai",
+      "reply_to": null
+    },
+    {
+      "id": "h34",
+      "at": 39600,
+      "from": "lakshmi",
+      "type": "text",
+      "text": "KA41JQ7066 is parked at our Bengaluru hub with a driver on it, but Fleet Portal search shows nothing for this number. Can you check?",
+      "reply_to": null
+    },
+    {
+      "id": "h35",
+      "at": 40800,
+      "from": "deepa",
+      "type": "audio",
+      "file": "media/holdout/h35_voice_close_wo.ogg",
+      "reply_to": null
+    },
+    {
+      "id": "h36",
+      "at": 42000,
+      "from": "gurpreet",
+      "type": "image",
+      "file": "media/holdout/h36_mnt409_blurry.png",
+      "caption": "Is gaadi ki service ke liye New work order bana rahe hain, Save karte hi MNT-409 Work order already open aata hai. Maintenance tab mein ek bhi work order nahi hai, na open na closed",
+      "reply_to": null
+    },
+    {
+      "id": "h37",
+      "at": 43200,
+      "from": "anand",
+      "type": "text",
+      "text": "नई गाड़ी add करते समय VEH-422 Chassis number invalid आ रहा है। RC पर chassis number में एक जगह O जैसा दिखता है, वहाँ O डालूँ या zero?",
+      "reply_to": null
+    },
+    {
+      "id": "h38",
+      "at": 44400,
+      "from": "shalini",
+      "type": "audio",
+      "file": "media/holdout/h38_voice_toll_reimburse.ogg",
+      "reply_to": null
+    },
+    {
+      "id": "h39",
+      "at": 45600,
+      "from": "naveen",
+      "type": "text",
+      "text": "DP58099 की प्रोफ़ाइल खोलते ही Something went wrong (GEN-500) आ जाता है, कल से यही हो रहा है",
+      "reply_to": null
+    },
+    {
+      "id": "h40",
+      "at": 46800,
+      "from": "sneha",
+      "type": "text",
+      "text": "Okay noted, thanks everyone 👍",
+      "reply_to": null
+    }
+  ],
+  "notes": "Blind held-out set, written and frozen before any run on it. Its author, a separate agent, did not open the development set's messages or labels: not samples/eval_main*.json, and not build_eval() in scripts/make_samples.py, the code that writes the development messages and labels (it skipped that function and the FIXED_ENTITIES table after it). Nor did it open any eval results, the prompts or the decision code. It did read samples/fixed_entities.json, which lists the portal entities the development set and the demo use, each with its state and the ids of the items that use it (not their messages or labels), samples/demo.json and the rest of scripts/make_samples.py. That part includes the media code, which renders the demo's media and some development media, one of them a voice note, so its author saw one development voice-note sentence (a driver's OTP not received after three resends). Every id in this set avoids fixed_entities.json, but going by its state notes, several items test the same kind of situation as a development item, on different entities: a stale mapping to an inactive driver (h01, h27), a plate one edit from real plates (h14), ids that exist nowhere in the portal (h03, h34, h39), OTP trouble during onboarding (h10, h26), a document pending manual review (h20), a BH-series plate (h16), a vehicle under maintenance with an open work order (h15), an invoice awaiting approval on an open work order (h04, h32) and a driver no longer on the vehicle (h18). Revised on 8 Dec 2026 after a code review, still before any run, by a second agent, under the same rules, which read only lines 1-185 of scripts/make_samples.py (helpers and media code) and so saw the same voice-note sentence: h13 and h36 repeated two listed development situations (an invoice amount shown x100; a vehicle stuck under maintenance after its work orders closed) and were replaced with new situations on new vehicles; h24 moved to a vehicle whose renewed insurance is Verified in the portal; h30's phone number became the plainly fake 9800000000; the two RC PDFs print the portal's RC expiry. After the first freeze a failing unit test showed the original author four development sentences; that author changed nothing afterwards, and the reviser has not seen them. A second review the same day found that this note misdescribed scripts/make_samples.py and named too few shared situations, so a third agent, under the same rules, corrected this note only (no message, label or media file changed), still before any run; it too saw the voice-note sentence above, quoted in that review. Labels state what a correct agent should do under the documented policy (config/rules.yaml, config/modules.yaml, data/sops). Frozen by samples/eval_holdout.sha256."
+}

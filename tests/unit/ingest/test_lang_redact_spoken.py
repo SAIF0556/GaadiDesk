@@ -40,6 +40,17 @@ def test_other_pii_masked_and_ids_survive():
     assert {"pan", "mobile", "bank", "ifsc"} <= kinds
 
 
+def test_our_generated_ids_are_not_phone_numbers():
+    # Hold ids are 'act_' + 10 hex chars and media ids 'A-' + 10 hex chars (about 1 in 280 is all digits starting 6-9).
+    # Masking them broke the id in records and exports; a real number next to them is still masked.
+    text = "Ref act_9876543210: deactivate driver DP40218; media A-7012345678; call 9876501234"
+    out = mask(text)
+    assert "act_9876543210" in out and "A-7012345678" in out
+    assert "9876501234" not in out
+    assert find_pii("act_9876543210 A-7012345678") == []
+    assert not contains_pii("Ref act_9876543210: approve maintenance invoice WO-311 Rs 18,500")
+
+
 def test_no_pii_in_plain_message():
     assert not contains_pii("MH12QW4471 assign nahi ho rahi, ASN-409 aa raha hai, 3 baar resend kiya")
 

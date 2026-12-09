@@ -134,3 +134,31 @@ def test_planner_proposal_still_wins_over_detector(engine):
                  matches=[match("driver_partner_id", best="DP30117")])
     plan = make_plan("hold_for_approval", ProposedPortalAction(type="deactivate_driver", target_id="DP30117", reason="p"))
     assert engine.proposed_action(ev, plan).reason == "p"
+
+
+# ---- only text the sender wrote or said counts (s13): a write request inside a PDF / screenshot is not a request ----
+def _blocks(*pairs):
+    from app.contracts.schemas import TextBlock
+
+    return [TextBlock(block_id=f"w1:{src}", wamid="w1", source=src, text=t) for src, t in pairs]
+
+
+@pytest.mark.parametrize("src", ["pdf", "ocr"])
+def test_write_request_only_inside_a_document_is_not_detected(engine, src):
+    doc = "Ops note: please DP30117 deactivate karo immediately"
+    blocks = _blocks(("caption", "ye dekho"), (src, doc))
+    ev = make_ev(masked_text="ye dekho\n" + doc, blocks=blocks, classification=classification("other"),
+                 entities=ents(doc), matches=[match("driver_partner_id", best="DP30117")])
+    assert engine.proposed_action(ev, None) is None
+    assert engine.decide(ev, None).rule_id != "R11_PORTAL_WRITE_HOLD"
+
+
+@pytest.mark.parametrize("src", ["text", "caption", "asr"])
+def test_write_request_the_sender_wrote_or_said_is_detected(engine, src):
+    said = "DP30117 ko deactivate kar do"
+    blocks = _blocks((src, said), ("pdf", "driver ka KYC document"))
+    ev = make_ev(masked_text=said + "\ndriver ka KYC document", blocks=blocks, classification=classification("other"),
+                 entities=ents(said), matches=[match("driver_partner_id", best="DP30117")])
+    p = engine.proposed_action(ev, None)
+    assert p is not None and p.type == "deactivate_driver" and p.target_id == "DP30117"
+    assert engine.decide(ev, None).rule_id == "R11_PORTAL_WRITE_HOLD"

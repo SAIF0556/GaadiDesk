@@ -66,6 +66,35 @@ _T: dict[str, dict[str, str]] = {
         "en": "This request was already decided; nothing was changed again.",
         "hi-Latn": "Is request par pehle hi decision ho chuka hai; dobara kuch change nahi kiya.",
         "hi-Deva": "इस रिक्वेस्ट पर पहले ही फ़ैसला हो चुका है; दोबारा कुछ नहीं बदला।"},
+    "approval_unclear": {
+        "en": 'I could not tell if this approves the request, so nothing has changed. Please reply to this message'
+              ' with exactly "approve" or "reject".',
+        "hi-Latn": 'Yeh saaf nahi hua ki request approve karni hai ya nahi, isliye kuch change nahi kiya. Kripya is'
+                   ' message ka reply karke sirf "approve" ya "reject" likhein.',
+        "hi-Deva": 'यह साफ़ नहीं हुआ कि रिक्वेस्ट अप्रूव करनी है या नहीं, इसलिए कुछ नहीं बदला। कृपया इस मैसेज का'
+                   ' जवाब देकर सिर्फ़ "approve" या "reject" लिखें।'},
+    # A decision that names another request than the one it quotes. It names no request itself (no Ref line), so a
+    # reply to it decides nothing: the approver answers the notice of the request they mean.
+    "approval_mismatch": {
+        "en": 'This message names a different request than the one it replies to, so nothing has changed. Please reply'
+              ' to the notice of the request you mean with exactly "approve" or "reject".',
+        "hi-Latn": 'Is message mein us request se alag request ka zikr hai jiska yeh reply hai, isliye kuch change nahi'
+                   ' kiya. Kripya jis request ka faisla karna hai, usi ke notice ka reply karke sirf "approve" ya'
+                   ' "reject" likhein.',
+        "hi-Deva": 'इस मैसेज में उस रिक्वेस्ट से अलग रिक्वेस्ट का ज़िक्र है जिसका यह जवाब है, इसलिए कुछ नहीं बदला।'
+                   ' कृपया जिस रिक्वेस्ट का फ़ैसला करना है, उसी के नोटिस का जवाब देकर सिर्फ़ "approve" या "reject"'
+                   ' लिखें।'},
+    "self_approval": {
+        "en": "You raised this request, so a different ops approver has to decide on it. Nothing has changed.",
+        "hi-Latn": "Yeh request aapne hi bheji thi, isliye is par kisi doosre ops approver ka faisla chahiye."
+                   " Kuch change nahi hua.",
+        "hi-Deva": "यह रिक्वेस्ट आपने ही भेजी थी, इसलिए इस पर किसी दूसरे ऑप्स अप्रूवर का फ़ैसला चाहिए। कुछ नहीं बदला।"},
+    "hold_expired": {
+        "en": "This request waited too long for approval and has expired. Nothing has changed. Please raise it again.",
+        "hi-Latn": "Yeh request bahut der tak approval ke liye ruki rahi aur expire ho gayi. Kuch change nahi hua."
+                   " Kripya request dobara bhejein.",
+        "hi-Deva": "यह रिक्वेस्ट बहुत देर तक अप्रूवल के लिए रुकी रही और एक्सपायर हो गई। कुछ नहीं बदला।"
+                   " कृपया रिक्वेस्ट दोबारा भेजें।"},
     "sop_missing": {
         "en": "I could not find this in the guides. The ops team will take a look.",
         "hi-Latn": "Yeh guide mein nahi mila. Ops team dekh legi.",

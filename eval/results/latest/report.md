@@ -47,3 +47,43 @@ Degraded items (an SIE fallback was used) per arm: none.
 ## Cost and latency (`full`)
 
 832 SIE calls over 60 messages (13.9 per message); wall 327.1 s with 3 workers.
+
+## Action accuracy by input format (`full`)
+
+Formats come from the scenario file: text / image / pdf / voice; a captioned image or PDF also counts as text, so an item can be in more than one row.
+
+| Format | Correct | % | Wilson 95% CI |
+|---|---|---|---|
+| image | 2/2 | 100.0% | 34-100 |
+| pdf | 2/2 | 100.0% | 34-100 |
+| text | 55/58 | 94.8% | 86-98 |
+| voice | 1/1 | 100.0% | 21-100 |
+
+## Action accuracy by language (`full`, label language)
+
+| Language | Correct | % | Wilson 95% CI |
+|---|---|---|---|
+| en | 10/10 | 100.0% | 72-100 |
+| hi-Deva | 4/4 | 100.0% | 51-100 |
+| hi-Latn | 43/46 | 93.5% | 82-98 |
+
+## Cost (`full`)
+
+Credits per message over 60 messages: mean 225.73, median 201.0, max 570.0. SIE calls per message: mean 13.87, median 13.5, max 18. Sum over items: 13544.0 credits, 832 calls; run ledger: 13544.0 credits, 832 calls.
+
+| Model | Calls | Share of calls | Credits | Share of credits |
+|---|---|---|---|---|
+| Qwen/Qwen3.8-27B-FP8 | 113 | 13.6% | 10829 | 80.0% |
+| Qwen/Qwen3-Reranker-4B | 127 | 15.3% | 1136 | 8.4% |
+| fastino/GLiNER2.5-Decide | 240 | 28.8% | 761 | 5.6% |
+| docling:ocr | 2 | 0.2% | 372 | 2.8% |
+| BAAI/bge-m3 | 169 | 20.3% | 169 | 1.2% |
+| Qwen/Qwen3Guard-Gen-4B | 58 | 7.0% | 96 | 0.7% |
+| fastino/gliner2-large-v1 | 60 | 7.2% | 66 | 0.5% |
+| superlinked/pii-redact | 60 | 7.2% | 64 | 0.5% |
+| lightonai/LightOnOCR-3-4B | 2 | 0.2% | 28 | 0.2% |
+| openai/whisper-large-v3-turbo | 1 | 0.1% | 23 | 0.2% |
+
+## Latency (`full`, per message, end to end)
+
+p50 14573.0 ms, p95 29768.0 ms, mean 16119.0 ms, max 36208.0 ms over 60 messages (eval/run_eval.py runs messages in parallel, 3 workers by default, against SIE Serverless, so cold starts and queueing are included).

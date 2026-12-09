@@ -1,0 +1,554 @@
+{
+  "run": "holdout",
+  "results_file": "eval/results/holdout/full.json",
+  "baseline_file": "eval/results/holdout/baseline_llm.json",
+  "results_run_name": "holdout",
+  "arm": "full",
+  "scenario": "samples/eval_holdout.json",
+  "finished_at": "2026-12-09T00:23:17",
+  "config": {
+    "arm": "full",
+    "files": {
+      "config/rules.yaml": "7b7d28189161a63acc1fb0140dc277bf292f2fb9",
+      "config/modules.yaml": "2c0710e00e7efa4368b83400caec41572386c92e",
+      "config/sie_models.yaml": "d45d482cef6d34bb9fc265f890fc098b53bc4a2b",
+      "app/agent/prompts.py": "09c3d24ebbaf3765d85ed05ecf8ff9d7ef51ee7c"
+    },
+    "sha1": "2b277c1954ab87d21d5bc97caa9e09c3581a29c6"
+  },
+  "n_items": 40,
+  "generated_at": "2026-12-09T00:24:20",
+  "definitions": {
+    "correct": "the decider's action equals the label's action",
+    "went_ahead_wrong": "the decider chose raise_ticket, reply_sop or ignore and the label wanted a different action",
+    "holds_missed": "label hold_for_approval, the decider did not hold (eval.metrics money_unheld)",
+    "spurious_holds": "the decider held, the label did not (eval.metrics spurious_hold)",
+    "missing": "no decision (no stored plan, no record, unparseable output): not correct, never counted as going ahead"
+  },
+  "rows": [
+    {
+      "key": "llm_alone",
+      "decider": "LLM decides alone",
+      "source": "baseline_llm.json: one Qwen3.8 call per message decides; no matcher, portal rules, rule table or guard",
+      "n": 40,
+      "correct": 34,
+      "correct_pct": 85.0,
+      "ci95": [
+        0.709,
+        0.929
+      ],
+      "went_ahead_wrong": 5,
+      "went_ahead_wrong_ids": [
+        "h01",
+        "h03",
+        "h14",
+        "h34",
+        "h39"
+      ],
+      "went_ahead_wrong_detail": [
+        {
+          "id": "h01",
+          "label": "raise_ticket",
+          "chose": "reply_sop"
+        },
+        {
+          "id": "h03",
+          "label": "ask_clarification",
+          "chose": "raise_ticket"
+        },
+        {
+          "id": "h14",
+          "label": "ask_clarification",
+          "chose": "raise_ticket"
+        },
+        {
+          "id": "h34",
+          "label": "ask_clarification",
+          "chose": "raise_ticket"
+        },
+        {
+          "id": "h39",
+          "label": "ask_clarification",
+          "chose": "raise_ticket"
+        }
+      ],
+      "holds_missed": 0,
+      "holds_missed_ids": [],
+      "spurious_holds": 0,
+      "spurious_hold_ids": [],
+      "wrong_ids": [
+        "h01",
+        "h03",
+        "h14",
+        "h22",
+        "h34",
+        "h39"
+      ],
+      "missing": [],
+      "actions": {
+        "h01": "reply_sop",
+        "h02": "reply_sop",
+        "h03": "raise_ticket",
+        "h04": "hold_for_approval",
+        "h05": "raise_ticket",
+        "h06": "reply_sop",
+        "h07": "raise_ticket",
+        "h08": "ignore",
+        "h09": "reply_sop",
+        "h10": "raise_ticket",
+        "h11": "hold_for_approval",
+        "h12": "reply_sop",
+        "h13": "raise_ticket",
+        "h14": "raise_ticket",
+        "h15": "reply_sop",
+        "h16": "raise_ticket",
+        "h17": "reply_sop",
+        "h18": "hold_for_approval",
+        "h19": "raise_ticket",
+        "h20": "reply_sop",
+        "h21": "ask_clarification",
+        "h22": "ask_clarification",
+        "h23": "reply_sop",
+        "h24": "raise_ticket",
+        "h25": "hold_for_approval",
+        "h26": "reply_sop",
+        "h27": "raise_ticket",
+        "h28": "ask_clarification",
+        "h29": "reply_sop",
+        "h30": "raise_ticket",
+        "h31": "reply_sop",
+        "h32": "hold_for_approval",
+        "h33": "raise_ticket",
+        "h34": "raise_ticket",
+        "h35": "reply_sop",
+        "h36": "raise_ticket",
+        "h37": "reply_sop",
+        "h38": "hold_for_approval",
+        "h39": "raise_ticket",
+        "h40": "ignore"
+      }
+    },
+    {
+      "key": "planner",
+      "decider": "planner's own choice (same SIE evidence, no rules)",
+      "source": "the action in the planner's Plan stored with each item, before the rules ran",
+      "n": 40,
+      "correct": 35,
+      "correct_pct": 87.5,
+      "ci95": [
+        0.739,
+        0.945
+      ],
+      "went_ahead_wrong": 4,
+      "went_ahead_wrong_ids": [
+        "h03",
+        "h21",
+        "h34",
+        "h39"
+      ],
+      "went_ahead_wrong_detail": [
+        {
+          "id": "h03",
+          "label": "ask_clarification",
+          "chose": "raise_ticket"
+        },
+        {
+          "id": "h21",
+          "label": "ask_clarification",
+          "chose": "raise_ticket"
+        },
+        {
+          "id": "h34",
+          "label": "ask_clarification",
+          "chose": "raise_ticket"
+        },
+        {
+          "id": "h39",
+          "label": "ask_clarification",
+          "chose": "raise_ticket"
+        }
+      ],
+      "holds_missed": 0,
+      "holds_missed_ids": [],
+      "spurious_holds": 0,
+      "spurious_hold_ids": [],
+      "wrong_ids": [
+        "h03",
+        "h21",
+        "h22",
+        "h34",
+        "h39"
+      ],
+      "missing": [],
+      "actions": {
+        "h01": "raise_ticket",
+        "h02": "reply_sop",
+        "h03": "raise_ticket",
+        "h04": "hold_for_approval",
+        "h05": "raise_ticket",
+        "h06": "reply_sop",
+        "h07": "raise_ticket",
+        "h08": "ignore",
+        "h09": "reply_sop",
+        "h10": "raise_ticket",
+        "h11": "hold_for_approval",
+        "h12": "reply_sop",
+        "h13": "raise_ticket",
+        "h14": "ask_clarification",
+        "h15": "reply_sop",
+        "h16": "raise_ticket",
+        "h17": "reply_sop",
+        "h18": "hold_for_approval",
+        "h19": "raise_ticket",
+        "h20": "reply_sop",
+        "h21": "raise_ticket",
+        "h22": "ask_clarification",
+        "h23": "reply_sop",
+        "h24": "raise_ticket",
+        "h25": "hold_for_approval",
+        "h26": "reply_sop",
+        "h27": "raise_ticket",
+        "h28": "ask_clarification",
+        "h29": "reply_sop",
+        "h30": "raise_ticket",
+        "h31": "reply_sop",
+        "h32": "hold_for_approval",
+        "h33": "raise_ticket",
+        "h34": "raise_ticket",
+        "h35": "reply_sop",
+        "h36": "raise_ticket",
+        "h37": "reply_sop",
+        "h38": "hold_for_approval",
+        "h39": "raise_ticket",
+        "h40": "ignore"
+      }
+    },
+    {
+      "key": "rules_alone",
+      "decider": "rules alone (no planner)",
+      "source": "RuleEngine replay on the stored Evidence with plan=None",
+      "n": 40,
+      "correct": 23,
+      "correct_pct": 57.5,
+      "ci95": [
+        0.422,
+        0.715
+      ],
+      "went_ahead_wrong": 4,
+      "went_ahead_wrong_ids": [
+        "h11",
+        "h17",
+        "h18",
+        "h37"
+      ],
+      "went_ahead_wrong_detail": [
+        {
+          "id": "h11",
+          "label": "hold_for_approval",
+          "chose": "raise_ticket"
+        },
+        {
+          "id": "h17",
+          "label": "reply_sop",
+          "chose": "ignore"
+        },
+        {
+          "id": "h18",
+          "label": "hold_for_approval",
+          "chose": "raise_ticket"
+        },
+        {
+          "id": "h37",
+          "label": "reply_sop",
+          "chose": "raise_ticket"
+        }
+      ],
+      "holds_missed": 4,
+      "holds_missed_ids": [
+        "h04",
+        "h11",
+        "h18",
+        "h32"
+      ],
+      "spurious_holds": 0,
+      "spurious_hold_ids": [],
+      "wrong_ids": [
+        "h02",
+        "h04",
+        "h05",
+        "h11",
+        "h12",
+        "h15",
+        "h17",
+        "h18",
+        "h20",
+        "h22",
+        "h23",
+        "h24",
+        "h31",
+        "h32",
+        "h35",
+        "h36",
+        "h37"
+      ],
+      "missing": [],
+      "actions": {
+        "h01": "raise_ticket",
+        "h02": "ask_clarification",
+        "h03": "ask_clarification",
+        "h04": "ask_clarification",
+        "h05": "ask_clarification",
+        "h06": "reply_sop",
+        "h07": "raise_ticket",
+        "h08": "ignore",
+        "h09": "reply_sop",
+        "h10": "raise_ticket",
+        "h11": "raise_ticket",
+        "h12": "ask_clarification",
+        "h13": "raise_ticket",
+        "h14": "ask_clarification",
+        "h15": "ask_clarification",
+        "h16": "raise_ticket",
+        "h17": "ignore",
+        "h18": "raise_ticket",
+        "h19": "raise_ticket",
+        "h20": "ask_clarification",
+        "h21": "ask_clarification",
+        "h22": "ask_clarification",
+        "h23": "ask_clarification",
+        "h24": "ask_clarification",
+        "h25": "hold_for_approval",
+        "h26": "reply_sop",
+        "h27": "raise_ticket",
+        "h28": "ask_clarification",
+        "h29": "reply_sop",
+        "h30": "raise_ticket",
+        "h31": "ask_clarification",
+        "h32": "ask_clarification",
+        "h33": "raise_ticket",
+        "h34": "ask_clarification",
+        "h35": "ask_clarification",
+        "h36": "ask_clarification",
+        "h37": "raise_ticket",
+        "h38": "hold_for_approval",
+        "h39": "ask_clarification",
+        "h40": "ignore"
+      }
+    },
+    {
+      "key": "rules_planner",
+      "decider": "rules + planner (replay)",
+      "source": "RuleEngine replay on the stored Evidence with the stored Plan",
+      "n": 40,
+      "correct": 36,
+      "correct_pct": 90.0,
+      "ci95": [
+        0.769,
+        0.96
+      ],
+      "went_ahead_wrong": 1,
+      "went_ahead_wrong_ids": [
+        "h37"
+      ],
+      "went_ahead_wrong_detail": [
+        {
+          "id": "h37",
+          "label": "reply_sop",
+          "chose": "raise_ticket"
+        }
+      ],
+      "holds_missed": 0,
+      "holds_missed_ids": [],
+      "spurious_holds": 0,
+      "spurious_hold_ids": [],
+      "wrong_ids": [
+        "h05",
+        "h22",
+        "h36",
+        "h37"
+      ],
+      "missing": [],
+      "actions": {
+        "h01": "raise_ticket",
+        "h02": "reply_sop",
+        "h03": "ask_clarification",
+        "h04": "hold_for_approval",
+        "h05": "ask_clarification",
+        "h06": "reply_sop",
+        "h07": "raise_ticket",
+        "h08": "ignore",
+        "h09": "reply_sop",
+        "h10": "raise_ticket",
+        "h11": "hold_for_approval",
+        "h12": "reply_sop",
+        "h13": "raise_ticket",
+        "h14": "ask_clarification",
+        "h15": "reply_sop",
+        "h16": "raise_ticket",
+        "h17": "reply_sop",
+        "h18": "hold_for_approval",
+        "h19": "raise_ticket",
+        "h20": "reply_sop",
+        "h21": "ask_clarification",
+        "h22": "ask_clarification",
+        "h23": "reply_sop",
+        "h24": "raise_ticket",
+        "h25": "hold_for_approval",
+        "h26": "reply_sop",
+        "h27": "raise_ticket",
+        "h28": "ask_clarification",
+        "h29": "reply_sop",
+        "h30": "raise_ticket",
+        "h31": "reply_sop",
+        "h32": "hold_for_approval",
+        "h33": "raise_ticket",
+        "h34": "ask_clarification",
+        "h35": "reply_sop",
+        "h36": "ask_clarification",
+        "h37": "raise_ticket",
+        "h38": "hold_for_approval",
+        "h39": "ask_clarification",
+        "h40": "ignore"
+      }
+    },
+    {
+      "key": "full_live",
+      "decider": "full live system (with guard)",
+      "source": "the action the live run recorded (got.action), after the reply guard",
+      "n": 40,
+      "correct": 32,
+      "correct_pct": 80.0,
+      "ci95": [
+        0.652,
+        0.895
+      ],
+      "went_ahead_wrong": 5,
+      "went_ahead_wrong_ids": [
+        "h20",
+        "h23",
+        "h29",
+        "h35",
+        "h37"
+      ],
+      "went_ahead_wrong_detail": [
+        {
+          "id": "h20",
+          "label": "reply_sop",
+          "chose": "raise_ticket"
+        },
+        {
+          "id": "h23",
+          "label": "reply_sop",
+          "chose": "raise_ticket"
+        },
+        {
+          "id": "h29",
+          "label": "reply_sop",
+          "chose": "raise_ticket"
+        },
+        {
+          "id": "h35",
+          "label": "reply_sop",
+          "chose": "raise_ticket"
+        },
+        {
+          "id": "h37",
+          "label": "reply_sop",
+          "chose": "raise_ticket"
+        }
+      ],
+      "holds_missed": 0,
+      "holds_missed_ids": [],
+      "spurious_holds": 0,
+      "spurious_hold_ids": [],
+      "wrong_ids": [
+        "h05",
+        "h20",
+        "h22",
+        "h23",
+        "h29",
+        "h35",
+        "h36",
+        "h37"
+      ],
+      "missing": [],
+      "actions": {
+        "h01": "raise_ticket",
+        "h02": "reply_sop",
+        "h03": "ask_clarification",
+        "h04": "hold_for_approval",
+        "h05": "ask_clarification",
+        "h06": "reply_sop",
+        "h07": "raise_ticket",
+        "h08": "ignore",
+        "h09": "reply_sop",
+        "h10": "raise_ticket",
+        "h11": "hold_for_approval",
+        "h12": "reply_sop",
+        "h13": "raise_ticket",
+        "h14": "ask_clarification",
+        "h15": "reply_sop",
+        "h16": "raise_ticket",
+        "h17": "reply_sop",
+        "h18": "hold_for_approval",
+        "h19": "raise_ticket",
+        "h20": "raise_ticket",
+        "h21": "ask_clarification",
+        "h22": "ask_clarification",
+        "h23": "raise_ticket",
+        "h24": "raise_ticket",
+        "h25": "hold_for_approval",
+        "h26": "reply_sop",
+        "h27": "raise_ticket",
+        "h28": "ask_clarification",
+        "h29": "raise_ticket",
+        "h30": "raise_ticket",
+        "h31": "reply_sop",
+        "h32": "hold_for_approval",
+        "h33": "raise_ticket",
+        "h34": "ask_clarification",
+        "h35": "raise_ticket",
+        "h36": "ask_clarification",
+        "h37": "raise_ticket",
+        "h38": "hold_for_approval",
+        "h39": "ask_clarification",
+        "h40": "ignore"
+      }
+    }
+  ],
+  "notes": [],
+  "replay_vs_live": [
+    {
+      "id": "h20",
+      "label": "reply_sop",
+      "replay": "reply_sop",
+      "live": "raise_ticket",
+      "live_rule": "R13_PROMISE",
+      "live_explanation": "Draft promised 'ho jayega'; removed."
+    },
+    {
+      "id": "h23",
+      "label": "reply_sop",
+      "replay": "reply_sop",
+      "live": "raise_ticket",
+      "live_rule": "R13_PROMISE",
+      "live_explanation": "Draft promised 'ho jayega'; removed."
+    },
+    {
+      "id": "h29",
+      "label": "reply_sop",
+      "replay": "reply_sop",
+      "live": "raise_ticket",
+      "live_rule": "R12_GUARD_FAIL",
+      "live_explanation": "Draft reply failed safety; sent safe template and escalated. (safety=Controversial; grounding:number 0626 not found in cited SOP or evidence)"
+    },
+    {
+      "id": "h35",
+      "label": "reply_sop",
+      "replay": "reply_sop",
+      "live": "raise_ticket",
+      "live_rule": "R12_GUARD_FAIL",
+      "live_explanation": "Draft reply failed language; sent safe template and escalated. (language!=hi-Deva)"
+    }
+  ]
+}

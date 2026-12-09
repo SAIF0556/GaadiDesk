@@ -1,0 +1,692 @@
+{
+  "incident_id": "I-20261209-0002",
+  "origin_incident": "I-20261209-0002",
+  "status": "CLOSED",
+  "language": "hi-Deva",
+  "created_at": "2026-12-09T01:00:35.073350+05:30",
+  "record_created_at": "2026-12-08T19:31:17.984938+00:00",
+  "decision_record": {
+    "schema_version": "1.0",
+    "incident_id": "I-20261209-0002",
+    "trace_id": "I-20261209-0002",
+    "chat_id": "120363000000000001@g.us",
+    "message_ids": [
+      "wamid.SIM.m0005",
+      "wamid.SIM.m0006"
+    ],
+    "sender": {
+      "id_masked": "IN.…0002",
+      "name": "Sunita (Delhi onboarding)",
+      "role": "field_agent"
+    },
+    "received_at": "2026-12-09T01:00:35+05:30",
+    "inputs": [
+      {
+        "wamid": "wamid.SIM.m0005",
+        "format": "text",
+        "derived_by": null
+      },
+      {
+        "wamid": "wamid.SIM.m0006",
+        "format": "image",
+        "derived_by": "lightonai/LightOnOCR-3-4B+Qwen/Qwen3.8-27B-FP8"
+      }
+    ],
+    "language": "hi-Deva",
+    "extraction": [
+      {
+        "label": "vehicle_reg",
+        "raw": "MH04GH88I2",
+        "normalised": "MH04GH88I2",
+        "score": 0.6,
+        "source": "regex",
+        "origin_format": "ocr",
+        "span": {
+          "block_id": "wamid.SIM.m0006:ocr",
+          "start": 66,
+          "end": 76,
+          "text": "MH04GH88I2"
+        }
+      },
+      {
+        "label": "portal_screen",
+        "raw": "Fleet Portal",
+        "normalised": null,
+        "score": 0.904,
+        "source": "sie.gliner2",
+        "origin_format": "ocr",
+        "span": {
+          "block_id": "wamid.SIM.m0006:ocr",
+          "start": 12,
+          "end": 24,
+          "text": "Fleet Portal"
+        }
+      },
+      {
+        "label": "error_message",
+        "raw": "No results found\n\nTry a different number",
+        "normalised": null,
+        "score": 0.603,
+        "source": "sie.gliner2",
+        "origin_format": "ocr",
+        "span": {
+          "block_id": "wamid.SIM.m0006:ocr",
+          "start": 104,
+          "end": 144,
+          "text": "No results found\n\nTry a different number"
+        }
+      },
+      {
+        "label": "error_message",
+        "raw": "No results found\nTry a different number",
+        "normalised": null,
+        "score": 0.503,
+        "source": "sie.gliner2",
+        "origin_format": "ocr",
+        "span": {
+          "block_id": "wamid.SIM.m0006:ocr",
+          "start": 239,
+          "end": 278,
+          "text": "No results found\nTry a different number"
+        }
+      }
+    ],
+    "match": [
+      {
+        "entity_label": "vehicle_reg",
+        "query": "MH04GH88I2",
+        "status": "matched",
+        "best": {
+          "id": "MH04GH8812",
+          "display": "MH 04 GH 8812",
+          "confidence": 0.97,
+          "reasons": [
+            "I->1 in digit slot, cost 0.3"
+          ]
+        },
+        "alternatives": [
+          {
+            "id": "MH04GH8817",
+            "display": "MH 04 GH 8817",
+            "confidence": 0.87,
+            "reasons": [
+              "I->1 in digit slot, cost 0.3",
+              "2->7 digit substitution, cost 1.0"
+            ]
+          }
+        ],
+        "method": "weighted_edit",
+        "thresholds": {
+          "accept": 0.9,
+          "margin_cost": 1.0,
+          "no_match": 0.75
+        }
+      }
+    ],
+    "portal": {
+      "available": true,
+      "fetched_at": "2026-12-08T19:30:53+00:00",
+      "vehicle": {
+        "reg_canonical": "MH04GH8812",
+        "reg_display": "MH 04 GH 8812",
+        "state": "MH",
+        "rto": 4,
+        "series": "GH",
+        "num": 8812,
+        "kind": "std",
+        "status": "active",
+        "chassis_last6": "XYG218",
+        "make_model": "Compact CNG",
+        "hub": "Mumbai",
+        "created_at": "2026-09-07"
+      },
+      "active_assignment": null,
+      "assigned_driver_status": null,
+      "open_work_orders": [],
+      "vehicle_documents": [
+        {
+          "id": 1702,
+          "owner_type": "vehicle",
+          "owner_id": "MH04GH8812",
+          "doc_type": "RC",
+          "status": "valid",
+          "expiry_date": "2028-05-09",
+          "uploaded_at": "2026-11-05"
+        },
+        {
+          "id": 1703,
+          "owner_type": "vehicle",
+          "owner_id": "MH04GH8812",
+          "doc_type": "Insurance",
+          "status": "valid",
+          "expiry_date": "2027-02-04",
+          "uploaded_at": "2026-06-06"
+        },
+        {
+          "id": 1704,
+          "owner_type": "vehicle",
+          "owner_id": "MH04GH8812",
+          "doc_type": "Fitness",
+          "status": "valid",
+          "expiry_date": "2028-12-03",
+          "uploaded_at": "2026-07-28"
+        }
+      ],
+      "driver": null,
+      "onboarding": null,
+      "driver_documents": []
+    },
+    "classification": {
+      "kind": "bug",
+      "kind_probs": {
+        "flow_confusion": 0.0845,
+        "bug": 0.8072,
+        "unclear": 0.0806,
+        "other": 0.0277
+      },
+      "kind_margin": 0.7227,
+      "module": "assignment",
+      "module_probs": {
+        "assignment": 0.4114,
+        "vehicle_creation": 0.0945,
+        "driver_creation": 0.0752,
+        "onboarding": 0.2915,
+        "documents_kyc": 0.0204,
+        "maintenance": 0.0219,
+        "payouts": 0.0252,
+        "access_app": 0.0506,
+        "reports": 0.0094
+      },
+      "module_margin": 0.1199,
+      "urgency": 1.1157036393068576,
+      "instructs_bot": 0.3931,
+      "model": "fastino/GLiNER2.5-Decide",
+      "overridden_by_rule": null
+    },
+    "sop": {
+      "answerable": true,
+      "hits": [
+        {
+          "chunk_id": "SOP-VEH-01#3",
+          "sop_id": "SOP-VEH-01",
+          "title": "Create a vehicle (standard plates, chassis and engine fields)",
+          "section": "3",
+          "dense": 0.5163,
+          "sparse": 0.0,
+          "rerank": 0.93344646692276,
+          "rank": 0,
+          "text": "Create a vehicle (standard plates, chassis and engine fields) > Common errors\n- VEH-422 \"Chassis number invalid\": re-type the chassis number from the RC. Chassis numbers do not contain the letters I, O or Q.\n- VEH-409 \"Registration number already exists\": search Vehicles first. The vehicle may already be in the portal.\n- VEH-400 \"Invalid registration format\": for BH series or temporary numbers see SOP-VEH-02."
+        },
+        {
+          "chunk_id": "SOP-ASN-01#2",
+          "sop_id": "SOP-ASN-01",
+          "title": "Assign a vehicle to a driver partner",
+          "section": "2",
+          "dense": 0.4701,
+          "sparse": 0.0,
+          "rerank": 0.906988799571991,
+          "rank": 1,
+          "text": "Assign a vehicle to a driver partner > Steps to assign\n1. Open Fleet Portal and go to Vehicles. Search by registration number.\n2. Open the vehicle card and press the Assign driver button.\n3. Search the driver partner by DP ID or name and select the right person.\n4. Choose the start date and press Confirm.\n5. The vehicle card now shows the driver under Active assignment."
+        },
+        {
+          "chunk_id": "SOP-VEH-02#4",
+          "sop_id": "SOP-VEH-02",
+          "title": "BH-series and temporary-registration vehicles",
+          "section": "4",
+          "dense": 0.5092,
+          "sparse": 0.0,
+          "rerank": 0.8128896355628967,
+          "rank": 2,
+          "text": "BH-series and temporary-registration vehicles > If VEH-400 appears for a valid BH number\nFirst check that Registration type is BH series. If the type is correct and the portal still rejects a valid number, report it in the group with a screenshot so it can be raised as a bug."
+        }
+      ],
+      "cited_chunk_ids": [],
+      "reply_text": null,
+      "degraded": false
+    },
+    "decision": {
+      "rule_id": "R08_BUG_TICKET",
+      "explanation": "Classified as bug (0.81) in other -> pod-triage-humans; entity MH04GH8812 matched at 0.97.",
+      "action": "raise_ticket",
+      "risk_tier": "notify",
+      "requires_approval": false,
+      "planner_action": "reply_sop",
+      "overrode_planner": true,
+      "clarifying_slot": "none",
+      "reply_hint": "regenerate:raise_ticket"
+    },
+    "ticket": {
+      "ticket_id": "TH-0142",
+      "pod": "pod-triage-humans",
+      "module": "other",
+      "title": "other: पोर्टल पर यह गाड़ी सर्च में नहीं आ रही\n10:42 4G\n\n# Fleet Portal\n\n## Ve",
+      "summary_masked": "पोर्टल पर यह गाड़ी सर्च में नहीं आ रही\n10:42 4G\n\n# Fleet Portal\n\n## Vehicle search\n\nRegistration number\n\n[REDACTED]\n\nHub: [REDACTED]\n\nStatus: No results found\n\nTry a different number\n\n10:42\n4G\nFleet Portal\nVehicle search\nRegistration number\n[REDACTED]\nHub: [REDACTED]\nStatus: No results found\nTry a different number",
+      "severity": "low",
+      "dedupe_key": "other:MH04GH8812:-",
+      "entity_refs": [
+        "MH04GH8812"
+      ],
+      "error_code": null,
+      "evidence": [
+        {
+          "kind": "text",
+          "wamid": "wamid.SIM.m0005",
+          "masked_excerpt": "पोर्टल पर यह गाड़ी सर्च में नहीं आ रही",
+          "url": null
+        },
+        {
+          "kind": "image",
+          "wamid": "wamid.SIM.m0006",
+          "masked_excerpt": "10:42 4G\n\n# Fleet Portal\n\n## Vehicle search\n\nRegistration number\n\nMH04GH88I2\n\nHub: Mumbai West\n\nStatus: No results found\n\nTry a different number\n\n10:42\n4G\nFleet Portal\nVehicle search\nRegistration numb",
+          "url": "http://127.0.0.1:8000/media/A-2c9cf39d43"
+        }
+      ],
+      "reporters": [
+        "IN.…0002"
+      ],
+      "portal_snapshot": {
+        "available": true,
+        "fetched_at": "2026-12-08T19:30:53+00:00",
+        "vehicle": {
+          "reg_canonical": "MH04GH8812",
+          "reg_display": "MH 04 GH 8812",
+          "state": "MH",
+          "rto": 4,
+          "series": "GH",
+          "num": 8812,
+          "kind": "std",
+          "status": "active",
+          "chassis_last6": "XYG218",
+          "make_model": "Compact CNG",
+          "hub": "Mumbai",
+          "created_at": "2026-09-07"
+        },
+        "active_assignment": null,
+        "assigned_driver_status": null,
+        "open_work_orders": [],
+        "vehicle_documents": [
+          {
+            "id": 1702,
+            "owner_type": "vehicle",
+            "owner_id": "MH04GH8812",
+            "doc_type": "RC",
+            "status": "valid",
+            "expiry_date": "2028-05-09",
+            "uploaded_at": "2026-11-05"
+          },
+          {
+            "id": 1703,
+            "owner_type": "vehicle",
+            "owner_id": "MH04GH8812",
+            "doc_type": "Insurance",
+            "status": "valid",
+            "expiry_date": "2027-02-04",
+            "uploaded_at": "2026-06-06"
+          },
+          {
+            "id": 1704,
+            "owner_type": "vehicle",
+            "owner_id": "MH04GH8812",
+            "doc_type": "Fitness",
+            "status": "valid",
+            "expiry_date": "2028-12-03",
+            "uploaded_at": "2026-07-28"
+          }
+        ],
+        "driver": null,
+        "onboarding": null,
+        "driver_documents": []
+      },
+      "source_incident_ids": [
+        "I-20261209-0002"
+      ],
+      "status": "open"
+    },
+    "pending_action": null,
+    "guard": {
+      "safety": "Safe",
+      "language_ok": true,
+      "pii_ok": true,
+      "promise_ok": true,
+      "id_echo_ok": true,
+      "grounding_ok": true,
+      "regenerated": false,
+      "used_template": true,
+      "detail": "Safety: Safe\nCategories: None"
+    },
+    "reply": {
+      "text": "मैंने pod-triage-humans टीम के पास टिकट TH-0142 बना दिया है।",
+      "language": "hi-Deva",
+      "wamid": "wamid.SIM.OUT.o0008",
+      "quoted_wamid": "wamid.SIM.m0006",
+      "sent": [
+        {
+          "kind": "reply",
+          "text": "मैंने pod-triage-humans टीम के पास टिकट TH-0142 बना दिया है।",
+          "language": "hi-Deva",
+          "wamid": "wamid.SIM.OUT.o0008",
+          "quoted_wamid": "wamid.SIM.m0006",
+          "ts": "2026-12-09T01:01:17.983953+05:30"
+        }
+      ]
+    },
+    "sie_calls": [
+      {
+        "step": "ocr",
+        "primitive": "extract",
+        "model": "lightonai/LightOnOCR-3-4B",
+        "latency_ms": 2162.9,
+        "request_id": "01a25723-13a3-7bc2-b059-2eed17388570",
+        "credits": 17.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "ocr",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 3326.7,
+        "request_id": "01a25723-1e3c-73e1-ba34-8d4c85c2b799",
+        "credits": 31.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "redact",
+        "primitive": "extract",
+        "model": "superlinked/pii-redact",
+        "latency_ms": 391.8,
+        "request_id": "01a25723-2419-7ad0-96ac-a5f9188d10ed",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.extract",
+        "primitive": "extract",
+        "model": "fastino/gliner2-large-v1",
+        "latency_ms": 481.1,
+        "request_id": "01a25723-25b2-72b0-9969-5d28552a5da8",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 901.8,
+        "request_id": "01a25723-27c0-7203-9b01-7c570878c450",
+        "credits": 8.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 968.3,
+        "request_id": "01a25723-27c6-7b43-b174-58bf5ca5b2e8",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify.shield",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 967.5,
+        "request_id": "01a25723-27d9-7410-ae07-ccfe7fec4375",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 968.8,
+        "request_id": "01a25723-27de-73b3-adc9-246da537f16f",
+        "credits": 5.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 1502.6,
+        "request_id": "01a25723-27ce-75b2-8123-7e697d7b63e3",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 1583.4,
+        "request_id": "01a25723-2a5e-7270-96e7-3cc93b811573",
+        "credits": 4.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 731.5,
+        "request_id": "01a25723-2a34-73b2-8d43-451d27e7d735",
+        "credits": 19.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 382.5,
+        "request_id": "01a25723-2b8d-7a72-98a7-a6f8f08d3399",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 397.3,
+        "request_id": "01a25723-2cf7-7e70-878d-6f936d14e9cc",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 2067.9,
+        "request_id": "01a25723-309d-7272-9ab8-66933f409964",
+        "credits": 93.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 7953.0,
+        "request_id": "01a25723-3894-7773-aeb7-4d68c942c682",
+        "credits": 105.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode.ticket",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 357.6,
+        "request_id": "01a25723-55d7-7f40-b648-884df7b01c88",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 1781.3,
+        "request_id": "01a25723-587a-7a32-82f1-cd2296099c8b",
+        "credits": 94.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 1719.2,
+        "request_id": "01a25723-5e52-7d73-8e7f-d114daf8bdd7",
+        "credits": 38.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 10621.6,
+        "request_id": "01a25723-64f9-77a1-ad17-7ea532b15997",
+        "credits": 129.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "guard",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3Guard-Gen-4B",
+        "latency_ms": 368.2,
+        "request_id": "01a25723-8e86-7902-848e-27eade482edf",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      }
+    ],
+    "degraded": [],
+    "timings_ms": {
+      "ocr": 5489.6,
+      "normalise": 5504.1,
+      "lang": 0.2,
+      "redact": 784.4,
+      "sie.extract": 481.1,
+      "sie.classify": 3454.0,
+      "sie.classify.shield": 967.5,
+      "sie.encode": 2853.4,
+      "sie.score": 1128.8,
+      "match": 19.2,
+      "portal.lookup": 3.7,
+      "llm.plan": 34174.7,
+      "rules": 0.4,
+      "sie.encode.ticket": 357.6,
+      "act": 364.7,
+      "guard": 739.0,
+      "total": 33138.4
+    }
+  },
+  "inbound": [
+    {
+      "wamid": "wamid.SIM.m0005",
+      "ts": "2026-12-09T01:00:35+05:30",
+      "format": "text",
+      "language": "hi-Deva",
+      "sender_role": "field_agent",
+      "text_masked": "पोर्टल पर यह गाड़ी सर्च में नहीं आ रही",
+      "media": null
+    },
+    {
+      "wamid": "wamid.SIM.m0006",
+      "ts": "2026-12-09T01:00:36+05:30",
+      "format": "image",
+      "language": "hi-Deva",
+      "sender_role": "field_agent",
+      "text_masked": "",
+      "media": {
+        "mime_type": "image/png",
+        "derived_by": "lightonai/LightOnOCR-3-4B+Qwen/Qwen3.8-27B-FP8",
+        "derive_status": "ok"
+      }
+    }
+  ],
+  "inbound_of": "I-20261209-0002",
+  "outbound": [
+    {
+      "wamid": "wamid.SIM.OUT.o0008",
+      "kind": "reply",
+      "status": "sent",
+      "attempts": 1,
+      "created_at": "2026-12-09T01:01:17.979074+05:30",
+      "text": "मैंने pod-triage-humans टीम के पास टिकट TH-0142 बना दिया है।",
+      "quote": "wamid.SIM.m0006"
+    }
+  ],
+  "sent": [
+    {
+      "wamid": "wamid.SIM.OUT.o0008",
+      "kind": "reply",
+      "language": "hi-Deva",
+      "quoted_wamid": "wamid.SIM.m0006",
+      "ts": "2026-12-09T01:01:17.979074+05:30",
+      "text": "मैंने pod-triage-humans टीम के पास टिकट TH-0142 बना दिया है।",
+      "source": "outbound_messages"
+    }
+  ],
+  "not_delivered": [],
+  "pending_actions": [],
+  "sie": {
+    "calls": 20,
+    "credits": 560.0,
+    "errors": 0,
+    "per_model": {
+      "Qwen/Qwen3.8-27B-FP8": {
+        "calls": 6,
+        "credits": 490.0,
+        "latency_ms": 27469.7
+      },
+      "Qwen/Qwen3-Reranker-4B": {
+        "calls": 2,
+        "credits": 22.0,
+        "latency_ms": 1128.8
+      },
+      "fastino/GLiNER2.5-Decide": {
+        "calls": 4,
+        "credits": 20.0,
+        "latency_ms": 4421.5
+      },
+      "lightonai/LightOnOCR-3-4B": {
+        "calls": 1,
+        "credits": 17.0,
+        "latency_ms": 2162.9
+      },
+      "BAAI/bge-m3": {
+        "calls": 4,
+        "credits": 4.0,
+        "latency_ms": 3211.0
+      },
+      "fastino/gliner2-large-v1": {
+        "calls": 1,
+        "credits": 3.0,
+        "latency_ms": 481.1
+      },
+      "superlinked/pii-redact": {
+        "calls": 1,
+        "credits": 2.0,
+        "latency_ms": 391.8
+      },
+      "Qwen/Qwen3Guard-Gen-4B": {
+        "calls": 1,
+        "credits": 2.0,
+        "latency_ms": 368.2
+      }
+    }
+  }
+}

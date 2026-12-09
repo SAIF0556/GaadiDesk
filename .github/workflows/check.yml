@@ -1,0 +1,51 @@
+# Offline gate for every push and pull request: ruff + pytest (contract, unit, golden) with SIE_FAKE=1.
+# No secrets: FakeSIE answers every SIE call, so no SIE or LLM key is needed and no credits are spent.
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SIE_FAKE: "1"
+  UV_FROZEN: "1" # install exactly uv.lock; never re-resolve in CI
+
+jobs:
+  check:
+    name: make check (Python 3.12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          python-version: "3.12" # requires-python floor; verified locally with uv sync --frozen
+      - name: Install locked dependencies
+        run: uv sync --frozen
+      - name: Show interpreter
+        run: uv run python -V
+      - name: make check
+        run: make check
+
+  ui:
+    name: UI smoke test (Playwright, SIE_FAKE)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          python-version: "3.12"
+      - name: Install locked dependencies
+        run: uv sync --frozen
+      - name: Install Chromium for Playwright
+        run: uv run playwright install --with-deps chromium
+      - name: make ui
+        run: make ui

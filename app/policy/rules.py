@@ -26,7 +26,9 @@ from app.contracts.schemas import (
     ProposedPortalAction,
     RiskTier,
 )
-from app.policy.money import money_signal
+from app.ingest.redact import mask
+from app.matching.plate_regex import canonicalise
+from app.policy.money import detect_money_request, money_signal, named_work_orders
 from app.policy.portal_write import PortalWriteDetector
 
 OPEN_WO = {"open", "in_progress", "pending", "pending_invoice", "awaiting_invoice", "under_maintenance"}
@@ -35,6 +37,16 @@ ACTIVE_STATUS = {"active", "ACTIVE", "Active"}
 
 _VEHICLE_TARGETS = {"reassign_vehicle", "deactivate_vehicle", "approve_maintenance_invoice"}
 _ASK_RULES = ("R01_NO_ENTITY", "R02_NO_MATCH", "R03_AMBIGUOUS", "R04_UNCLEAR")
+SENDER_SOURCES = ("text", "caption", "asr")
+
+
+def sender_text(ev: Evidence) -> str:
+    """Masked text the sender wrote or said (text, caption, voice note), not what a PDF or screenshot contains: a
+    request printed inside a document is not the sender's request (the injection shield scores the same text).
+    Evidence without blocks (hand-built in tests and replays) falls back to masked_text."""
+    if not ev.blocks:
+        return ev.masked_text or ""
+    return mask("\n".join(b.text for b in ev.blocks if b.source in SENDER_SOURCES))
 
 
 class RuleEngine:
@@ -48,18 +60,44 @@ class RuleEngine:
 
     # ------------------------------------------------------------------ public helpers
     def proposed_action(self, ev: Evidence, plan: Plan | None) -> ProposedPortalAction | None:
-        """The planner's portal action, else one detected deterministically from the sender's request text (so a portal
+        """The planner's portal action, else one detected deterministically from the sender's own words (so a portal
         write is held whatever the classifier's kind or the planner said). None when the message tried to instruct the
         bot (R14) or there is no write request."""
         if self._injection(ev) is not None:
             return None
         p = self._planner_action(plan)
-        return p if p is not None else self.portal_write.detect(ev.masked_text, ev.entities)
+        if p is not None:
+            return self._resolved(ev, p)
+        said = sender_text(ev)
+        money = detect_money_request(said, ev.entities, matches=ev.matches)  # target: a matched id or '' (ask first)
+        return money if money is not None else self._resolved(ev, self.portal_write.detect(said, ev.entities))
 
     @staticmethod
     def _planner_action(plan: Plan | None) -> ProposedPortalAction | None:
         p = plan.proposed_portal_action if plan is not None else None
         return p if p and p.type != "none" else None
+
+    @staticmethod
+    def _resolved(ev: Evidence, p: ProposedPortalAction | None) -> ProposedPortalAction | None:
+        """The proposal with its target written as the matched entity's canonical id when it names that entity the way
+        the sender wrote it ('dp-10477', a typo the matcher resolved: MH12QW4417 -> MH12QW4471). A target that is not
+        a matched entity stays as it is, and _target_ok refuses it.
+        An invoice approval acts on the work order the sender named, whatever the planner targeted (review 2, F3): one
+        WO id in the sender's words becomes the target (approvals binds that WO; _target_ok holds it only when it is
+        an open work order of the matched vehicle), several leave no target (which one is not guessed). Without a WO
+        id in the text the planner's target stands."""
+        if p is not None and p.type == "approve_maintenance_invoice":
+            wos = named_work_orders(sender_text(ev))
+            if wos:
+                target = wos[0] if len(wos) == 1 else ""
+                return p if p.target_id == target else p.model_copy(update={"target_id": target})
+        if p is None or not p.target_id:
+            return p
+        want = canonicalise(p.target_id)
+        for m in ev.matches:
+            if m.status == "matched" and m.best is not None and want in (canonicalise(m.query), canonicalise(m.best.id)):
+                return p if p.target_id == m.best.id else p.model_copy(update={"target_id": m.best.id})
+        return p
 
     def guard_fail(self, ev: Evidence, check: str, detail: str = "") -> Decision:
         d = self._mk("R12_GUARD_FAIL", Action.raise_ticket, None, check=check)
@@ -108,18 +146,20 @@ class RuleEngine:
         kind, kp, k_top, k_margin = self._kind(ev, plan)
         module, mod_ok = self._module(ev)
         prop = self.proposed_action(ev, plan)
-        planner_prop = self._planner_action(plan) if self._injection(ev) is None else None
+        planner_prop = self._resolved(ev, self._planner_action(plan)) if self._injection(ev) is None else None
         has_ent = self._has_id(ev)
         hold_wanted = prop is not None and (prop.type in MONEY_ACTIONS or prop.type in PORTAL_WRITE_ACTIONS)
 
-        # R10 money hold
-        # (only the planner's proposal can make this a money hold; a detected portal write goes to R11)
-        money_prop = planner_prop is not None and (
+        # R10 money hold: the planner's proposal, or (planner down / proposed no portal action) a money request in the
+        # sender's own words, built in code (money.detect_money_request). A detected portal write goes to R11.
+        money_prop = planner_prop if planner_prop is not None and (
             planner_prop.type in MONEY_ACTIONS
-            or money_signal(ev.masked_text, planner_prop, self._money_module(module)))
-        if money_prop and self._target_ok(ev, planner_prop):
-            d = self._mk("R10_MONEY_HOLD", Action.hold_for_approval, plan, amount=self._amount(ev, planner_prop),
-                         type=planner_prop.type)
+            or money_signal(sender_text(ev), planner_prop, self._money_module(module))) else None
+        if money_prop is None and planner_prop is None and prop is not None and prop.type in MONEY_ACTIONS:
+            money_prop = prop  # code-built (proposed_action already returns None under R14)
+        if money_prop is not None and self._target_ok(ev, money_prop):
+            d = self._mk("R10_MONEY_HOLD", Action.hold_for_approval, plan, amount=self._amount(ev, money_prop),
+                         type=money_prop.type)
             d.reply_hint = "held"
             return d
         # R11 portal write hold
@@ -262,14 +302,44 @@ class RuleEngine:
         return "vehicle_reg" if action_type in _VEHICLE_TARGETS else "driver_partner_id"
 
     def _target_ok(self, ev: Evidence, p: ProposedPortalAction) -> bool:
-        """True when the action's target resolves: a matched entity, or (no matcher output) an explicit target id."""
+        """True only when the action's canonical target IS a matched entity (best.id of a 'matched' result of the label
+        the action acts on), or an id the portal returned for the matched vehicle (_portal_linked). Another entity of
+        the message being matched is not enough (review F2), and an id nothing matched is never held (rule 3)."""
+        target = canonicalise(p.target_id or "")
+        if not target:
+            return False
         label = self._label_for(p.type)
         ms = [m for m in ev.matches if m.entity_label == label]
         if p.type in MONEY_ACTIONS and not ms:  # "reimburse the towing for MH47ZA5532": the vehicle is the reference
             ms = [m for m in ev.matches if m.entity_label in ("vehicle_reg", "driver_partner_id", "driver_name")]
-        if ms:
-            return any(m.status == "matched" for m in ms)
-        return bool(p.target_id) and (not ev.entities or any(e.label == label for e in ev.entities))
+        ok = {canonicalise(m.best.id) for m in ms if m.status == "matched" and m.best is not None}
+        return target in ok or target in self._portal_linked(ev, p.type)
+
+    @staticmethod
+    def _portal_linked(ev: Evidence, action_type: str) -> set[str]:
+        """Canonical ids the portal snapshot returned for the matched vehicle that an action of this type may target:
+        its open work orders for an invoice approval (e22: WO-311), its assigned driver for a driver money action (e50:
+        DP25861). A work order the sender named that is not open on that vehicle is not among them."""
+        vehicles = {canonicalise(m.best.id) for m in ev.matches
+                    if m.entity_label == "vehicle_reg" and m.status == "matched" and m.best is not None}
+        pt = ev.portal or {}
+        if not vehicles or pt.get("available") is False:
+            return set()
+
+        def on_vehicle(row: dict) -> bool:
+            return not row.get("vehicle_reg") or canonicalise(str(row["vehicle_reg"])) in vehicles
+
+        if action_type == "approve_maintenance_invoice":
+            wos = pt.get("open_work_orders")
+            if wos is None:
+                wos = [w for w in pt.get("work_orders") or [] if isinstance(w, dict)
+                       and str(w.get("status", "")).lower() in OPEN_WO]
+            return {canonicalise(str(w["wo_id"])) for w in wos if isinstance(w, dict) and w.get("wo_id") and on_vehicle(w)}
+        if action_type in MONEY_ACTIONS:
+            a = pt.get("active_assignment")
+            if isinstance(a, dict) and a.get("dp_id") and a.get("active") not in (0, False) and on_vehicle(a):
+                return {canonicalise(str(a["dp_id"]))}
+        return set()
 
     def _amount(self, ev: Evidence, p: ProposedPortalAction) -> str:
         amt = p.amount_inr or next((float(e.normalised) for e in ev.entities

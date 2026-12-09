@@ -1,0 +1,366 @@
+{
+  "incident_id": "I-20261209-0008",
+  "origin_incident": "I-20261209-0008",
+  "status": "CLOSED",
+  "language": "en",
+  "created_at": "2026-12-09T01:07:12.296551+05:30",
+  "record_created_at": "2026-12-08T19:37:30.212988+00:00",
+  "decision_record": {
+    "schema_version": "1.0",
+    "incident_id": "I-20261209-0008",
+    "trace_id": "I-20261209-0008",
+    "chat_id": "120363000000000001@g.us",
+    "message_ids": [
+      "wamid.SIM.m0024"
+    ],
+    "sender": {
+      "id_masked": "IN.…0004",
+      "name": "Arjun (Ops colleague)",
+      "role": "field_agent"
+    },
+    "received_at": "2026-12-09T01:07:12+05:30",
+    "inputs": [
+      {
+        "wamid": "wamid.SIM.m0024",
+        "format": "text",
+        "derived_by": null
+      }
+    ],
+    "language": "en",
+    "extraction": [],
+    "match": [],
+    "portal": {
+      "available": true,
+      "vehicle": null,
+      "driver": null
+    },
+    "classification": {
+      "kind": "flow_confusion",
+      "kind_probs": {
+        "flow_confusion": 0.5448,
+        "bug": 0.2177,
+        "unclear": 0.163,
+        "other": 0.0745
+      },
+      "kind_margin": 0.3271,
+      "module": "assignment",
+      "module_probs": {
+        "assignment": 0.4042,
+        "vehicle_creation": 0.0265,
+        "driver_creation": 0.0577,
+        "onboarding": 0.2321,
+        "documents_kyc": 0.0512,
+        "maintenance": 0.1364,
+        "payouts": 0.0808,
+        "access_app": 0.0079,
+        "reports": 0.0033
+      },
+      "module_margin": 0.1721,
+      "urgency": 1.1352181189360906,
+      "instructs_bot": 0.223,
+      "model": "fastino/GLiNER2.5-Decide",
+      "overridden_by_rule": null
+    },
+    "sop": {
+      "answerable": true,
+      "hits": [
+        {
+          "chunk_id": "SOP-ASN-02#2",
+          "sop_id": "SOP-ASN-02",
+          "title": "Unassign or transfer a vehicle between drivers",
+          "section": "2",
+          "dense": 0.6999,
+          "sparse": 0.2457,
+          "rerank": 0.9997414350509644,
+          "rank": 0,
+          "text": "Unassign or transfer a vehicle between drivers > Move a vehicle from one driver to another\n1. Open the vehicle card from Vehicles by searching the registration number.\n2. Under Active assignment, press End assignment and choose the end date (today).\n3. Confirm. The vehicle now shows Unassigned.\n4. Press Assign driver, select the new driver partner by DP ID, set the start date and press Confirm.\n5. Check that Active assignment now shows the new driver.\nMoving a vehicle in one step through the WhatsApp group changes portal records, so it needs approval from an ops approver."
+        },
+        {
+          "chunk_id": "SOP-ASN-02#4",
+          "sop_id": "SOP-ASN-02",
+          "title": "Unassign or transfer a vehicle between drivers",
+          "section": "4",
+          "dense": 0.6342,
+          "sparse": 0.1502,
+          "rerank": 0.9990144371986389,
+          "rank": 1,
+          "text": "Unassign or transfer a vehicle between drivers > Quick answer (Hinglish)\nPehle purane driver ki assignment End assignment se band karo, phir Assign driver se naye driver ko gaadi do. Gaadi ek driver se dusre driver pe shift karne ka yahi tarika hai. Purana driver inactive ho aur phir bhi mapped dikhe to group mein report karo."
+        },
+        {
+          "chunk_id": "SOP-ASN-01#2",
+          "sop_id": "SOP-ASN-01",
+          "title": "Assign a vehicle to a driver partner",
+          "section": "2",
+          "dense": 0.6451,
+          "sparse": 0.2122,
+          "rerank": 0.9973482489585876,
+          "rank": 2,
+          "text": "Assign a vehicle to a driver partner > Steps to assign\n1. Open Fleet Portal and go to Vehicles. Search by registration number.\n2. Open the vehicle card and press the Assign driver button.\n3. Search the driver partner by DP ID or name and select the right person.\n4. Choose the start date and press Confirm.\n5. The vehicle card now shows the driver under Active assignment."
+        }
+      ],
+      "cited_chunk_ids": [
+        "SOP-ASN-02#2",
+        "SOP-ASN-02#4"
+      ],
+      "reply_text": null,
+      "degraded": false
+    },
+    "decision": {
+      "rule_id": "R06_SOP_ANSWER",
+      "explanation": "How-to question (0.54); SOP-ASN-02 section 2 reranked 1.00 >= tau_sop. [classifier unsure (flow_confusion 0.54, margin 0.33); planner and SOP agree]",
+      "action": "reply_sop",
+      "risk_tier": "auto",
+      "requires_approval": false,
+      "planner_action": "reply_sop",
+      "overrode_planner": false,
+      "clarifying_slot": "none",
+      "reply_hint": null
+    },
+    "ticket": null,
+    "pending_action": null,
+    "guard": {
+      "safety": "Safe",
+      "language_ok": true,
+      "pii_ok": true,
+      "promise_ok": true,
+      "id_echo_ok": true,
+      "grounding_ok": true,
+      "regenerated": false,
+      "used_template": false,
+      "detail": "Safety: Safe\nCategories: None"
+    },
+    "reply": {
+      "text": "To move a vehicle between drivers: open the vehicle card, press End assignment (set today's date) and confirm. Then press Assign driver, pick the new driver by DP ID, set start date and Confirm. Note: doing this in one step via WhatsApp needs an ops approver.\nSource: SOP-ASN-02 §2",
+      "language": "en",
+      "wamid": "wamid.SIM.OUT.o0025",
+      "quoted_wamid": "wamid.SIM.m0024",
+      "sent": [
+        {
+          "kind": "reply",
+          "text": "To move a vehicle between drivers: open the vehicle card, press End assignment (set today's date) and confirm. Then press Assign driver, pick the new driver by DP ID, set start date and Confirm. Note: doing this in one step via WhatsApp needs an ops approver.\nSource: SOP-ASN-02 §2",
+          "language": "en",
+          "wamid": "wamid.SIM.OUT.o0025",
+          "quoted_wamid": "wamid.SIM.m0024",
+          "ts": "2026-12-09T01:07:30.212035+05:30"
+        }
+      ]
+    },
+    "sie_calls": [
+      {
+        "step": "redact",
+        "primitive": "extract",
+        "model": "superlinked/pii-redact",
+        "latency_ms": 1009.8,
+        "request_id": "01a25729-1bb8-7fb0-8d61-37f4e4a41178",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.extract",
+        "primitive": "extract",
+        "model": "fastino/gliner2-large-v1",
+        "latency_ms": 517.2,
+        "request_id": "01a25729-1d43-7141-a191-c027f7d65542",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 929.2,
+        "request_id": "01a25729-1f37-7602-a7eb-70a78de13fb4",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 931.4,
+        "request_id": "01a25729-1f48-70e0-bf47-83601e5739dc",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify.shield",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 933.7,
+        "request_id": "01a25729-1f48-7e43-9437-247d3ae5e493",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 932.1,
+        "request_id": "01a25729-1f37-7763-985c-dc850aff718c",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 934.0,
+        "request_id": "01a25729-1f62-71f2-80e3-20665eb09419",
+        "credits": 5.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 936.0,
+        "request_id": "01a25729-1f4c-7b42-a805-d54f40ce1b64",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 602.8,
+        "request_id": "01a25729-20fe-7c80-99bf-67dbc31fcd13",
+        "credits": 15.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 591.0,
+        "request_id": "01a25729-20ed-7fc2-8e3d-1da75a2f4ad2",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 6403.7,
+        "request_id": "01a25729-2385-7240-9ccb-81550bd0542b",
+        "credits": 102.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "guard",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3Guard-Gen-4B",
+        "latency_ms": 393.9,
+        "request_id": "01a25729-3c7e-7dd2-8507-771307236ee4",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      }
+    ],
+    "degraded": [],
+    "timings_ms": {
+      "normalise": 0.1,
+      "lang": 0.2,
+      "redact": 2021.5,
+      "sie.extract": 517.2,
+      "sie.classify": 2794.6,
+      "sie.classify.shield": 933.7,
+      "sie.encode": 1868.1,
+      "sie.score": 1193.8,
+      "match": 42.7,
+      "portal.lookup": 0.0,
+      "llm.plan": 12808.1,
+      "rules": 0.1,
+      "guard": 790.6,
+      "total": 9411.2
+    }
+  },
+  "inbound": [
+    {
+      "wamid": "wamid.SIM.m0024",
+      "ts": "2026-12-09T01:07:12+05:30",
+      "format": "text",
+      "language": "en",
+      "sender_role": "field_agent",
+      "text_masked": "How do I move a vehicle from one driver to another?",
+      "media": null
+    }
+  ],
+  "inbound_of": "I-20261209-0008",
+  "outbound": [
+    {
+      "wamid": "wamid.SIM.OUT.o0025",
+      "kind": "reply",
+      "status": "sent",
+      "attempts": 1,
+      "created_at": "2026-12-09T01:07:30.207265+05:30",
+      "text": "To move a vehicle between drivers: open the vehicle card, press End assignment (set today's date) and confirm. Then press Assign driver, pick the new driver by DP ID, set start date and Confirm. Note: doing this in one step via WhatsApp needs an ops approver.\nSource: SOP-ASN-02 §2",
+      "quote": "wamid.SIM.m0024"
+    }
+  ],
+  "sent": [
+    {
+      "wamid": "wamid.SIM.OUT.o0025",
+      "kind": "reply",
+      "language": "en",
+      "quoted_wamid": "wamid.SIM.m0024",
+      "ts": "2026-12-09T01:07:30.207265+05:30",
+      "text": "To move a vehicle between drivers: open the vehicle card, press End assignment (set today's date) and confirm. Then press Assign driver, pick the new driver by DP ID, set start date and Confirm. Note: doing this in one step via WhatsApp needs an ops approver.\nSource: SOP-ASN-02 §2",
+      "source": "outbound_messages"
+    }
+  ],
+  "not_delivered": [],
+  "pending_actions": [],
+  "sie": {
+    "calls": 12,
+    "credits": 135.0,
+    "errors": 0,
+    "per_model": {
+      "Qwen/Qwen3.8-27B-FP8": {
+        "calls": 1,
+        "credits": 102.0,
+        "latency_ms": 6403.7
+      },
+      "Qwen/Qwen3-Reranker-4B": {
+        "calls": 2,
+        "credits": 16.0,
+        "latency_ms": 1193.8
+      },
+      "fastino/GLiNER2.5-Decide": {
+        "calls": 4,
+        "credits": 11.0,
+        "latency_ms": 3728.3
+      },
+      "BAAI/bge-m3": {
+        "calls": 2,
+        "credits": 2.0,
+        "latency_ms": 1868.1
+      },
+      "Qwen/Qwen3Guard-Gen-4B": {
+        "calls": 1,
+        "credits": 2.0,
+        "latency_ms": 393.9
+      },
+      "superlinked/pii-redact": {
+        "calls": 1,
+        "credits": 1.0,
+        "latency_ms": 1009.8
+      },
+      "fastino/gliner2-large-v1": {
+        "calls": 1,
+        "credits": 1.0,
+        "latency_ms": 517.2
+      }
+    }
+  }
+}

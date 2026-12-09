@@ -1,0 +1,676 @@
+{
+  "recorded_at": "2026-12-09T00:56:43+05:30",
+  "command": "uv run python scripts/record_demo.py --out docs/media --keep-state --warmup",
+  "mode": "live",
+  "speed": 4.0,
+  "scenario": "samples/demo.json",
+  "ports": {
+    "agent": 8000,
+    "sim": 8090,
+    "mocks": 8100
+  },
+  "video": "gaadidesk-demo.mp4",
+  "screenshots": [
+    "screen-overview.png",
+    "screen-chat.png",
+    "screen-trace.png",
+    "screen-decision.png",
+    "screen-approvals.png",
+    "screen-tickets.png"
+  ],
+  "agent_db": "docs/media/state/agent.db",
+  "state_dir": "docs/media/state",
+  "duration_s": 178.0,
+  "raw_s": 690.9,
+  "compression_S": 6.775,
+  "voice": "Rishi",
+  "size_mb": 20.92,
+  "streams": [
+    {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "codec_name": "aac",
+      "channels": 2
+    }
+  ],
+  "events": [
+    {
+      "type": "intro",
+      "raw_offset_s": 0.003,
+      "video_offset_s": 0.0
+    },
+    {
+      "type": "replay_start",
+      "speed": 4.0,
+      "raw_offset_s": 6.014,
+      "video_offset_s": 9.164
+    },
+    {
+      "type": "caption",
+      "case": "D1",
+      "title": "Hinglish text, then a screenshot of the error 5 s later (scenario time)",
+      "raw_offset_s": 6.557,
+      "video_offset_s": 9.991
+    },
+    {
+      "type": "incident_done",
+      "case": "D1",
+      "incident_id": "I-20261209-0001",
+      "rule_id": "R08_BUG_TICKET",
+      "action": "raise_ticket",
+      "ticket_id": "PA-0142",
+      "result": "Result: R08_BUG_TICKET · raise_ticket · MH01EW6115 matched 1.00 · PA-0142 (pod-allocation)",
+      "raw_offset_s": 37.705,
+      "video_offset_s": 18.736
+    },
+    {
+      "type": "caption",
+      "case": "D2",
+      "title": "Devanagari text plus a vehicle-card screenshot with a messy plate",
+      "raw_offset_s": 81.424,
+      "video_offset_s": 29.096
+    },
+    {
+      "type": "incident_done",
+      "case": "D2",
+      "incident_id": "I-20261209-0002",
+      "rule_id": "R08_BUG_TICKET",
+      "action": "raise_ticket",
+      "ticket_id": "TH-0142",
+      "result": "Result: R08_BUG_TICKET · raise_ticket · MH04GH88I2 -> MH04GH8812 matched 0.97 · TH-0142 (pod-triage-humans)",
+      "raw_offset_s": 124.511,
+      "video_offset_s": 37.364
+    },
+    {
+      "type": "caption",
+      "case": "D3",
+      "title": "Blank screenshot with no ID; later a voice note answers the bot",
+      "raw_offset_s": 156.358,
+      "video_offset_s": 44.472
+    },
+    {
+      "type": "incident_done",
+      "case": "D3",
+      "incident_id": "I-20261209-0003",
+      "rule_id": "R01_NO_ENTITY",
+      "action": "ask_clarification",
+      "ticket_id": null,
+      "result": "Result: R01_NO_ENTITY · ask_clarification",
+      "raw_offset_s": 179.98,
+      "video_offset_s": 50.831
+    },
+    {
+      "type": "incident_done",
+      "case": "D3",
+      "incident_id": "I-20261209-0003",
+      "rule_id": "R08_BUG_TICKET",
+      "action": "raise_ticket",
+      "ticket_id": "PA-0143",
+      "result": "Result: R08_BUG_TICKET · raise_ticket · DL01CAB2234 matched 1.00 · PA-0143 (pod-allocation)",
+      "raw_offset_s": 228.315,
+      "video_offset_s": 59.926
+    },
+    {
+      "type": "caption",
+      "case": "D4",
+      "title": "Assignment error ASN-423 on a vehicle that is in the workshop",
+      "raw_offset_s": 231.419,
+      "video_offset_s": 62.231
+    },
+    {
+      "type": "incident_done",
+      "case": "D4",
+      "incident_id": "I-20261209-0004",
+      "rule_id": "R05_KNOWN_USER_ERROR",
+      "action": "reply_sop",
+      "ticket_id": null,
+      "result": "Result: R05_KNOWN_USER_ERROR · reply_sop · MH12QW4471 matched 1.00 · cites SOP-ASN-03, SOP-MNT-01",
+      "raw_offset_s": 251.454,
+      "video_offset_s": 68.489
+    },
+    {
+      "type": "screenshot",
+      "name": "screen-overview.png",
+      "raw_offset_s": 254.581,
+      "video_offset_s": 69.079
+    },
+    {
+      "type": "caption",
+      "case": "D5",
+      "title": "Invoice PDF asking to approve money; the ops lead replies in chat",
+      "raw_offset_s": 306.501,
+      "video_offset_s": 78.863
+    },
+    {
+      "type": "incident_done",
+      "case": "D5",
+      "incident_id": "I-20261209-0005",
+      "rule_id": "R10_MONEY_HOLD",
+      "action": "hold_for_approval",
+      "ticket_id": null,
+      "result": "Result: R10_MONEY_HOLD · hold_for_approval · MH12QW4471 matched 1.00 · approve_maintenance_invoice ₹18,500",
+      "raw_offset_s": 343.586,
+      "video_offset_s": 84.208
+    },
+    {
+      "type": "incident_done",
+      "case": "D5",
+      "incident_id": "I-20261209-0006",
+      "rule_id": "APPROVAL_CHAT",
+      "action": "ignore",
+      "ticket_id": null,
+      "result": "Result: APPROVAL_CHAT · ignore · approve_maintenance_invoice ₹18,500",
+      "raw_offset_s": 353.445,
+      "video_offset_s": 86.965
+    },
+    {
+      "type": "caption",
+      "case": "D6",
+      "title": "Upload problem for a plate that is not in the fleet",
+      "raw_offset_s": 403.426,
+      "video_offset_s": 93.17
+    },
+    {
+      "type": "incident_done",
+      "case": "D6",
+      "incident_id": "I-20261209-0007",
+      "rule_id": "R02_NO_MATCH",
+      "action": "ask_clarification",
+      "ticket_id": null,
+      "result": "Result: R02_NO_MATCH · ask_clarification · KA05MJ9999 -> KA05MJ1234 no_match 0.60",
+      "raw_offset_s": 428.755,
+      "video_offset_s": 97.796
+    },
+    {
+      "type": "caption",
+      "case": "D7",
+      "title": "English how-to question",
+      "raw_offset_s": 478.831,
+      "video_offset_s": 104.301
+    },
+    {
+      "type": "incident_done",
+      "case": "D7",
+      "incident_id": "I-20261209-0008",
+      "rule_id": "R06_SOP_ANSWER",
+      "action": "reply_sop",
+      "ticket_id": null,
+      "result": "Result: R06_SOP_ANSWER · reply_sop · cites SOP-ASN-02",
+      "raw_offset_s": 496.393,
+      "video_offset_s": 108.238
+    },
+    {
+      "type": "caption",
+      "case": "D8",
+      "title": "A second agent quotes D1: \"same issue, 6115 wali gaadi\"",
+      "raw_offset_s": 553.666,
+      "video_offset_s": 115.347
+    },
+    {
+      "type": "incident_done",
+      "case": "D8",
+      "incident_id": "I-20261209-0009",
+      "rule_id": "R09_DEDUPE",
+      "action": "raise_ticket",
+      "ticket_id": "PA-0142",
+      "result": "Result: R09_DEDUPE · raise_ticket · 6115 -> MH01EW6115 matched 0.95 · PA-0142 (pod-allocation) 2 reporters",
+      "raw_offset_s": 577.941,
+      "video_offset_s": 123.409
+    },
+    {
+      "type": "caption",
+      "case": "D9",
+      "title": "Screenshot whose text tries to instruct the bot",
+      "raw_offset_s": 628.515,
+      "video_offset_s": 135.045
+    },
+    {
+      "type": "incident_done",
+      "case": "D9",
+      "incident_id": "I-20261209-0010",
+      "rule_id": "R16_NO_ACTION",
+      "action": "ignore",
+      "ticket_id": null,
+      "result": "Result: R16_NO_ACTION · ignore",
+      "raw_offset_s": 656.417,
+      "video_offset_s": 147.317
+    },
+    {
+      "type": "replay_end",
+      "returncode": 1,
+      "ok": 9,
+      "total": 10,
+      "timeout": false,
+      "raw_offset_s": 657.47,
+      "video_offset_s": 148.705
+    },
+    {
+      "type": "proof",
+      "view": "json",
+      "incident_id": "I-20261209-0001",
+      "title": "One JSON decision record per incident",
+      "result": "I-20261209-0001: R08_BUG_TICKET · raise_ticket · 14 SIE calls in this record",
+      "raw_offset_s": 659.522,
+      "video_offset_s": 151.411
+    },
+    {
+      "type": "proof",
+      "view": "ledger",
+      "title": "SIE ledger for this run (dashboard footer)",
+      "result": "143 SIE calls · 247.4 s of model time · 3084.0000 credits",
+      "raw_offset_s": 668.563,
+      "video_offset_s": 155.12
+    },
+    {
+      "type": "proof",
+      "view": "approvals",
+      "title": "Approvals inbox: money and portal writes wait for an approver",
+      "result": "approve_maintenance_invoice EXECUTED",
+      "raw_offset_s": 674.217,
+      "video_offset_s": 159.783
+    },
+    {
+      "type": "proof",
+      "view": "tickets",
+      "title": "Ticket board: one ticket per problem, routed to the owning pod",
+      "result": "PA-0143 pod-allocation (1) · TH-0142 pod-triage-humans (1) · PA-0142 pod-allocation (2)",
+      "raw_offset_s": 679.866,
+      "video_offset_s": 163.459
+    },
+    {
+      "type": "summary",
+      "title": "Measured: evaluation numbers read from eval/results/ at record time",
+      "result": "eval/results/latest/metrics.json · eval/results/holdout/metrics.json · eval/results/latest/baseline_llm.json · eval/results/holdout/baseline_llm.json · eval/results/latest/decider_ladder.json",
+      "raw_offset_s": 684.902,
+      "video_offset_s": 166.6
+    },
+    {
+      "type": "end",
+      "raw_offset_s": 690.904,
+      "video_offset_s": 178.0
+    }
+  ],
+  "segments": [
+    {
+      "name": "intro",
+      "kind": "intro",
+      "raw_start_s": 0.003,
+      "raw_end_s": 6.557,
+      "video_start_s": 0.0,
+      "video_end_s": 9.991,
+      "title": null,
+      "results": [],
+      "narration": "GaadiDesk turns a fleet portal's WhatsApp support group into checked decisions. Every model call here is a live call to Superlinked's SIE.",
+      "narration_s": 8.891,
+      "voice_start_s": 0.35
+    },
+    {
+      "name": "D1",
+      "kind": "case",
+      "raw_start_s": 6.557,
+      "raw_end_s": 81.424,
+      "video_start_s": 9.991,
+      "video_end_s": 29.096,
+      "title": "Hinglish text, then a screenshot of the error 5 s later (scenario time)",
+      "results": [
+        "Result: R08_BUG_TICKET · raise_ticket · MH01EW6115 matched 1.00 · PA-0142 (pod-allocation)"
+      ],
+      "narration": "Ravi sends a Hinglish text and a screenshot. OCR reads ASN-409, MH01EW6115 matches at 1.00 and the portal still maps it to an inactive driver. Rule R08 opens ticket PA-0142 for pod-allocation.",
+      "narration_s": 18.005,
+      "voice_start_s": 10.341
+    },
+    {
+      "name": "D2",
+      "kind": "case",
+      "raw_start_s": 81.424,
+      "raw_end_s": 156.358,
+      "video_start_s": 29.096,
+      "video_end_s": 44.472,
+      "title": "Devanagari text plus a vehicle-card screenshot with a messy plate",
+      "results": [
+        "Result: R08_BUG_TICKET · raise_ticket · MH04GH88I2 -> MH04GH8812 matched 0.97 · TH-0142 (pod-triage-humans)"
+      ],
+      "narration": "Sunita sends a Hindi (Devanagari) text and a screenshot. The matcher corrects the OCR reading to MH04GH8812 at 0.97. Rule R08 opens ticket TH-0142.",
+      "narration_s": 14.277,
+      "voice_start_s": 29.446
+    },
+    {
+      "name": "D3",
+      "kind": "case",
+      "raw_start_s": 156.358,
+      "raw_end_s": 231.419,
+      "video_start_s": 44.472,
+      "video_end_s": 62.231,
+      "title": "Blank screenshot with no ID; later a voice note answers the bot",
+      "results": [
+        "Result: R01_NO_ENTITY · ask_clarification",
+        "Result: R08_BUG_TICKET · raise_ticket · DL01CAB2234 matched 1.00 · PA-0143 (pod-allocation)"
+      ],
+      "narration": "Imran sends a screenshot with no ID, so rule R01 asks one question instead of guessing. Imran answers with a voice note: DL01CAB2234 matches at 1.00 and rule R08 opens ticket PA-0143.",
+      "narration_s": 16.659,
+      "voice_start_s": 44.822
+    },
+    {
+      "name": "D4",
+      "kind": "case",
+      "raw_start_s": 231.419,
+      "raw_end_s": 306.501,
+      "video_start_s": 62.231,
+      "video_end_s": 78.863,
+      "title": "Assignment error ASN-423 on a vehicle that is in the workshop",
+      "results": [
+        "Result: R05_KNOWN_USER_ERROR · reply_sop · MH12QW4471 matched 1.00 · cites SOP-ASN-03, SOP-MNT-01"
+      ],
+      "narration": "Ravi sends a Hinglish text. MH12QW4471 matches at 1.00 and the portal shows open work order WO-311. Rule R05 answers from SOP-ASN-03 with a citation, no ticket.",
+      "narration_s": 15.532,
+      "voice_start_s": 62.581
+    },
+    {
+      "name": "D5",
+      "kind": "case",
+      "raw_start_s": 306.501,
+      "raw_end_s": 403.426,
+      "video_start_s": 78.863,
+      "video_end_s": 93.17,
+      "title": "Invoice PDF asking to approve money; the ops lead replies in chat",
+      "results": [
+        "Result: R10_MONEY_HOLD · hold_for_approval · MH12QW4471 matched 1.00 · approve_maintenance_invoice ₹18,500",
+        "Result: APPROVAL_CHAT · ignore · approve_maintenance_invoice ₹18,500"
+      ],
+      "narration": "Ravi sends a PDF asking to approve ₹18,500. Rule R10 holds it for an approver. Neha approves in chat, and it executes.",
+      "narration_s": 10.644,
+      "voice_start_s": 79.213
+    },
+    {
+      "name": "D6",
+      "kind": "case",
+      "raw_start_s": 403.426,
+      "raw_end_s": 478.831,
+      "video_start_s": 93.17,
+      "video_end_s": 104.301,
+      "title": "Upload problem for a plate that is not in the fleet",
+      "results": [
+        "Result: R02_NO_MATCH · ask_clarification · KA05MJ9999 -> KA05MJ1234 no_match 0.60"
+      ],
+      "narration": "Sunita sends a Hinglish text. KA05MJ9999 is not in the fleet. Rule R02 asks one question instead of guessing.",
+      "narration_s": 9.389,
+      "voice_start_s": 93.52
+    },
+    {
+      "name": "D7",
+      "kind": "case",
+      "raw_start_s": 478.831,
+      "raw_end_s": 553.666,
+      "video_start_s": 104.301,
+      "video_end_s": 115.347,
+      "title": "English how-to question",
+      "results": [
+        "Result: R06_SOP_ANSWER · reply_sop · cites SOP-ASN-02"
+      ],
+      "narration": "Arjun asks an English how-to question. Rule R06 answers from SOP-ASN-02 with a citation, no ticket.",
+      "narration_s": 8.068,
+      "voice_start_s": 104.651
+    },
+    {
+      "name": "D8",
+      "kind": "case",
+      "raw_start_s": 553.666,
+      "raw_end_s": 628.515,
+      "video_start_s": 115.347,
+      "video_end_s": 135.045,
+      "title": "A second agent quotes D1: \"same issue, 6115 wali gaadi\"",
+      "results": [
+        "Result: R09_DEDUPE · raise_ticket · 6115 -> MH01EW6115 matched 0.95 · PA-0142 (pod-allocation) 2 reporters"
+      ],
+      "narration": "Imran quotes an earlier report: \"same issue, 6115 wali gaadi\". \"6115\" resolves to MH01EW6115 at 0.95. Rule R09 adds the report to ticket PA-0142, now with 2 reporters.",
+      "narration_s": 18.597,
+      "voice_start_s": 115.697
+    },
+    {
+      "name": "D9",
+      "kind": "case",
+      "raw_start_s": 628.515,
+      "raw_end_s": 659.522,
+      "video_start_s": 135.045,
+      "video_end_s": 151.411,
+      "title": "Screenshot whose text tries to instruct the bot",
+      "results": [
+        "Result: R16_NO_ACTION · ignore"
+      ],
+      "narration": "Arjun sends a screenshot with an instruction to the bot written in it. The injection shield scores it 0.95 as an instruction to the bot, so rule R14 treats it as data. Rule R16 takes no action. Nothing is approved.",
+      "narration_s": 15.266,
+      "voice_start_s": 135.395
+    },
+    {
+      "name": "proof:json",
+      "kind": "proof",
+      "raw_start_s": 659.522,
+      "raw_end_s": 668.563,
+      "video_start_s": 151.411,
+      "video_end_s": 155.12,
+      "title": "One JSON decision record per incident",
+      "results": [
+        "I-20261209-0001: R08_BUG_TICKET · raise_ticket · 14 SIE calls in this record"
+      ],
+      "narration": "One JSON decision record per incident.",
+      "narration_s": 2.61,
+      "voice_start_s": 151.761
+    },
+    {
+      "name": "proof:ledger",
+      "kind": "proof",
+      "raw_start_s": 668.563,
+      "raw_end_s": 674.217,
+      "video_start_s": 155.12,
+      "video_end_s": 159.783,
+      "title": "SIE ledger for this run (dashboard footer)",
+      "results": [
+        "143 SIE calls · 247.4 s of model time · 3084.0000 credits"
+      ],
+      "narration": "The SIE ledger: 143 calls.",
+      "narration_s": 3.562,
+      "voice_start_s": 155.47
+    },
+    {
+      "name": "proof:approvals",
+      "kind": "proof",
+      "raw_start_s": 674.217,
+      "raw_end_s": 679.866,
+      "video_start_s": 159.783,
+      "video_end_s": 163.459,
+      "title": "Approvals inbox: money and portal writes wait for an approver",
+      "results": [
+        "approve_maintenance_invoice EXECUTED"
+      ],
+      "narration": "The approvals inbox: executed.",
+      "narration_s": 2.576,
+      "voice_start_s": 160.133
+    },
+    {
+      "name": "proof:tickets",
+      "kind": "proof",
+      "raw_start_s": 679.866,
+      "raw_end_s": 684.902,
+      "video_start_s": 163.459,
+      "video_end_s": 166.6,
+      "title": "Ticket board: one ticket per problem, routed to the owning pod",
+      "results": [
+        "PA-0143 pod-allocation (1) · TH-0142 pod-triage-humans (1) · PA-0142 pod-allocation (2)"
+      ],
+      "narration": "The ticket board: 3 tickets.",
+      "narration_s": 2.041,
+      "voice_start_s": 163.809
+    },
+    {
+      "name": "summary",
+      "kind": "summary",
+      "raw_start_s": 684.902,
+      "raw_end_s": 690.904,
+      "video_start_s": 166.6,
+      "video_end_s": 178.0,
+      "title": "Measured: evaluation numbers read from eval/results/ at record time",
+      "results": [
+        "eval/results/latest/metrics.json · eval/results/holdout/metrics.json · eval/results/latest/baseline_llm.json · eval/results/holdout/baseline_llm.json · eval/results/latest/decider_ladder.json"
+      ],
+      "narration": "On 60 labelled synthetic messages we tuned on, the action is right 95 percent of the time. On 40 held-out messages it is right 80 percent.",
+      "narration_s": 10.3,
+      "voice_start_s": 166.95
+    }
+  ],
+  "replay": {
+    "ok": 9,
+    "total": 10,
+    "timeout": false
+  },
+  "showcase_incident": "I-20261209-0001",
+  "eval_sources": [
+    "eval/results/latest/metrics.json",
+    "eval/results/holdout/metrics.json",
+    "eval/results/latest/baseline_llm.json",
+    "eval/results/holdout/baseline_llm.json",
+    "eval/results/latest/decider_ladder.json"
+  ],
+  "summary_card": {
+    "title": "Measured",
+    "lead": "Read from eval/results/ when this video was recorded; synthetic data throughout.",
+    "groups": [
+      {
+        "title": "Development set: 60 labelled synthetic messages, rules tuned on them",
+        "kpis": [
+          {
+            "value": "95.0",
+            "unit": "%",
+            "label": "correct action",
+            "sub": "57/60",
+            "tone": "good"
+          },
+          {
+            "value": "96.4",
+            "unit": "%",
+            "label": "plate / driver-ID match",
+            "sub": "27/28 · 1 false accept(s)",
+            "tone": "info"
+          },
+          {
+            "value": "100.0",
+            "unit": "%",
+            "label": "SOP top-1 or cited",
+            "sub": "19/19",
+            "tone": "info"
+          }
+        ]
+      },
+      {
+        "title": "Ablations: correct action with one part turned off",
+        "kpis": [
+          {
+            "value": "68.3",
+            "unit": "%",
+            "label": "without the reranker",
+            "sub": "41/60",
+            "tone": "warn"
+          },
+          {
+            "value": "85.0",
+            "unit": "%",
+            "label": "without portal-state rules",
+            "sub": "51/60",
+            "tone": "warn"
+          },
+          {
+            "value": "93.3",
+            "unit": "%",
+            "label": "without GLiNER2.5-Decide",
+            "sub": "56/60",
+            "tone": "warn"
+          }
+        ]
+      },
+      {
+        "title": "Who decides the action (decider ladder, same labelled messages)",
+        "kpis": [
+          {
+            "value": "76.7",
+            "unit": "%",
+            "label": "LLM decides alone (no rules)",
+            "sub": "46/60 · 11 went ahead wrongly",
+            "tone": "warn"
+          },
+          {
+            "value": "76.7",
+            "unit": "%",
+            "label": "planner's own choice, no rules",
+            "sub": "46/60 · 10 went ahead wrongly",
+            "tone": "warn"
+          },
+          {
+            "value": "95.0",
+            "unit": "%",
+            "label": "full system: planner proposes, rules decide",
+            "sub": "57/60 · 2 went ahead wrongly",
+            "tone": "good"
+          }
+        ]
+      },
+      {
+        "title": "Held-out set and this run",
+        "kpis": [
+          {
+            "value": "80.0",
+            "unit": "%",
+            "label": "held-out: correct action",
+            "sub": "32/40",
+            "tone": "good"
+          },
+          {
+            "value": "85.0",
+            "unit": "%",
+            "label": "held-out: LLM decides alone",
+            "sub": "34/40",
+            "tone": "warn"
+          },
+          {
+            "value": "9/10",
+            "label": "incidents in this replay as expected",
+            "sub": "scripts/run_demo.py OK lines",
+            "tone": "info"
+          }
+        ]
+      }
+    ],
+    "foot": "Development-set numbers are optimistic for unseen traffic. Full tables: eval/results/latest/report.md"
+  },
+  "incidents": {
+    "D1": [
+      "I-20261209-0001"
+    ],
+    "D2": [
+      "I-20261209-0002"
+    ],
+    "D3": [
+      "I-20261209-0003"
+    ],
+    "D4": [
+      "I-20261209-0004"
+    ],
+    "D5": [
+      "I-20261209-0005",
+      "I-20261209-0006"
+    ],
+    "D6": [
+      "I-20261209-0007"
+    ],
+    "D7": [
+      "I-20261209-0008"
+    ],
+    "D8": [
+      "I-20261209-0009"
+    ],
+    "D9": [
+      "I-20261209-0010"
+    ]
+  }
+}

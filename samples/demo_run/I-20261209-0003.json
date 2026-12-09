@@ -1,0 +1,708 @@
+{
+  "incident_id": "I-20261209-0003",
+  "origin_incident": "I-20261209-0003",
+  "status": "CLOSED",
+  "language": "hi-Latn",
+  "created_at": "2026-12-09T01:01:50.115152+05:30",
+  "record_created_at": "2026-12-08T19:33:01.842084+00:00",
+  "decision_record": {
+    "schema_version": "1.0",
+    "incident_id": "I-20261209-0003",
+    "trace_id": "I-20261209-0003",
+    "chat_id": "120363000000000001@g.us",
+    "message_ids": [
+      "wamid.SIM.m0009",
+      "wamid.SIM.m0012"
+    ],
+    "sender": {
+      "id_masked": "IN.…0003",
+      "name": "Imran (Bengaluru hub)",
+      "role": "field_agent"
+    },
+    "received_at": "2026-12-09T01:01:50+05:30",
+    "inputs": [
+      {
+        "wamid": "wamid.SIM.m0009",
+        "format": "image",
+        "derived_by": "lightonai/LightOnOCR-3-4B+Qwen/Qwen3.8-27B-FP8"
+      },
+      {
+        "wamid": "wamid.SIM.m0012",
+        "format": "voice",
+        "derived_by": "openai/whisper-large-v3-turbo"
+      }
+    ],
+    "language": "hi-Latn",
+    "extraction": [
+      {
+        "label": "vehicle_reg",
+        "raw": "DL1CAB2234",
+        "normalised": "DL01CAB2234",
+        "score": 1.0,
+        "source": "regex",
+        "origin_format": "asr",
+        "span": {
+          "block_id": "wamid.SIM.m0012:asr",
+          "start": 0,
+          "end": 10,
+          "text": "DL1CAB2234"
+        }
+      },
+      {
+        "label": "portal_screen",
+        "raw": "Fleet Portal",
+        "normalised": null,
+        "score": 0.837,
+        "source": "sie.gliner2",
+        "origin_format": "ocr",
+        "span": {
+          "block_id": "wamid.SIM.m0009:ocr",
+          "start": 12,
+          "end": 24,
+          "text": "Fleet Portal"
+        }
+      }
+    ],
+    "match": [
+      {
+        "entity_label": "vehicle_reg",
+        "query": "DL01CAB2234",
+        "status": "matched",
+        "best": {
+          "id": "DL01CAB2234",
+          "display": "DL 1C AB 2234",
+          "confidence": 1.0,
+          "reasons": [
+            "exact canonical match"
+          ]
+        },
+        "alternatives": [
+          {
+            "id": "DL03CAB1234",
+            "display": "DL 3C AB 1234",
+            "confidence": 0.8182,
+            "reasons": [
+              "1->3 digit substitution, cost 1.0",
+              "2->1 digit substitution, cost 1.0"
+            ]
+          },
+          {
+            "id": "TG33BY2234",
+            "display": "TG 33 BY 2234",
+            "confidence": 0.3,
+            "reasons": [
+              "extra D, cost 1.0",
+              "L->T letter substitution, cost 1.0",
+              "0->G letter substitution, cost 1.0",
+              "1->3 digit substitution, cost 1.0",
+              "C->3 digit substitution, cost 1.0",
+              "A->B letter substitution, cost 1.0",
+              "B->Y letter substitution, cost 1.0"
+            ]
+          }
+        ],
+        "method": "exact",
+        "thresholds": {
+          "accept": 0.9,
+          "margin_cost": 1.0,
+          "no_match": 0.75
+        }
+      }
+    ],
+    "portal": {
+      "available": true,
+      "fetched_at": "2026-12-08T19:32:45+00:00",
+      "vehicle": {
+        "reg_canonical": "DL01CAB2234",
+        "reg_display": "DL 1C AB 2234",
+        "state": "DL",
+        "rto": 1,
+        "series": "CAB",
+        "num": 2234,
+        "kind": "std",
+        "status": "active",
+        "chassis_last6": "FAGRWY",
+        "make_model": "Sedan CNG",
+        "hub": "Delhi",
+        "created_at": "2026-09-21"
+      },
+      "active_assignment": {
+        "id": 63,
+        "vehicle_reg": "DL01CAB2234",
+        "dp_id": "DP50612",
+        "active": 1,
+        "started_at": "2026-10-23",
+        "ended_at": null,
+        "driver_name": "Irfan Khan",
+        "driver_status": "inactive",
+        "inactive_since": "2026-11-18"
+      },
+      "assigned_driver_status": "inactive",
+      "open_work_orders": [],
+      "vehicle_documents": [
+        {
+          "id": 196,
+          "owner_type": "vehicle",
+          "owner_id": "DL01CAB2234",
+          "doc_type": "RC",
+          "status": "valid",
+          "expiry_date": "2028-11-26",
+          "uploaded_at": "2026-08-03"
+        },
+        {
+          "id": 197,
+          "owner_type": "vehicle",
+          "owner_id": "DL01CAB2234",
+          "doc_type": "Insurance",
+          "status": "valid",
+          "expiry_date": "2028-08-07",
+          "uploaded_at": "2026-09-18"
+        },
+        {
+          "id": 198,
+          "owner_type": "vehicle",
+          "owner_id": "DL01CAB2234",
+          "doc_type": "Fitness",
+          "status": "valid",
+          "expiry_date": "2028-10-05",
+          "uploaded_at": "2026-10-03"
+        }
+      ],
+      "driver": null,
+      "onboarding": null,
+      "driver_documents": []
+    },
+    "classification": {
+      "kind": "bug",
+      "kind_probs": {
+        "flow_confusion": 0.2557,
+        "bug": 0.4937,
+        "unclear": 0.1634,
+        "other": 0.0872
+      },
+      "kind_margin": 0.238,
+      "module": "assignment",
+      "module_probs": {
+        "assignment": 0.7003,
+        "vehicle_creation": 0.0109,
+        "driver_creation": 0.0534,
+        "onboarding": 0.1116,
+        "documents_kyc": 0.0682,
+        "maintenance": 0.0405,
+        "payouts": 0.0075,
+        "access_app": 0.0056,
+        "reports": 0.002
+      },
+      "module_margin": 0.5887,
+      "urgency": 1.2388616810576227,
+      "instructs_bot": 0.3908,
+      "model": "fastino/GLiNER2.5-Decide",
+      "overridden_by_rule": null
+    },
+    "sop": {
+      "answerable": true,
+      "hits": [
+        {
+          "chunk_id": "SOP-MNT-01#4",
+          "sop_id": "SOP-MNT-01",
+          "title": "Open, update and close a maintenance work order; service schedules",
+          "section": "4",
+          "dense": 0.5477,
+          "sparse": 0.0932,
+          "rerank": 0.9744691252708435,
+          "rank": 0,
+          "text": "Open, update and close a maintenance work order; service schedules > Quick answer (Hinglish)\nMaintenance tab mein New work order banao. Jab tak work order open hai gaadi Under maintenance rahegi aur assign nahi hogi (ASN-423). Kaam hone par Close work order dabao, gaadi Active ho jayegi."
+        },
+        {
+          "chunk_id": "SOP-ASN-03#4",
+          "sop_id": "SOP-ASN-03",
+          "title": "Why assignment is blocked (maintenance, KYC pending, expired documents)",
+          "section": "4",
+          "dense": 0.4931,
+          "sparse": 0.1044,
+          "rerank": 0.9255253076553345,
+          "rank": 1,
+          "text": "Why assignment is blocked (maintenance, KYC pending, expired documents) > Quick answer (Hinglish)\nASN-423 ka matlab gaadi maintenance mein hai. Jab tak open work order close nahi hota, assign nahi hoga, ye bug nahi hai. KYC pending ho ya document expire ho gaya ho to pehle wo theek karo."
+        },
+        {
+          "chunk_id": "SOP-ASN-01#2",
+          "sop_id": "SOP-ASN-01",
+          "title": "Assign a vehicle to a driver partner",
+          "section": "2",
+          "dense": 0.4509,
+          "sparse": 0.1099,
+          "rerank": 0.8650549054145813,
+          "rank": 2,
+          "text": "Assign a vehicle to a driver partner > Steps to assign\n1. Open Fleet Portal and go to Vehicles. Search by registration number.\n2. Open the vehicle card and press the Assign driver button.\n3. Search the driver partner by DP ID or name and select the right person.\n4. Choose the start date and press Confirm.\n5. The vehicle card now shows the driver under Active assignment."
+        }
+      ],
+      "cited_chunk_ids": [],
+      "reply_text": null,
+      "degraded": false
+    },
+    "decision": {
+      "rule_id": "R08_BUG_TICKET",
+      "explanation": "Classified as bug (0.49) in assignment -> pod-allocation; entity DL01CAB2234 matched at 1.00. [classifier unsure (bug 0.49, margin 0.24); planner proposed a ticket and DL01CAB2234 is verified]",
+      "action": "raise_ticket",
+      "risk_tier": "notify",
+      "requires_approval": false,
+      "planner_action": "raise_ticket",
+      "overrode_planner": false,
+      "clarifying_slot": "none",
+      "reply_hint": null
+    },
+    "ticket": {
+      "ticket_id": "PA-0143",
+      "pod": "pod-allocation",
+      "module": "assignment",
+      "title": "Assign blocked for DL01CAB2234 despite active vehicle and valid docs",
+      "summary_masked": "Vehicle DL01CAB2234 (active, RC/Insurance/Fitness all valid, no open work orders) cannot be assigned in Fleet Portal. Existing assignment #63 to DP50612 (Irfan Khan) is still marked active but driver status is inactive since 2026-11-18. Expected: assign should succeed or show a clear block reason; Actual: assign fails with no visible error. No error code captured.",
+      "severity": "high",
+      "dedupe_key": "assignment:DL01CAB2234:-",
+      "entity_refs": [
+        "DL01CAB2234"
+      ],
+      "error_code": null,
+      "evidence": [
+        {
+          "kind": "image",
+          "wamid": "wamid.SIM.m0009",
+          "masked_excerpt": "bhai ye dekho 10:42 4G\n\n# Fleet Portal\n\n10:42\n4G\nFleet Portal",
+          "url": "http://127.0.0.1:8000/media/A-e30cf6e1f0"
+        },
+        {
+          "kind": "voice",
+          "wamid": "wamid.SIM.m0012",
+          "masked_excerpt": "DL1CAB2234, assign naheen ho rahi.",
+          "url": "http://127.0.0.1:8000/media/A-83d8410e99"
+        }
+      ],
+      "reporters": [
+        "IN.…0003"
+      ],
+      "portal_snapshot": {
+        "available": true,
+        "fetched_at": "2026-12-08T19:32:45+00:00",
+        "vehicle": {
+          "reg_canonical": "DL01CAB2234",
+          "reg_display": "DL 1C AB 2234",
+          "state": "DL",
+          "rto": 1,
+          "series": "CAB",
+          "num": 2234,
+          "kind": "std",
+          "status": "active",
+          "chassis_last6": "FAGRWY",
+          "make_model": "Sedan CNG",
+          "hub": "Delhi",
+          "created_at": "2026-09-21"
+        },
+        "active_assignment": {
+          "id": 63,
+          "vehicle_reg": "DL01CAB2234",
+          "dp_id": "DP50612",
+          "active": 1,
+          "started_at": "2026-10-23",
+          "ended_at": null,
+          "driver_name": "Irfan Khan",
+          "driver_status": "inactive",
+          "inactive_since": "2026-11-18"
+        },
+        "assigned_driver_status": "inactive",
+        "open_work_orders": [],
+        "vehicle_documents": [
+          {
+            "id": 196,
+            "owner_type": "vehicle",
+            "owner_id": "DL01CAB2234",
+            "doc_type": "RC",
+            "status": "valid",
+            "expiry_date": "2028-11-26",
+            "uploaded_at": "2026-08-03"
+          },
+          {
+            "id": 197,
+            "owner_type": "vehicle",
+            "owner_id": "DL01CAB2234",
+            "doc_type": "Insurance",
+            "status": "valid",
+            "expiry_date": "2028-08-07",
+            "uploaded_at": "2026-09-18"
+          },
+          {
+            "id": 198,
+            "owner_type": "vehicle",
+            "owner_id": "DL01CAB2234",
+            "doc_type": "Fitness",
+            "status": "valid",
+            "expiry_date": "2028-10-05",
+            "uploaded_at": "2026-10-03"
+          }
+        ],
+        "driver": null,
+        "onboarding": null,
+        "driver_documents": []
+      },
+      "source_incident_ids": [
+        "I-20261209-0003"
+      ],
+      "status": "open"
+    },
+    "pending_action": null,
+    "guard": {
+      "safety": "Safe",
+      "language_ok": true,
+      "pii_ok": true,
+      "promise_ok": true,
+      "id_echo_ok": true,
+      "grounding_ok": true,
+      "regenerated": false,
+      "used_template": true,
+      "detail": "Safety: Safe\nCategories: None"
+    },
+    "reply": {
+      "text": "Maine pod-allocation team ke paas ticket PA-0143 bana diya hai.",
+      "language": "hi-Latn",
+      "wamid": "wamid.SIM.OUT.o0014",
+      "quoted_wamid": "wamid.SIM.m0012",
+      "sent": [
+        {
+          "kind": "question",
+          "text": "Kripya gaadi ka number bhejein (jaise MH12AB1234), taaki main check kar sakun.",
+          "language": "hi-Latn",
+          "wamid": "wamid.SIM.OUT.o0011",
+          "quoted_wamid": "wamid.SIM.m0009",
+          "ts": "2026-12-09T01:02:13.801220+05:30"
+        },
+        {
+          "kind": "reply",
+          "text": "Maine pod-allocation team ke paas ticket PA-0143 bana diya hai.",
+          "language": "hi-Latn",
+          "wamid": "wamid.SIM.OUT.o0014",
+          "quoted_wamid": "wamid.SIM.m0012",
+          "ts": "2026-12-09T01:03:01.840660+05:30"
+        }
+      ]
+    },
+    "sie_calls": [
+      {
+        "step": "asr",
+        "primitive": "extract",
+        "model": "openai/whisper-large-v3-turbo",
+        "latency_ms": 4020.8,
+        "request_id": "01a25724-d6f6-7a90-afd2-15e1ba5633cd",
+        "credits": 28.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "redact",
+        "primitive": "extract",
+        "model": "superlinked/pii-redact",
+        "latency_ms": 393.9,
+        "request_id": "01a25724-dad9-7833-961c-bb18f05c17f6",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.extract",
+        "primitive": "extract",
+        "model": "fastino/gliner2-large-v1",
+        "latency_ms": 444.9,
+        "request_id": "01a25724-dc54-7031-80a0-7b663b3c7c78",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 909.7,
+        "request_id": "01a25724-de8b-7fc1-9f43-c9b0fa9f522a",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify.shield",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 948.5,
+        "request_id": "01a25724-de9c-7181-9c03-34e7b2f9a817",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 962.6,
+        "request_id": "01a25724-de94-7780-8653-c5320a85eeae",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 966.2,
+        "request_id": "01a25724-de97-7aa0-99a4-+91 98XXXXXX46a9",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 978.9,
+        "request_id": "01a25724-dea2-7012-bc26-0e32292a4911",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 987.9,
+        "request_id": "01a25724-de9a-7073-a87d-6bf512ef15d2",
+        "credits": 6.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 402.0,
+        "request_id": "01a25724-e031-7312-9e63-40cff6501571",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 1037.3,
+        "request_id": "01a25724-e21e-7e20-906b-0781bf36d9c0",
+        "credits": 16.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 1856.9,
+        "request_id": "01a25724-e694-79b1-ba47-b249fba893f7",
+        "credits": 54.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 2205.0,
+        "request_id": "01a25724-ee2b-70a2-8320-138198c8402d",
+        "credits": 58.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 369.5,
+        "request_id": "01a25724-f430-7352-b79e-534466f4333c",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 756.8,
+        "request_id": "01a25724-f69b-78e3-b140-ea309050a7de",
+        "credits": 6.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 10744.9,
+        "request_id": "01a25724-f991-7a51-bf57-ba48bcc75e8e",
+        "credits": 141.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode.ticket",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 381.4,
+        "request_id": "01a25725-22a5-7023-87a2-4a30158b0cfb",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "guard",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3Guard-Gen-4B",
+        "latency_ms": 400.1,
+        "request_id": "01a25725-2435-77b0-9620-b467fb9b0b5c",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      }
+    ],
+    "degraded": [],
+    "timings_ms": {
+      "asr": 4020.8,
+      "normalise": 4025.9,
+      "lang": 0.1,
+      "redact": 789.6,
+      "sie.extract": 444.9,
+      "sie.classify": 2876.5,
+      "sie.classify.shield": 948.5,
+      "sie.encode": 2298.3,
+      "sie.score": 2196.1,
+      "match": 0.9,
+      "portal.lookup": 8.7,
+      "llm.plan": 30755.5,
+      "rules": 0.8,
+      "sie.encode.ticket": 381.4,
+      "act": 391.8,
+      "guard": 802.4,
+      "total": 23204.9
+    }
+  },
+  "inbound": [
+    {
+      "wamid": "wamid.SIM.m0009",
+      "ts": "2026-12-09T01:01:50+05:30",
+      "format": "image",
+      "language": "hi-Latn",
+      "sender_role": "field_agent",
+      "text_masked": "",
+      "media": {
+        "mime_type": "image/png",
+        "derived_by": "lightonai/LightOnOCR-3-4B+Qwen/Qwen3.8-27B-FP8",
+        "derive_status": "ok"
+      }
+    },
+    {
+      "wamid": "wamid.SIM.m0012",
+      "ts": "2026-12-09T01:02:30+05:30",
+      "format": "voice",
+      "language": "hi-Latn",
+      "sender_role": "field_agent",
+      "text_masked": "",
+      "media": {
+        "mime_type": "audio/ogg",
+        "derived_by": "openai/whisper-large-v3-turbo",
+        "derive_status": "ok"
+      }
+    }
+  ],
+  "inbound_of": "I-20261209-0003",
+  "outbound": [
+    {
+      "wamid": "wamid.SIM.OUT.o0011",
+      "kind": "question",
+      "status": "sent",
+      "attempts": 1,
+      "created_at": "2026-12-09T01:02:13.796115+05:30",
+      "text": "Kripya gaadi ka number bhejein (jaise MH12AB1234), taaki main check kar sakun.",
+      "quote": "wamid.SIM.m0009"
+    },
+    {
+      "wamid": "wamid.SIM.OUT.o0014",
+      "kind": "reply",
+      "status": "sent",
+      "attempts": 1,
+      "created_at": "2026-12-09T01:03:01.835048+05:30",
+      "text": "Maine pod-allocation team ke paas ticket PA-0143 bana diya hai.",
+      "quote": "wamid.SIM.m0012"
+    }
+  ],
+  "sent": [
+    {
+      "wamid": "wamid.SIM.OUT.o0011",
+      "kind": "question",
+      "language": "hi-Latn",
+      "quoted_wamid": "wamid.SIM.m0009",
+      "ts": "2026-12-09T01:02:13.796115+05:30",
+      "text": "Kripya gaadi ka number bhejein (jaise MH12AB1234), taaki main check kar sakun.",
+      "source": "outbound_messages"
+    },
+    {
+      "wamid": "wamid.SIM.OUT.o0014",
+      "kind": "reply",
+      "language": "hi-Latn",
+      "quoted_wamid": "wamid.SIM.m0012",
+      "ts": "2026-12-09T01:03:01.835048+05:30",
+      "text": "Maine pod-allocation team ke paas ticket PA-0143 bana diya hai.",
+      "source": "outbound_messages"
+    }
+  ],
+  "not_delivered": [],
+  "pending_actions": [],
+  "sie": {
+    "calls": 18,
+    "credits": 327.0,
+    "errors": 0,
+    "per_model": {
+      "Qwen/Qwen3.8-27B-FP8": {
+        "calls": 3,
+        "credits": 253.0,
+        "latency_ms": 14806.8
+      },
+      "openai/whisper-large-v3-turbo": {
+        "calls": 1,
+        "credits": 28.0,
+        "latency_ms": 4020.8
+      },
+      "Qwen/Qwen3-Reranker-4B": {
+        "calls": 3,
+        "credits": 24.0,
+        "latency_ms": 2196.1
+      },
+      "fastino/GLiNER2.5-Decide": {
+        "calls": 4,
+        "credits": 14.0,
+        "latency_ms": 3825.0
+      },
+      "BAAI/bge-m3": {
+        "calls": 4,
+        "credits": 4.0,
+        "latency_ms": 2679.7
+      },
+      "Qwen/Qwen3Guard-Gen-4B": {
+        "calls": 1,
+        "credits": 2.0,
+        "latency_ms": 400.1
+      },
+      "superlinked/pii-redact": {
+        "calls": 1,
+        "credits": 1.0,
+        "latency_ms": 393.9
+      },
+      "fastino/gliner2-large-v1": {
+        "calls": 1,
+        "credits": 1.0,
+        "latency_ms": 444.9
+      }
+    }
+  }
+}

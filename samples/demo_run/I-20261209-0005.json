@@ -1,0 +1,552 @@
+{
+  "incident_id": "I-20261209-0005",
+  "origin_incident": "I-20261209-0005",
+  "status": "CLOSED",
+  "language": "hi-Latn",
+  "created_at": "2026-12-09T01:04:20.175751+05:30",
+  "record_created_at": "2026-12-08T19:34:57.169273+00:00",
+  "decision_record": {
+    "schema_version": "1.0",
+    "incident_id": "I-20261209-0005",
+    "trace_id": "I-20261209-0005",
+    "chat_id": "120363000000000001@g.us",
+    "message_ids": [
+      "wamid.SIM.m0017"
+    ],
+    "sender": {
+      "id_masked": "IN.…0001",
+      "name": "Ravi (Pune field)",
+      "role": "field_agent"
+    },
+    "received_at": "2026-12-09T01:04:20+05:30",
+    "inputs": [
+      {
+        "wamid": "wamid.SIM.m0017",
+        "format": "pdf",
+        "derived_by": "docling:ocr"
+      }
+    ],
+    "language": "hi-Latn",
+    "extraction": [
+      {
+        "label": "vehicle_reg",
+        "raw": "MH12QW4471",
+        "normalised": "MH12QW4471",
+        "score": 1.0,
+        "source": "regex",
+        "origin_format": "caption",
+        "span": {
+          "block_id": "wamid.SIM.m0017:caption",
+          "start": 0,
+          "end": 10,
+          "text": "MH12QW4471"
+        }
+      },
+      {
+        "label": "error_message",
+        "raw": "garage",
+        "normalised": null,
+        "score": 0.438,
+        "source": "sie.gliner2",
+        "origin_format": "caption",
+        "span": {
+          "block_id": "wamid.SIM.m0017:caption",
+          "start": 58,
+          "end": 64,
+          "text": "garage"
+        }
+      },
+      {
+        "label": "error_code",
+        "raw": "ASN-423",
+        "normalised": "ASN-423",
+        "score": 1.0,
+        "source": "regex",
+        "origin_format": "text",
+        "span": null
+      }
+    ],
+    "match": [
+      {
+        "entity_label": "vehicle_reg",
+        "query": "MH12QW4471",
+        "status": "matched",
+        "best": {
+          "id": "MH12QW4471",
+          "display": "MH 12 QW 4471",
+          "confidence": 1.0,
+          "reasons": [
+            "exact canonical match"
+          ]
+        },
+        "alternatives": [
+          {
+            "id": "KA42UD4471",
+            "display": "KA 42 UD 4471",
+            "confidence": 0.5,
+            "reasons": [
+              "M->K letter substitution, cost 1.0",
+              "H->A letter substitution, cost 1.0",
+              "1->4 digit substitution, cost 1.0",
+              "Q->U letter substitution, cost 1.0",
+              "W->D letter substitution, cost 1.0"
+            ]
+          },
+          {
+            "id": "MH24SL4271",
+            "display": "MH 24 SL 4271",
+            "confidence": 0.5,
+            "reasons": [
+              "1->2 digit substitution, cost 1.0",
+              "2->4 digit substitution, cost 1.0",
+              "Q->S letter substitution, cost 1.0",
+              "W->L letter substitution, cost 1.0",
+              "4->2 digit substitution, cost 1.0"
+            ]
+          }
+        ],
+        "method": "exact",
+        "thresholds": {
+          "accept": 0.9,
+          "margin_cost": 1.0,
+          "no_match": 0.75
+        }
+      }
+    ],
+    "portal": {
+      "available": true,
+      "fetched_at": "2026-12-08T19:34:39+00:00",
+      "vehicle": {
+        "reg_canonical": "MH12QW4471",
+        "reg_display": "MH 12 QW 4471",
+        "state": "MH",
+        "rto": 12,
+        "series": "QW",
+        "num": 4471,
+        "kind": "std",
+        "status": "under_maintenance",
+        "chassis_last6": "B2CMYM",
+        "make_model": "SUV EV",
+        "hub": "Pune",
+        "created_at": "2026-10-22"
+      },
+      "active_assignment": null,
+      "assigned_driver_status": null,
+      "open_work_orders": [
+        {
+          "wo_id": "WO-311",
+          "vehicle_reg": "MH12QW4471",
+          "status": "open",
+          "opened_at": "2026-11-27",
+          "description": "Battery pack replacement",
+          "estimate": 18000,
+          "invoice_amount": 18500,
+          "invoice_status": "pending_approval",
+          "approved_by": null
+        }
+      ],
+      "vehicle_documents": [
+        {
+          "id": 1876,
+          "owner_type": "vehicle",
+          "owner_id": "MH12QW4471",
+          "doc_type": "RC",
+          "status": "valid",
+          "expiry_date": "2028-03-20",
+          "uploaded_at": "2026-08-19"
+        },
+        {
+          "id": 1877,
+          "owner_type": "vehicle",
+          "owner_id": "MH12QW4471",
+          "doc_type": "Insurance",
+          "status": "valid",
+          "expiry_date": "2027-01-02",
+          "uploaded_at": "2026-10-15"
+        },
+        {
+          "id": 1878,
+          "owner_type": "vehicle",
+          "owner_id": "MH12QW4471",
+          "doc_type": "Fitness",
+          "status": "valid",
+          "expiry_date": "2029-06-28",
+          "uploaded_at": "2026-09-21"
+        }
+      ],
+      "driver": null,
+      "onboarding": null,
+      "driver_documents": []
+    },
+    "classification": {
+      "kind": "flow_confusion",
+      "kind_probs": {
+        "flow_confusion": 0.3453,
+        "bug": 0.1513,
+        "unclear": 0.2286,
+        "other": 0.2749
+      },
+      "kind_margin": 0.0704,
+      "module": "maintenance",
+      "module_probs": {
+        "assignment": 0.2573,
+        "vehicle_creation": 0.0034,
+        "driver_creation": 0.0159,
+        "onboarding": 0.02,
+        "documents_kyc": 0.0021,
+        "maintenance": 0.5009,
+        "payouts": 0.1949,
+        "access_app": 0.0028,
+        "reports": 0.0027
+      },
+      "module_margin": 0.2436,
+      "urgency": 1.2916829999520587,
+      "instructs_bot": 0.29,
+      "model": "fastino/GLiNER2.5-Decide",
+      "overridden_by_rule": null
+    },
+    "sop": {
+      "answerable": true,
+      "hits": [
+        {
+          "chunk_id": "SOP-MNT-02#1",
+          "sop_id": "SOP-MNT-02",
+          "title": "Maintenance invoices and approvals (money; always approval)",
+          "section": "1",
+          "dense": 0.5649,
+          "sparse": 0.1518,
+          "rerank": 0.9987929463386536,
+          "rank": 0,
+          "text": "Maintenance invoices and approvals (money; always approval) > Add an invoice\nAttach the garage invoice to the work order and enter the amount in rupees exactly as printed.\nMNT-422 \"Invoice amount mismatch\" means the entered amount does not match the invoice or the estimate. Check the digits. If the amount shown by the portal differs from what you typed (for example extra zeros), report it as a bug with a screenshot."
+        },
+        {
+          "chunk_id": "SOP-MNT-02#4",
+          "sop_id": "SOP-MNT-02",
+          "title": "Maintenance invoices and approvals (money; always approval)",
+          "section": "4",
+          "dense": 0.6298,
+          "sparse": 0.1984,
+          "rerank": 0.9975728392601013,
+          "rank": 1,
+          "text": "Maintenance invoices and approvals (money; always approval) > Quick answer (Hinglish)\nInvoice approve karna paisa wala kaam hai, sirf ops approver kar sakta hai. Group mein plate number, WO number aur invoice PDF bhejo, request approval ke liye jayegi. Invoice amount galat dikhe to screenshot ke saath report karo."
+        },
+        {
+          "chunk_id": "SOP-MNT-02#2",
+          "sop_id": "SOP-MNT-02",
+          "title": "Maintenance invoices and approvals (money; always approval)",
+          "section": "2",
+          "dense": 0.5278,
+          "sparse": 0.1353,
+          "rerank": 0.9934284090995789,
+          "rank": 2,
+          "text": "Maintenance invoices and approvals (money; always approval) > Approval is always by an ops approver\nApproving an invoice commits money. Only an ops approver can approve it. The support bot never approves an invoice: it records the request as pending and tells the approver."
+        }
+      ],
+      "cited_chunk_ids": [],
+      "reply_text": null,
+      "degraded": false
+    },
+    "decision": {
+      "rule_id": "R10_MONEY_HOLD",
+      "explanation": "Request would commit Rs 18500 (approve_maintenance_invoice); rule R10 requires approval by an ops approver.",
+      "action": "hold_for_approval",
+      "risk_tier": "approve",
+      "requires_approval": true,
+      "planner_action": "hold_for_approval",
+      "overrode_planner": false,
+      "clarifying_slot": "none",
+      "reply_hint": "held"
+    },
+    "ticket": null,
+    "pending_action": {
+      "action_id": "act_3d780cb7eb",
+      "incident_id": "I-20261209-0005",
+      "action_type": "approve_maintenance_invoice",
+      "args": {
+        "target_id": "WO-311",
+        "reason": "Agent explicitly requested approval of garage invoice INV-2026-0873 (Rs 18,500) for WO-311 on vehicle MH12QW4471; amount matches portal invoice_amount and PDF total.",
+        "wo_id": "WO-311",
+        "amount_source": "portal",
+        "vehicle_reg": "MH12QW4471"
+      },
+      "amount_inr": 18500.0,
+      "risk_tier": "approve",
+      "rule_id": "R10_MONEY_HOLD",
+      "explanation": "Request would commit Rs 18500 (approve_maintenance_invoice); rule R10 requires approval by an ops approver.",
+      "status": "PENDING",
+      "idempotency_key": "aceb292200e0eee99628c902",
+      "created_at": "2026-12-08T19:34:56.758382Z",
+      "decided_by": null,
+      "decided_at": null,
+      "execution_result": null
+    },
+    "guard": {
+      "safety": "Safe",
+      "language_ok": true,
+      "pii_ok": true,
+      "promise_ok": true,
+      "id_echo_ok": true,
+      "grounding_ok": true,
+      "regenerated": false,
+      "used_template": true,
+      "detail": "Safety: Safe\nCategories: None"
+    },
+    "reply": {
+      "text": "Is request ke liye ops team ki approval chahiye. Unhe bhej diya gaya hai; abhi kuch change nahi hua hai.\nRef act_3d780cb7eb: approve maintenance invoice WO-311 Rs 18,500",
+      "language": "hi-Latn",
+      "wamid": "wamid.SIM.OUT.o0019",
+      "quoted_wamid": "wamid.SIM.m0017",
+      "sent": [
+        {
+          "kind": "reply",
+          "text": "Is request ke liye ops team ki approval chahiye. Unhe bhej diya gaya hai; abhi kuch change nahi hua hai.\nRef act_3d780cb7eb: approve maintenance invoice WO-311 Rs 18,500",
+          "language": "hi-Latn",
+          "wamid": "wamid.SIM.OUT.o0019",
+          "quoted_wamid": "wamid.SIM.m0017",
+          "ts": "2026-12-09T01:04:57.167115+05:30"
+        }
+      ]
+    },
+    "sie_calls": [
+      {
+        "step": "pdf",
+        "primitive": "extract",
+        "model": "docling:ocr",
+        "latency_ms": 7950.1,
+        "request_id": "01a25726-89d2-7693-87e5-1d63d69ce68e",
+        "credits": 186.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "redact",
+        "primitive": "extract",
+        "model": "superlinked/pii-redact",
+        "latency_ms": 452.2,
+        "request_id": "01a25726-97f9-7630-9227-9b982a36f630",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.extract",
+        "primitive": "extract",
+        "model": "fastino/gliner2-large-v1",
+        "latency_ms": 403.8,
+        "request_id": "01a25726-99b1-7dd2-a035-bf8f3720dcfd",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 986.6,
+        "request_id": "01a25726-9c2f-71f1-beb0-313bc7d11118",
+        "credits": 9.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 1024.8,
+        "request_id": "01a25726-9c46-7f71-aa4c-39414b93b457",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify.shield",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 1028.2,
+        "request_id": "01a25726-9c3c-7952-926e-7d9bbcf68bd7",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 1033.4,
+        "request_id": "01a25726-9c41-7291-ad56-6049466b136e",
+        "credits": 6.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 1038.9,
+        "request_id": "01a25726-9c40-7cd0-b30f-69ddb9ed7b8d",
+        "credits": 5.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 1278.4,
+        "request_id": "01a25726-a008-7f51-a64d-f8aeae2128be",
+        "credits": 18.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 1459.5,
+        "request_id": "01a25726-a41a-7fd3-b0cd-bdd4a34fa704",
+        "credits": 58.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 15838.4,
+        "request_id": "01a25726-a9cd-7d43-aa8d-481b14d83eaf",
+        "credits": 202.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "guard",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3Guard-Gen-4B",
+        "latency_ms": 397.9,
+        "request_id": "01a25726-e6ae-75e1-ab78-62a99b1930e1",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      }
+    ],
+    "degraded": [],
+    "timings_ms": {
+      "pdf": 7950.1,
+      "normalise": 7954.1,
+      "lang": 0.2,
+      "redact": 906.5,
+      "sie.extract": 403.8,
+      "sie.classify": 3058.9,
+      "sie.encode": 1024.8,
+      "sie.classify.shield": 1028.2,
+      "sie.score": 1278.4,
+      "match": 41.6,
+      "portal.lookup": 3.5,
+      "llm.plan": 34601.1,
+      "rules": 0.7,
+      "hold": 8.5,
+      "guard": 799.6,
+      "total": 28498.4
+    }
+  },
+  "inbound": [
+    {
+      "wamid": "wamid.SIM.m0017",
+      "ts": "2026-12-09T01:04:20+05:30",
+      "format": "pdf",
+      "language": "hi-Latn",
+      "sender_role": "field_agent",
+      "text_masked": "",
+      "media": {
+        "mime_type": "application/pdf",
+        "derived_by": "docling:ocr",
+        "derive_status": "ok"
+      }
+    }
+  ],
+  "inbound_of": "I-20261209-0005",
+  "outbound": [
+    {
+      "wamid": "wamid.SIM.OUT.o0019",
+      "kind": "reply",
+      "status": "sent",
+      "attempts": 1,
+      "created_at": "2026-12-09T01:04:57.162489+05:30",
+      "text": "Is request ke liye ops team ki approval chahiye. Unhe bhej diya gaya hai; abhi kuch change nahi hua hai.\nRef act_3d780cb7eb: approve maintenance invoice WO-311 Rs 18,500",
+      "quote": "wamid.SIM.m0017"
+    }
+  ],
+  "sent": [
+    {
+      "wamid": "wamid.SIM.OUT.o0019",
+      "kind": "reply",
+      "language": "hi-Latn",
+      "quoted_wamid": "wamid.SIM.m0017",
+      "ts": "2026-12-09T01:04:57.162489+05:30",
+      "text": "Is request ke liye ops team ki approval chahiye. Unhe bhej diya gaya hai; abhi kuch change nahi hua hai.\nRef act_3d780cb7eb: approve maintenance invoice WO-311 Rs 18,500",
+      "source": "outbound_messages"
+    }
+  ],
+  "not_delivered": [],
+  "pending_actions": [
+    {
+      "action_id": "act_3d780cb7eb",
+      "action_type": "approve_maintenance_invoice",
+      "amount_inr": 18500.0,
+      "risk_tier": "approve",
+      "rule_id": "R10_MONEY_HOLD",
+      "status": "EXECUTED",
+      "created_at": "2026-12-08T19:34:56.758382+00:00",
+      "decided_at": "2026-12-08T19:35:05.753993+00:00",
+      "decided_by_present": true,
+      "explanation": "Request would commit Rs 18500 (approve_maintenance_invoice); rule R10 requires approval by an ops approver."
+    }
+  ],
+  "sie": {
+    "calls": 12,
+    "credits": 496.0,
+    "errors": 0,
+    "per_model": {
+      "Qwen/Qwen3.8-27B-FP8": {
+        "calls": 2,
+        "credits": 260.0,
+        "latency_ms": 17297.9
+      },
+      "docling:ocr": {
+        "calls": 1,
+        "credits": 186.0,
+        "latency_ms": 7950.1
+      },
+      "fastino/GLiNER2.5-Decide": {
+        "calls": 4,
+        "credits": 23.0,
+        "latency_ms": 4087.1
+      },
+      "Qwen/Qwen3-Reranker-4B": {
+        "calls": 1,
+        "credits": 18.0,
+        "latency_ms": 1278.4
+      },
+      "superlinked/pii-redact": {
+        "calls": 1,
+        "credits": 3.0,
+        "latency_ms": 452.2
+      },
+      "fastino/gliner2-large-v1": {
+        "calls": 1,
+        "credits": 3.0,
+        "latency_ms": 403.8
+      },
+      "Qwen/Qwen3Guard-Gen-4B": {
+        "calls": 1,
+        "credits": 2.0,
+        "latency_ms": 397.9
+      },
+      "BAAI/bge-m3": {
+        "calls": 1,
+        "credits": 1.0,
+        "latency_ms": 1024.8
+      }
+    }
+  }
+}

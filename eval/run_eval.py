@@ -44,6 +44,7 @@ from app.policy.rules import RuleEngine  # noqa: E402
 from app.settings import Settings  # noqa: E402
 from app.sie.client import TracedSIE  # noqa: E402
 from eval.metrics import score_item, summarise  # noqa: E402
+from eval.report import config_fingerprint  # noqa: E402
 
 IST = ZoneInfo("Asia/Kolkata")
 T0 = datetime(2026, 12, 7, 9, 0, 0, tzinfo=IST)
@@ -94,6 +95,7 @@ def build_messages(scn: dict, base: Path, adapter: FakeAdapter, chat_id: str) ->
 
 
 def run(arm: str, run_name: str, limit: int | None, workers: int, scenario: str) -> dict:
+    config = config_fingerprint(arm)  # computed at start: the code and config this run decided with
     scn = json.loads((ROOT / scenario).read_text())
     labels = json.loads((ROOT / scenario.replace(".json", ".labels.json")).read_text())
     tmp = Path(tempfile.mkdtemp(prefix=f"gd_eval_{arm}_"))
@@ -173,7 +175,7 @@ def run(arm: str, run_name: str, limit: int | None, workers: int, scenario: str)
     summary = summarise(items)
     summary["wall_s"] = round(time.time() - t_start, 1)
     result = {"arm": arm, "run": run_name, "scenario": scenario, "finished_at": datetime.now().isoformat(timespec="seconds"),
-              "summary": summary, "items": items, "sie_ledger": sie.snapshot()}
+              "summary": summary, "items": items, "sie_ledger": sie.snapshot(), "config": config}
     outdir = ROOT / "eval" / "results" / run_name
     outdir.mkdir(parents=True, exist_ok=True)
     (outdir / f"{arm}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2))

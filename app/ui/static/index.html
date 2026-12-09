@@ -55,6 +55,12 @@ pre{margin:0;font:12px/1.4 var(--mono);white-space:pre-wrap;overflow-wrap:anywhe
 .tk{border:1px solid var(--line);border-left:4px solid var(--ticket);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--panel)}
 footer{padding:6px 16px;border-top:1px solid var(--line);background:var(--panel);font:12px var(--mono);color:var(--mute)}
 .banner{background:#3b1d1d;color:#fecaca;padding:6px 16px;display:none}
+.dec-line{margin:4px 0;font:12.5px/1.5 var(--mono)}
+.dec-line .k{color:var(--mute)} .dec-line b{font-weight:600}
+.gx{color:var(--text)} .gx.bad{color:var(--bad);font-weight:600} .gx.na{color:var(--mute)} .dec-line .sepr{color:var(--mute);opacity:.5}
+#apmsg{padding:6px 12px;font-size:12.5px;display:none} #apmsg.err{display:block;background:#3b1d1d;color:#fecaca} #apmsg.info{display:block;color:var(--mute);background:var(--panel)}
+#tokform{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)} #tokform[hidden]{display:none}
+#tokform input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;flex:1;min-width:0}
 @media (max-width:1000px){main{grid-template-columns:1fr;grid-auto-rows:minmax(320px,auto)} body{height:auto}}
 </style>
 </head>
@@ -76,6 +82,8 @@ footer{padding:6px 16px;border-top:1px solid var(--line);background:var(--panel)
     <section class="pane" aria-label="Decision JSON"><h2>Decision record (JSON) <button id="copy" style="float:right;padding:1px 8px">Copy</button></h2><div class="scroll"><pre id="json">Select an incident.</pre></div></section>
     <section class="pane" aria-label="Approvals and tickets">
       <div class="tabs" role="tablist"><button role="tab" id="tab-ap" aria-selected="true">Approvals inbox</button><button role="tab" id="tab-tk" aria-selected="false">Ticket board</button></div>
+      <div id="apmsg" role="status" aria-live="polite"></div>
+      <form id="tokform" hidden autocomplete="off"><label for="optoken" class="reason">Ops token</label><input id="optoken" type="password" placeholder="X-Ops-Token for approve / reject"><button type="submit" class="go">Use token</button><button type="button" id="tokcancel">Cancel</button></form>
       <div class="scroll" id="side"></div>
     </section>
   </div>
@@ -109,18 +117,83 @@ function bars(probs, thr) {
     `<tr><td>${esc(k)}</td><td style="width:50%"><div class="bar"><i style="width:${pct(v)}"></i>${thr ? `<b style="left:${pct(thr)}"></b>` : ""}</div></td><td class="n">${v.toFixed(2)}</td></tr>`).join("");
 }
 
+// The planner's proposal: the record's decision.planner_action, else (e.g. R12_GUARD_FAIL, which drops it) the
+// llm.plan span in the trace, whose output is "<action>: <rationale>" or "no plan: rules act alone".
+function plannerProposal(rec, trace) {
+  if (rec.decision.planner_action) return rec.decision.planner_action;
+  const spans = (trace || []).filter(t => t.step === "llm.plan" && !t.method);
+  const m = spans.length ? /^([a-z_]+):/.exec(spans[spans.length - 1].output_summary || "") : null;
+  return m && ACTCOL[m[1]] ? m[1] : null;
+}
+function plannerLine(rec, trace) {
+  const d = rec.decision, p = plannerProposal(rec, trace);
+  const ruled = `<b>${esc(d.rule_id)}</b> <span class="k">decided</span> <b style="color:${ACTCOL[d.action] || "var(--ign)"}">${esc(d.action)}</b>`;
+  return p ? `<span class="k">Planner proposed</span> <b>${esc(p)}</b> → ${ruled}` : `<span class="k">Planner: no proposal</span> · ${ruled}`;
+}
+// rec.guard is the check of the text checked last. When that text replaced a draft the guard failed (R12/R13, or a fixed
+// text swapped for the safe fallback: guard.regenerated), the draft's failed checks are in the trace: the local "guard"
+// span just before the last one reads "FAIL <detail>", detail "; "-joined (SIE guard calls share the step, provider "sie").
+const DRAFT_CHECKS = [[/^safety=(\w+)/, m => m[1]], [/^language/, () => "language FAILED"], [/^pii\b/, () => "PII FAILED"],
+  [/^promise:/, () => "promise FAILED"], [/^id_echo:/, () => "ID echo FAILED"], [/^grounding:/, () => "grounded FAILED"],
+  [/^guard error/, () => "guard error"]];
+function draftFailures(trace) {
+  const spans = (trace || []).filter(t => t.step === "guard" && t.provider === "local");
+  const out = spans.length > 1 ? spans[spans.length - 2].output_summary || "" : "";
+  if (!out.startsWith("FAIL ")) return [];
+  const fails = [];
+  for (const part of out.slice(5).split("; ")) {
+    const hit = DRAFT_CHECKS.find(([re]) => re.test(part));
+    if (hit) fails.push({label: hit[1](hit[0].exec(part)), why: part});
+    else if (fails.length) fails[fails.length - 1].why += "; " + part;  // a "; " inside one check's detail
+  }
+  return fails.length ? fails : [{label: "FAILED", why: out.slice(5)}];
+}
+function guardLine(rec, trace) {
+  const sep = ' <span class="sepr">|</span> ';
+  const g = rec.guard, said = !!(rec.reply && rec.reply.text);  // reply can be {text: null, ..., sent: [earlier turns]}
+  if (!g) return `<span class="k">Qwen3Guard:</span> <span class="gx na">${said ? "not run" : "no reply"}</span>`;
+  let draft = "";
+  if (g.regenerated) {
+    const fails = draftFailures(trace);
+    draft = '<span class="k">draft:</span> ' + (fails.length
+      ? fails.map(f => `<span class="gx bad" title="${esc(f.why)}">${esc(f.label)}</span>`).join(", ")
+      : '<span class="gx bad">FAILED</span>') + ` → <span class="k">${said ? "sent" : "fallback"}:</span> `;
+  }
+  const checks = [["language", g.language_ok], ["PII", g.pii_ok], ["promise", g.promise_ok], ["ID echo", g.id_echo_ok], ["grounded", g.grounding_ok]];
+  return `<span class="k">Qwen3Guard:</span> ${draft}<span class="gx ${g.safety === "Safe" ? "" : "bad"}">${esc(g.safety)}</span>` +
+    checks.map(([k, ok]) => `${sep}<span class="gx ${ok ? "" : "bad"}">${k} ${ok ? "ok" : "FAILED"}</span>`).join("") +
+    (g.used_template ? `${sep}<span class="gx na">template text</span>` : "") +
+    (said ? "" : `${sep}<span class="gx bad">blocked: nothing sent</span>`);
+}
+
+// The incident's group chat: its messages with what GaadiDesk sent in earlier turns merged in by time (rec.reply.sent,
+// which also holds this turn's reply), then this turn's reply. A turn that sent nothing has reply.text null: no bubble.
+function chatHtml(inc, rec) {
+  const r = (rec && rec.reply) || {}, said = !!r.text;
+  const at = m => { const v = Date.parse(m.ts); return isNaN(v) ? Infinity : v; };
+  const bot = (lang, kind, text) => `<div class="bubble bot"><small>GaadiDesk (${esc(lang)})${kind ? " · " + esc(kind) : ""}</small>${esc(text)}</div>`;
+  const earlier = (r.sent || []).filter(m => m.text && !(said && m.wamid && m.wamid === r.wamid)).sort((x, y) => at(x) - at(y) || 0);
+  let h = "", i = 0;
+  for (const m of inc.messages || []) {
+    for (; i < earlier.length && at(earlier[i]) <= at(m); i++) h += bot(earlier[i].language, earlier[i].kind, earlier[i].text);
+    h += `<div class="bubble"><small>${esc(m.sender_name || m.sender_id)} · ${esc(m.type)}</small>${esc(m.text || "(media)")}</div>`;
+  }
+  for (; i < earlier.length; i++) h += bot(earlier[i].language, earlier[i].kind, earlier[i].text);
+  return said ? h + bot(r.language, "", r.text) : h;
+}
+
 async function loadIncident() {
   if (!sel) return;
   const [inc, trace] = await Promise.all([j("/api/incidents/" + encodeURIComponent(sel)), j("/api/traces/" + encodeURIComponent(sel)).catch(() => [])]);
   const rec = inc.decision_record; lastRec = rec;
   let h = "";
-  h += '<div class="sec">Group chat</div>' + (inc.messages || []).map(m =>
-    `<div class="bubble"><small>${esc(m.sender_name || m.sender_id)} · ${esc(m.type)}</small>${esc(m.text || "(media)")}</div>`).join("");
-  if (rec && rec.reply) h += `<div class="bubble bot"><small>GaadiDesk (${esc(rec.reply.language)})</small>${esc(rec.reply.text)}</div>`;
+  h += '<div class="sec">Group chat</div>' + chatHtml(inc, rec);
   if (rec) {
     h += `<div class="sec">Decision</div><div><span class="chip act" style="--c:${ACTCOL[rec.decision.action] || "var(--ign)"}">${esc(rec.decision.rule_id)}</span>
       <span class="chip">${esc(rec.decision.action)}</span><span class="chip">${esc(rec.decision.risk_tier)}</span>
       ${rec.decision.overrode_planner ? '<span class="chip" style="color:var(--warn)">overrode planner</span>' : ""}</div>
+      <div class="dec-line" id="dec-planner">${plannerLine(rec, trace)}</div>
+      <div class="dec-line" id="dec-guard">${guardLine(rec, trace)}</div>
       <p style="margin:6px 0">${esc(rec.decision.explanation)}</p>`;
     if (rec.match && rec.match.length) {
       h += '<div class="sec">Match candidates</div><table><tr><th>query</th><th>status</th><th>best</th><th>conf</th><th>why</th></tr>' +
@@ -144,17 +217,51 @@ async function loadIncident() {
   $("#json").textContent = rec ? JSON.stringify(rec, null, 2) : "Incident still processing...";
 }
 
+// Approve/reject need the ops token (X-Ops-Token, OPS_TOKEN on the agent). Asked on the first click only, never on page
+// load; kept in sessionStorage for this tab; forgotten on a 401.
+const TOKKEY = "gaadidesk.opsToken";
+let pendingOp = null;
+function apMsg(text, kind) { $("#apmsg").textContent = text || ""; $("#apmsg").className = text ? kind : ""; }
+function askToken(op, text, kind) {
+  pendingOp = op; apMsg(text, kind);
+  $("#tokform").hidden = false; $("#optoken").value = ""; $("#optoken").focus();
+}
+async function decide(op) {
+  const token = sessionStorage.getItem(TOKKEY);
+  if (!token) return askToken(op, `Enter the ops token (OPS_TOKEN in the agent's .env) to ${op.op} ${op.a}. It is kept for this browser tab only.`, "info");
+  const body = JSON.stringify({approver_id: "ops_neha", note: "approved in UI", reason: "rejected in UI"});
+  let r;
+  try {
+    r = await fetch(`/api/approvals/${encodeURIComponent(op.a)}/${op.op}`, {method: "POST", body,
+      headers: {"content-type": "application/json", "X-Ops-Token": token}});
+  } catch (e) { apMsg(`Could not reach the agent: ${e.message}`, "err"); return; }
+  if (r.status === 401) {
+    sessionStorage.removeItem(TOKKEY);
+    // the agent refuses every token while OPS_TOKEN is unset or left at the default (e.g. `make dev` with the stock .env)
+    return askToken(op, `401 Unauthorized: ${op.a} was not changed. Wrong token, or the agent has none: set OPS_TOKEN in .env and restart the agent, then enter that token.`, "err");
+  }
+  const res = await r.json().catch(() => ({}));
+  if (!r.ok) apMsg(`${op.op} ${op.a} failed: ${r.status} ${res.error || ""}`, "err");
+  else apMsg(`${res.action_id}: ${res.status} by ${res.decided_by}`, "info");
+  loadSide(); loadFeed();
+}
+$("#tokform").onsubmit = e => {
+  e.preventDefault();
+  const v = $("#optoken").value.trim();
+  if (!v) return;
+  sessionStorage.setItem(TOKKEY, v); $("#optoken").value = ""; $("#tokform").hidden = true; apMsg("", "");
+  const op = pendingOp; pendingOp = null;
+  if (op) decide(op);
+};
+$("#tokcancel").onclick = () => { $("#tokform").hidden = true; $("#optoken").value = ""; pendingOp = null; apMsg("", ""); };
+
 async function loadSide() {
   if (tab === "ap") {
     const rows = await j("/api/approvals");
     $("#side").innerHTML = rows.map(a => `<div class="act-row"><b>${esc(a.action_type)}</b> <span class="chip">${esc(a.status)}</span> <span class="chip">${esc(a.rule_id)}</span>
       <div>${a.amount_inr ? "Rs " + a.amount_inr + " · " : ""}${esc(a.explanation)}</div><div class="reason">${esc(JSON.stringify(a.args))}</div>
       ${a.status === "PENDING" ? `<div class="btns"><button class="go" data-a="${esc(a.action_id)}" data-op="approve">Approve as Neha</button><button class="no" data-a="${esc(a.action_id)}" data-op="reject">Reject</button></div>` : `<div class="reason">${esc(a.decided_by || "")} ${esc(JSON.stringify(a.execution_result || ""))}</div>`}</div>`).join("") || '<p class="reason">Nothing waiting for approval.</p>';
-    document.querySelectorAll("[data-op]").forEach(b => b.onclick = async () => {
-      const body = JSON.stringify({approver_id: "ops_neha", note: "approved in UI", reason: "rejected in UI"});
-      try { await j(`/api/approvals/${b.dataset.a}/${b.dataset.op}`, {method: "POST", headers: {"content-type": "application/json"}, body}); } catch (e) { alert(e.message); }
-      loadSide(); loadFeed();
-    });
+    document.querySelectorAll("[data-op]").forEach(b => b.onclick = () => decide({a: b.dataset.a, op: b.dataset.op}));
   } else {
     const rows = await j("/api/tickets");
     $("#side").innerHTML = rows.map(t => `<div class="tk"><b>${esc(t.ticket_id)}</b> <span class="chip">${esc(t.pod)}</span> <span class="chip">${esc(t.severity)}</span> <span class="chip">${esc(t.status)}</span>

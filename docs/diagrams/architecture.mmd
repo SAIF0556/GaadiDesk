@@ -1,0 +1,108 @@
+flowchart TB
+  %% GaadiDesk: one incident end to end. Source for docs/architecture.md and architecture.svg/png.
+  %% Re-render: uv run python docs/diagrams/render.py   (theme and spacing: docs/diagrams/mermaid-config.json)
+  subgraph R1["1 · WhatsApp message to incident (deterministic code)"]
+    direction LR
+    WA("Field agent in the<br/>WhatsApp group:<br/>text, screenshot,<br/>PDF, voice note")
+    HOOK["Webhook<br/>Cloud API shape (simulator)<br/>signature check, 200 fast"]
+    DEDUPE["Dedupe on wamid<br/>at-least-once delivery"]
+    THREAD["Thread or new incident<br/>quote, open question,<br/>same sender and plate"]
+    BURST["Burst buffer<br/>8 s quiet (30 s prod),<br/>90 s cap"]
+    CLAIM["Worker claims<br/>the incident"]
+    APPQ{{"Approve or reject<br/>for a held action?"}}
+    WA --> HOOK --> DEDUPE --> THREAD --> BURST --> CLAIM --> APPQ
+  end
+
+  subgraph MID["2 · Triage the incident"]
+    direction LR
+    subgraph READ["read, then extract"]
+      direction TB
+      NORM["Read media<br/>OCR LightOnOCR-3-4B<br/>PDF docling:ocr<br/>voice whisper-large-v3-turbo"]
+      LANG["Language + script<br/>en, hi-Latn, hi-Deva<br/>(lexicon, Devanagari ratio)"]
+      PII["Mask PII<br/>regex first,<br/>+ superlinked/pii-redact"]
+      PAR["In parallel on SIE<br/>Entities: regex + gliner2-large-v1<br/>Bug or how-to, module, urgency:<br/>GLiNER2.5-Decide<br/>Injection shield (R14): Decide + regex<br/>Error codes: exact, else<br/>bge-m3 + Qwen3-Reranker-4B<br/>SOP passages: bge-m3,<br/>then Qwen3-Reranker-4B"]
+      NORM --> LANG --> PII --> PAR
+    end
+    subgraph GROUND["ground in the Fleet Portal"]
+      direction TB
+      MATCH["Match IDs to the portal<br/>plates: slot-aware OCR-<br/>confusion edit distance<br/>DP ids: exact"]
+      TH{{"conf ≥ 0.90 and the<br/>runner-up a full<br/>edit behind?"}}
+      PORTAL["Portal state read<br/>assignment, work orders,<br/>documents, onboarding"]
+      NOGUESS["ambiguous or no_match<br/>never a guessed entity"]
+      EVID["Evidence (code)<br/>module, money signal,<br/>open tickets via bge-m3"]
+      MATCH --> TH
+      TH -- "matched" --> PORTAL --> EVID
+      TH -- "no" --> NOGUESS --> EVID
+    end
+    subgraph DECIDE["3 · LLM proposes, code decides"]
+      direction LR
+      subgraph LLMBOX["LLM proposes"]
+        PLAN["Planner<br/>Qwen3.8-27B-FP8 on SIE<br/>max 4 read-only tool calls,<br/>then submit_plan<br/>(asked again for an SOP<br/>draft if code overrides)"]
+      end
+      subgraph CODEBOX["code decides"]
+        RULES["Rule table R00-R16<br/>fixed order, first match:<br/>accept, override,<br/>hold or block"]
+        SOPA["SOP answer<br/>planner text, cited chunk"]
+        TKT["Ticket for the owning pod<br/>new, or merged (R09)"]
+        ASK["Ask one question<br/>fixed template"]
+        HOLD["Hold for an approver<br/>R10 money, R11 portal write"]
+        IGN["Ignore (R16)<br/>no reply, record only"]
+        RULES --> SOPA & TKT & ASK & HOLD & IGN
+      end
+      PLAN -- "Plan, or none" --> RULES
+    end
+    READ --> GROUND -- "evidence" --> DECIDE
+  end
+
+  subgraph AP["Approval path"]
+    direction TB
+    AP1["Sender listed in<br/>config/approvers.yaml?<br/>(or the UI inbox)"]
+    AP2["Exactly once:<br/>one DB transaction,<br/>portal write with<br/>an Idempotency-Key"]
+    AP1 --> AP2
+  end
+
+  subgraph R4["4 · Guard gate: every outgoing message"]
+    direction LR
+    GUARD["Reply guard<br/>Qwen3Guard-Gen-4B<br/>+ language, PII, promise,<br/>ID-echo, grounding"]
+    SAFE["Fail closed<br/>R12 / R13 safe template<br/>+ ticket, guarded again"]
+    BLOCK["Block<br/>nothing is sent"]
+    SEND["Send in the sender's<br/>language, quoting them<br/>(idempotent outbox)"]
+    REC["DecisionRecord JSON<br/>+ SIE trace and ledger"]
+    GUARD -- "pass" --> SEND
+    GUARD -- "fail" --> SAFE
+    SAFE -- "pass" --> SEND
+    SAFE -- "fails again" --> BLOCK
+    SEND --> REC
+    BLOCK --> REC
+  end
+
+  R1 -- "no: a support report" --> MID
+  R1 -- "yes" --> AP
+  MID -- "reply draft" --> R4
+  AP -- "result notice" --> R4
+
+  subgraph LEG["Legend"]
+    direction LR
+    L1["SIE model call"]
+    L2["Deterministic code"]
+    L3["LLM proposes only"]
+    L4["Code decides"]
+    L5["Human approver"]
+    L6["Guard gate"]
+    L1 ~~~ L2 ~~~ L3 ~~~ L4 ~~~ L5 ~~~ L6
+  end
+  R4 ~~~ LEG
+
+  classDef code fill:#eef2f7,stroke:#64748b,color:#0f172a
+  classDef sie fill:#dbeafe,stroke:#2563eb,color:#0b1f44
+  classDef llm fill:#ffedd5,stroke:#ea580c,color:#431407,stroke-width:2px
+  classDef decide fill:#dcfce7,stroke:#16a34a,color:#052e16,stroke-width:3px
+  classDef human fill:#fef9c3,stroke:#ca8a04,color:#422006
+  classDef gate fill:#dbeafe,stroke:#1e3a8a,color:#0b1f44,stroke-width:3px
+  classDef src fill:#ffffff,stroke:#0f172a,color:#0f172a
+  class WA src
+  class HOOK,DEDUPE,THREAD,BURST,CLAIM,APPQ,LANG,MATCH,TH,PORTAL,NOGUESS,EVID,SOPA,TKT,ASK,IGN,SAFE,BLOCK,SEND,REC,L2 code
+  class NORM,PII,PAR,L1 sie
+  class PLAN,L3 llm
+  class RULES,L4 decide
+  class AP1,AP2,HOLD,L5 human
+  class GUARD,L6 gate

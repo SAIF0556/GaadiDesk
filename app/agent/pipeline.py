@@ -14,6 +14,7 @@ the ticket id and the IDs echoed are always right); the planner's free text is u
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import re
 import time
@@ -57,10 +58,12 @@ from app.matching.error_codes import ErrorCodeMatcher
 from app.matching.plate_regex import find_dp_ids, find_plates
 from app.matching.plates import PlateMatcher
 from app.policy import templates
-from app.policy.approvals import ActionNotFound, AlreadyDecided, NotApprover
+from app.policy.approval_intent import find_ids, read_approval
+from app.policy.approvals import ActionNotFound, AlreadyDecided, HoldExpired, NotApprover, SelfApprovalRefused
 from app.policy.audit import log_audit
 from app.policy.dedupe import dedupe_key
 from app.policy.money import money_signal
+from app.policy.rules import sender_text
 from app.policy.reply_guard import find_promise
 from app.sie.classify import classify, shield
 from app.sie.client import SIEFatal
@@ -74,8 +77,10 @@ FORMAT = {MsgType.text: "text", MsgType.image: "image", MsgType.document: "pdf",
 
 AFFIRM = re.compile(r"^\s*(?:yes|yeah|yep|yup|y|haan|han|haa|ha|ji|ji haan|correct|sahi|right|ok|okay|theek hai|हाँ|हां|जी|सही)(?:\W|$)",
                     re.IGNORECASE)
-REJECT_RE = re.compile(r"\b(?:reject(?:ed)?|den(?:y|ied)|decline[d]?|do\s*not\s*approve|don'?t\s*approve|cancel)\b", re.IGNORECASE)
-APPROVE_RE = re.compile(r"\b(?:approve[d]?|approving|go\s*ahead)\b", re.IGNORECASE)
+# Approve / reject words are read by app.policy.approval_intent (negation- and condition-aware). A chat message is an
+# approval only when it quotes the hold notice or names the action id (ACTION_ID_RE); naming the plate is not enough.
+ACTION_ID_RE = re.compile(r"\bact_[0-9a-f]{10}\b", re.IGNORECASE)
+UI_DECISION_KIND = {"EXECUTED": "approved", "REJECTED": "rejected", "FAILED": "approval_failed", "EXPIRED": "hold_expired"}
 
 
 def _mask_id(s: str | None) -> str:
@@ -148,8 +153,11 @@ class Pipeline:
                        dedupe_key=dedupe_key("other", iid, "ERR"), source_incident_ids=[iid],
                        reporters=[_mask_id(msgs[-1].sender_id)] if msgs else [])
             ticket, _ = self.ticketing.create(t, hashlib.sha1(f"{iid}|failsafe".encode()).hexdigest()[:24])
-            lang = REPLY_LANG.get(detect_language(text), "en")
-            self.svc.send_reply(iid, templates.render("safe_fallback", lang), quote_wamid=msgs[-1].wamid if msgs else None)
+            detected = detect_language(text)
+            lang = REPLY_LANG.get(detected, "en")
+            ev = Evidence(incident_id=iid, language=detected, masked_text=text)
+            self.send_checked(iid, templates.render("safe_fallback", lang), lang,
+                              quote_wamid=msgs[-1].wamid if msgs else None, kind="reply", ev=ev)
             log_audit(self.db, "agent", "pipeline.fail_safe", iid, {"ticket": ticket.ticket_id, "error": repr(exc)[:200]})
         except Exception:  # noqa: BLE001
             log.exception("fail_safe failed for %s", iid)
@@ -158,66 +166,112 @@ class Pipeline:
 
     # ================================================================== approvals by chat
     def _approval_path(self, inc: dict, msgs: list) -> DecisionRecord | None:
-        """An approve/reject message that quotes a held notice (or names the pending action) is handled here."""
+        """An approve/reject message about a held action is handled here (see _pending_for for which ones): only a reply
+        to the bot's own hold notice, or to its approval_unclear prompt about that hold, or a message naming the action
+        id can decide it. A reply to any other message of the held request decides nothing and is asked again.
+
+        read_approval decides, and 'approve' / 'reject' need positive evidence: an approve word and nothing but filler,
+        ids and ✅ 👍 🙏 ('approve', 'approve kar do', 'approve WO-311 ✅'); a message that opens with a plain rejection
+        and adds at most a reason ('reject', 'cancel kar do, galti se bheja tha'). Every other mention ('approve mt
+        karo', 'approve 1850 only', 'no need to cancel', 'reject. no wait') changes nothing and gets the
+        approval_unclear prompt, which ends with the hold's 'Ref act_...' line (target and amount) so that a reply to it
+        decides visibly that hold. A decision that names an id (act_, plate, DP, WO) the held action does not act on
+        decides nothing and gets approval_mismatch, which names no hold, so a reply to it decides nothing either. A
+        report that only quotes the request, from someone who is neither an approver nor the requester, goes through
+        the normal pipeline.
+        The approver must not be the requester (SelfApprovalRefused) and the hold must not be stale (HoldExpired).
+        The reply passes ReplyGuard (send_checked) and the GuardResult goes into the APPROVAL_CHAT record."""
         last = msgs[-1]
         text = (last.text or "").strip()
         if not text or last.media is not None:
             return None
-        rejecting = bool(REJECT_RE.search(text))
-        approving = bool(APPROVE_RE.search(text)) and not rejecting
-        if not (approving or rejecting):
+        reading = read_approval(text)
+        if reading.intent is None:
             return None
-        pending = self._pending_for(last, text)
+        pending, bound = self._pending_for(last, text)
         if pending is None:
             return None
-        iid, tid = inc["incident_id"], inc["incident_id"]
-        lang = REPLY_LANG.get(self._incident_lang(pending.incident_id), "en")
         approver_id = next((x for x in (last.sender_id, last.sender_phone) if self.approvals.is_approver(x)), last.sender_id)
+        if (not reading.decision_only and not self.approvals.is_approver(approver_id)
+                and not self.approvals.raised_by(pending.incident_id, last.sender_id, last.sender_phone)):
+            return None  # e.g. a field agent's "cancel button kaam nahi kar raha" quoting the notice: triage, ticket
+        intent = reading.intent
+        if not set(reading.ids) <= self._ids_of(pending):
+            intent = "mismatch"  # names another action, driver, vehicle or work order than the held one: never decided
+        elif not bound:
+            intent = "unclear"  # quotes the request, not its notice ("approved" under "wait, cancel"): ask on the prompt
+        iid, tid = inc["incident_id"], inc["incident_id"]
         status_kind, result = "not_approver", None
-        with self.tracer.span(tid, "approval", input_summary=f"{'approve' if approving else 'reject'} {pending.action_id}") as sp:
+        with self.tracer.span(tid, "approval", input_summary=f"{intent} {pending.action_id}") as sp:
             try:
-                if approving:
+                if intent in ("unclear", "mismatch"):
+                    status_kind = self._approval_unclear(pending, approver_id, text, mismatch=intent == "mismatch",
+                                                         off_notice=not bound)
+                elif intent == "approve":
                     result = self.approvals.approve(pending.action_id, approver_id, note=text[:200])
                     status_kind = "approved" if result.status == "EXECUTED" else "approval_failed"
                 else:
                     result = self.approvals.reject(pending.action_id, approver_id, reason=text[:200])
                     status_kind = "rejected"
+            except SelfApprovalRefused:
+                status_kind = "self_approval"
             except NotApprover:
                 status_kind = "not_approver"
+            except HoldExpired as exc:
+                status_kind, result = "hold_expired", exc.action
             except AlreadyDecided as exc:
                 status_kind, result = "already_decided", exc.action
             except ActionNotFound:
                 return None
-            sp.out(f"{status_kind} by {_mask_id(approver_id)}", action_id=pending.action_id)
-        reply_text = templates.render(status_kind, lang)
-        wamid = None
-        try:
-            wamid = self.svc.send_reply(iid, reply_text, quote_wamid=last.wamid, kind="approval_result")
-        except Exception as exc:  # noqa: BLE001
-            log.warning("approval reply failed: %s", exc)
-        if result is not None and result.status in ("EXECUTED", "REJECTED", "FAILED"):
+            sp.out(f"{status_kind} by {_mask_id(approver_id)}", action_id=pending.action_id, intent=intent)
+        # The result ('approved', 'rejected', 'approval_failed') is for the requester: the request's language. Every other
+        # reply asks or tells the sender of this message something: their own language and script (AGENTS.md rule 7).
+        if status_kind in ("approved", "rejected", "approval_failed"):
+            lang = REPLY_LANG.get(self._incident_lang(pending.incident_id), "en")
+        else:
+            lang = REPLY_LANG.get(detect_language(text), "en")
+        ev = Evidence(incident_id=iid, chat_id=inc["chat_id"], language=detect_language(text), masked_text=mask(text))
+        body, own_ids = templates.render(status_kind, lang), None
+        if status_kind == "approval_unclear":  # bind the prompt (and any reply to it) to this one hold and amount
+            ref = self._ref_line(self.approvals.get(pending.action_id) or pending)
+            body, own_ids = f"{body}\n{ref}", self._ref_ids(pending, ref)
+        wamid, guard, sent = self.send_checked(iid, body, lang, quote_wamid=last.wamid, kind="approval_result", ev=ev,
+                                               allowed_ids=own_ids)
+        if result is not None and result.status in ("EXECUTED", "REJECTED", "FAILED", "EXPIRED"):
             self.svc.close(pending.incident_id)
         rec = self._record(
-            inc, msgs, Evidence(incident_id=iid, chat_id=inc["chat_id"], language=detect_language(text), masked_text=mask(text)),
+            inc, msgs, ev,
             Decision(rule_id="APPROVAL_CHAT", action=Action.ignore, risk_tier=RiskTier.approve,
                      explanation=f"{status_kind}: {pending.action_type} {pending.args.get('target_id', '')} "
-                                 f"({pending.action_id}) handled from chat by {_mask_id(approver_id)}."),
-            pending=result or pending, reply={"text": reply_text, "language": lang, "wamid": wamid, "quoted_wamid": last.wamid})
+                                 f"({pending.action_id}) handled from chat by {_mask_id(approver_id)} (intent {intent})."
+                                 + ("" if bound else " It quotes a message of the request, not the hold notice.")),
+            pending=result or pending, guard=guard,
+            reply={"text": sent, "language": lang, "wamid": wamid, "quoted_wamid": last.wamid} if sent else None)
         self.svc.close(iid)
         return rec
 
-    def _pending_for(self, last, text: str) -> PendingAction | None:
-        pend = self.approvals.list(status="PENDING")
+    def _pending_for(self, last, text: str) -> tuple[PendingAction | None, bool]:
+        """-> (the held action this message is about, whether it may decide it); (None, False) for an ordinary report,
+        which goes through the normal pipeline.
+        May decide: a reply to a bot message that names the hold on its 'Ref act_...' line (the hold notice, or the
+        approval_unclear prompt about it: _bound_hold), or a message that quotes no message of a held request and names
+        exactly one action id (act_...).
+        Never decides: a reply to any OTHER message of a held request: the request itself, the requester's same-burst
+        "wait, cancel" (which the notice may even quote), a second request in that burst, an earlier bot question. An
+        approver's "approved" there may approve the cancellation, not the hold, so it is asked again on a prompt that
+        names the hold. Someone's "cancel kar do" sent as its own incident, and the not-approver, result and mismatch
+        replies, name no hold and are not followed at all.
+        Naming only the target plate or driver is not enough: a field agent's "DP40218 ki trip cancel nahi ho rahi" is a
+        bug report, and an approver's unrelated "cancel" must not reject a hold (audit S3)."""
         if last.reply_to_wamid:
-            origin = self.svc.incident_of_wamid(last.reply_to_wamid)
-            if origin:
-                rows = [p for p in self.approvals.list() if p.incident_id == origin]
-                rows = [p for p in rows if p.status == "PENDING"] or rows[-1:]
-                if rows:
-                    return rows[0]
-        up = text.upper()
-        named = [p for p in pend if p.action_id.upper() in up or (p.args.get("target_id") and str(p.args["target_id"]).upper() in up)]
-        return named[0] if len(named) == 1 else None
+            bound = self._bound_hold(last.reply_to_wamid)
+            if bound is not None:
+                return bound, True
+            held = self._held_request(last.reply_to_wamid)
+            if held is not None:
+                return held, False
+        named = [p for p in (self.approvals.get(a.lower()) for a in dict.fromkeys(ACTION_ID_RE.findall(text))) if p]
+        return (named[0], True) if len(named) == 1 else (None, False)
 
     def _incident_lang(self, iid: str) -> Lang:
         row = self.db.one("SELECT language FROM incidents WHERE incident_id=?", (iid,))
@@ -225,6 +279,167 @@ class Pipeline:
             return Lang(row["language"]) if row and row["language"] else Lang.en
         except ValueError:
             return Lang.en
+
+    def _bound_hold(self, wamid: str) -> PendingAction | None:
+        """The hold a bot message names, when `wamid` is one of the two bot messages that end with a hold's 'Ref
+        act_...: <action> <target> <amount>' line: the hold notice (the 'held' template, sent on the held incident) or
+        the approval_unclear prompt about that hold (an approval_result). A reply to either reaches exactly the hold and
+        amount it shows. Nothing else names a hold: someone's message, the not-approver / result / mismatch replies, a
+        text the guard replaced with the safe fallback. Identity, self-approval and expiry are checked again by
+        ApprovalService, as for any approval."""
+        row = self.db.one("SELECT incident_id, kind, body_json FROM outbound_messages WHERE wamid=? AND status='sent'",
+                          (wamid,))
+        if not row:
+            return None
+        try:
+            sent = str(json.loads(row["body_json"] or "{}").get("text") or "")
+        except (ValueError, AttributeError):
+            return None
+        head, _, ref = sent.partition("\n")
+        m = re.fullmatch(r"Ref (act_[0-9a-f]{10}):.*", ref)
+        pa = self.approvals.get(m.group(1)) if m else None
+        if pa is None:
+            return None
+        heads = {kind: {templates.render(kind, lg) for lg in ("en", "hi-Latn", "hi-Deva")}
+                 for kind in ("held", "approval_unclear")}
+        if row["kind"] == "approval_result" and head in heads["approval_unclear"]:
+            return pa
+        if row["kind"] != "approval_result" and head in heads["held"] and pa.incident_id == row["incident_id"]:
+            return pa
+        return None
+
+    def _held_request(self, wamid: str) -> PendingAction | None:
+        """The hold of the request that the message `wamid` belongs to (an inbound message or a bot reply of a held
+        incident): its PENDING hold, else its latest one. A reply to such a message never decides it (_pending_for)."""
+        origin = self.svc.incident_of_wamid(wamid)
+        if not origin:
+            return None
+        rows = [p for p in self.approvals.list() if p.incident_id == origin]
+        rows = [p for p in rows if p.status == "PENDING"] or rows[-1:]
+        return rows[0] if rows else None
+
+    @staticmethod
+    def _ref_line(pa: PendingAction) -> str:
+        """The hold notice's reference line (the format _compose uses): the action id, what it does and the held amount."""
+        amt = f" Rs {pa.amount_inr:,.0f}" if pa.amount_inr else ""
+        return f"Ref {pa.action_id}: {pa.action_type.replace('_', ' ')} {pa.args.get('target_id', '')}{amt}".rstrip()
+
+    @staticmethod
+    def _ref_ids(pa: PendingAction, ref: str) -> set[str]:
+        """Ids in our own Ref line (as written and canonical) for the guard's allowed_ids: they come from the stored hold."""
+        ids = {pa.action_id, *find_ids(ref), *(str(pa.args[k]) for k in ("wo_id", "vehicle_reg") if pa.args.get(k))}
+        return ids | {raw.strip() for raw, _ in (*find_plates(ref), *find_dp_ids(ref))}
+
+    @staticmethod
+    def _ids_of(pa: PendingAction) -> set[str]:
+        """Ids that name this held action: its act_ id and the plates, DP ids and WO ids its execution acts on."""
+        blob = " ".join(str(pa.args.get(k) or "") for k in ("target_id", "reason", "wo_id", "vehicle_reg"))
+        return {pa.action_id.lower(), *find_ids(blob)}
+
+    def _approval_unclear(self, pending: PendingAction, approver_id: str | None, text: str, *,
+                          mismatch: bool = False, off_notice: bool = False) -> str:
+        """A negated / conditional / questioning decision, one that quotes a message of the request other than its
+        notice (`off_notice`), or one naming another request (`mismatch`): change nothing. A listed approver is asked
+        for exactly "approve" or "reject" (approval_unclear, bound to this hold), or told to answer the notice of the
+        request meant (approval_mismatch, bound to none); anyone else gets not_approver."""
+        approver = self.approvals.resolve_approver(approver_id)
+        if approver is None:
+            log_audit(self.db, str(approver_id), "approval.denied_not_approver", pending.action_id,
+                      {"intent": "mismatch" if mismatch else "unclear"})
+            return "not_approver"
+        current = self.approvals.get(pending.action_id) or pending
+        if current.status != "PENDING":
+            return "hold_expired" if current.status == "EXPIRED" else "already_decided"
+        detail = {"text": mask(text)[:200], **({"quoted": "a message of the request, not its notice"} if off_notice else {})}
+        log_audit(self.db, approver["id"], "approval.mismatch" if mismatch else "approval.unclear", pending.action_id,
+                  detail)
+        return "approval_mismatch" if mismatch else "approval_unclear"
+
+    # ---- every outgoing message is guarded (brief item 7, AGENTS.md rule 5) -------------------------------------------
+    def _guard_fixed(self, trace_id: str, text: str, lang: str, ev: Evidence, action: Action,
+                     allowed_ids: set[str] | None = None) -> GuardResult:
+        with self.tracer.span(trace_id, "guard", input_summary=text[:200]) as sp:
+            try:
+                own = {"allowed_ids": allowed_ids} if allowed_ids else {}  # ids of our own Ref line (from the stored hold)
+                g = self.guard.check(text, language=lang, ev=ev, action=action, cited=[], trace_id=trace_id,
+                                     fixed_text=True, **own)
+            except Exception as exc:  # noqa: BLE001  our own checks crashed: not safe, fail closed
+                g = GuardResult(safety="invalid_guard_verdict", language_ok=False, detail=f"guard error: {exc}"[:200])
+            g.used_template = True
+            sp.out("pass" if g.passed else f"FAIL {g.detail}", safety=g.safety)
+            if not g.passed:
+                sp.degrade(g.detail or "guard failed")
+        return g
+
+    @staticmethod
+    def _sendable(g: GuardResult, ev: Evidence) -> bool:
+        """Passed, or the guard model was unreachable while every check of ours passed (a fixed template: send, say so)."""
+        if g.passed:
+            return True
+        if (g.safety == "invalid_guard_verdict" and g.language_ok and g.pii_ok and g.promise_ok and g.id_echo_ok
+                and g.grounding_ok):
+            ev.degraded.append("guard.unavailable_template_sent")
+            return True
+        return False
+
+    def send_checked(self, iid: str, text: str, lang: str, *, quote_wamid: str | None, kind: str,
+                     ev: Evidence | None = None, action: Action = Action.ignore, trace_id: str | None = None,
+                     allowed_ids: set[str] | None = None) -> tuple[str | None, GuardResult, str | None]:
+        """Guard, then send, one fixed-template message that is not part of the main reply (approval results, the
+        fail-safe notice, UI decision notices). -> (wamid or None, GuardResult, text actually sent or None).
+        `allowed_ids`: ids the text carries from our own stored data (a hold's Ref line), passed to the guard's echo check.
+        Not sendable -> the safe_fallback template if that passes, else nothing is sent and 'reply.blocked' is audited."""
+        tid = trace_id or iid
+        ev = ev if ev is not None else Evidence(incident_id=tid, language=Lang(lang) if lang in ("en", "hi-Latn", "hi-Deva")
+                                                else Lang.en)
+        guard = self._guard_fixed(tid, text, lang, ev, action, allowed_ids)
+        out: str | None = text
+        if not self._sendable(guard, ev):
+            fallback = templates.render("safe_fallback", lang)
+            out = None
+            if fallback != text:
+                log_audit(self.db, "agent", "reply.replaced", tid, {"kind": kind, "detail": guard.detail})
+                guard = self._guard_fixed(tid, fallback, lang, ev, action)
+                guard.regenerated = True
+                out = fallback if self._sendable(guard, ev) else None
+            if out is None:
+                ev.degraded.append("guard.blocked")
+                log_audit(self.db, "agent", "reply.blocked", tid, {"kind": kind, "detail": guard.detail})
+                return None, guard, None
+        wamid = None
+        try:
+            wamid = self.svc.send_reply(iid, out, quote_wamid=quote_wamid, kind=kind)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("%s send failed for %s: %s", kind, iid, exc)
+            ev.degraded.append("reply_failed")
+        return wamid, guard, out
+
+    def notify_ui_decision(self, pa: PendingAction) -> DecisionRecord | None:
+        """Approve/reject from the dashboard: tell the group (guarded), quoting the request, close the original incident
+        and write a DecisionRecord (rule APPROVAL_UI) so every message sent has a record. The record's key is
+        '<incident>-UI-<action_id>' so the original incident's record is kept."""
+        kind = UI_DECISION_KIND.get(pa.status)
+        if not kind:
+            return None
+        origin = self.svc.incident(pa.incident_id)
+        msgs = self.svc.messages(pa.incident_id)
+        lang = REPLY_LANG.get(self._incident_lang(pa.incident_id), "en")
+        key = f"{pa.incident_id}-UI-{pa.action_id}"
+        ev = Evidence(incident_id=key, chat_id=origin.get("chat_id") or "", language=self._incident_lang(pa.incident_id))
+        quote = msgs[-1].wamid if msgs else None
+        wamid, guard, sent = self.send_checked(pa.incident_id, templates.render(kind, lang), lang, quote_wamid=quote,
+                                               kind="approval_result", ev=ev, trace_id=key)
+        self.svc.close(pa.incident_id)
+        if not msgs:
+            return None
+        return self._record(
+            {"incident_id": key, "chat_id": origin.get("chat_id") or "", "attempts": 0}, msgs, ev,
+            Decision(rule_id="APPROVAL_UI", action=Action.ignore, risk_tier=RiskTier.approve,
+                     explanation=f"{kind}: {pa.action_type} {pa.args.get('target_id', '')} ({pa.action_id}) decided in the"
+                                 f" dashboard by {_mask_id(pa.decided_by)}."),
+            pending=pa, guard=guard,
+            reply={"text": sent, "language": lang, "wamid": wamid, "quoted_wamid": quote} if sent else None,
+            sent_iid=pa.incident_id)
 
     # ================================================================== main flow
     def _run(self, inc: dict, msgs: list) -> DecisionRecord:
@@ -317,7 +532,7 @@ class Pipeline:
         # ---- CLASSIFIED: derived signals ----------------------------------------------------------
         svc.set_state(iid, "CLASSIFIED")
         module, _ok = self.rules.module_of(ev)
-        ev.money_signal = money_signal(ev.masked_text, None, bool(self.modules_cfg.get("modules", {}).get(module, {}).get("money_module")))
+        ev.money_signal = money_signal(sender_text(ev), None, bool(self.modules_cfg.get("modules", {}).get(module, {}).get("money_module")))
         key = self._dedupe_key(ev, module)
         ev.distinct_reporters_15m = self._distinct_reporters(ev, module, last.sender_id)
         if cls is None or cls.kind == Kind.bug or ev.error_codes:
@@ -681,6 +896,7 @@ class Pipeline:
                     sp.out(f"{how} {ticket.ticket_id if ticket else '-'}")
             elif decision.action == Action.hold_for_approval and pending is None and proposed is not None:
                 with tr.span(tid, "hold", input_summary=f"{proposed.type} {proposed.target_id}") as sp:
+                    proposed = proposed.model_copy(update={"reason": mask(proposed.reason or "")})  # planner-authored
                     pending = self.approvals.hold(iid, proposed, decision.rule_id, decision.explanation)
                     svc.mark_held(iid)
                     sp.out(f"{pending.action_id} {pending.status}", amount=pending.amount_inr)
@@ -694,7 +910,8 @@ class Pipeline:
             svc.set_state(iid, "GUARDED")
             with tr.span(tid, "guard", input_summary=text[:200]) as sp:
                 guard = self.guard.check(text, language=lang, ev=ev, action=decision.action, cited=cited, trace_id=tid,
-                                         fixed_text=source != "planner")
+                                         fixed_text=source != "planner", allowed_ids=_own_ids(ticket, pending, ev),
+                                         action_executed=source == "planner" and self._executed(iid))
                 guard.used_template = source != "planner"
                 guard.regenerated = downgraded
                 sp.out("pass" if guard.passed else f"FAIL {guard.detail}", safety=guard.safety)
@@ -770,9 +987,10 @@ class Pipeline:
         if d.action == Action.reply_sop and hint in (None, ""):
             cited = self._cited(ev, plan)
             if plan is not None and plan.action == Action.reply_sop and plan.reply_text.strip():
-                return plan.reply_text.strip(), "planner", cited, plan
+                return _with_source(plan.reply_text.strip(), cited, lang), "planner", cited, plan
             if cited:  # rules answered without a usable draft: quote the passage itself (grounded, no new facts)
-                return cited[0].text.strip()[:600], "template", cited, plan
+                text, cited = self._sop_passage(ev, cited, lang)
+                return _with_source(text, cited, lang), "template", cited, plan
             return templates.render("sop_missing", lang), "template", [], plan
         if d.action == Action.raise_ticket and hint in (None, ""):
             hint = "ticket_added" if d.rule_id == "R09_DEDUPE" else "ticket_raised"
@@ -811,6 +1029,41 @@ class Pipeline:
             ev.sop.cited_chunk_ids = [h.chunk_id for h in pick]
         return pick
 
+    def _sop_passage(self, ev: Evidence, cited: list[SOPHit], lang: str) -> tuple[str, list[SOPHit]]:
+        """The SOP passage sent when no planner draft exists: without the chunk's English 'title > heading' path, in the
+        sender's language when the SOP has a quick answer in it (only Hinglish ones exist today), at most 4 lines.
+        A Devanagari sender still gets the cited passage, which the guard's language check then refuses (fail closed)."""
+        chunks = list(getattr(self.kb, "chunks", []) or [])
+        heading = {c.chunk_id: (getattr(c, "heading", "") or "") for c in chunks}
+
+        def is_quick(h: SOPHit) -> bool:
+            return heading.get(h.chunk_id, "").lower().startswith("quick answer")
+
+        top = cited[0]
+        pick = top
+        codes = [str(ec.get("code") or "").upper() for ec in ev.error_codes if ec.get("code")]
+        by_code = next((c for c in chunks if c.sop_id == top.sop_id and any(k and k in heading.get(c.chunk_id, "").upper() for k in codes)), None)
+        if by_code is not None and by_code.chunk_id != top.chunk_id and not is_quick(top):  # "## 2. Vehicle under maintenance (ASN-423)"
+            pick = self.kb.get_chunk(by_code.chunk_id) or top
+        if lang == "hi-Latn" and not is_quick(top):
+            qa = next((c for c in chunks if c.sop_id == top.sop_id and heading.get(c.chunk_id, "").lower().startswith("quick answer")), None)
+            hit = self.kb.get_chunk(qa.chunk_id) if qa is not None else None
+            if hit is not None:
+                pick = hit
+        elif lang == "en" and is_quick(top):
+            pool = list(ev.sop.hits) if ev.sop else []
+            pick = next((h for h in [*cited, *pool] if h.sop_id == top.sop_id and not is_quick(h)), top)
+        body = pick.text.strip()
+        first, _, rest = body.partition("\n")
+        if " > " in first and rest.strip():  # chunker prefix "{title} > {heading}"
+            body = rest.strip()
+        lines = [ln.rstrip() for ln in body.splitlines() if ln.strip()][:3]  # + the source line = at most 4
+        text = "\n".join(lines)[:600].strip()
+        used = [pick, *[h for h in cited if h.chunk_id != pick.chunk_id]]
+        if ev.sop is not None:
+            ev.sop.cited_chunk_ids = [pick.chunk_id]
+        return text, used
+
     def _replan(self, ev: Evidence, want: str, tools, tid: str) -> Plan | None:
         try:
             plan, _prov, deg = self.planner(self.sie, ev, tools, trace_id=tid,
@@ -832,7 +1085,8 @@ class Pipeline:
         sev = "urgent" if d.rule_id == "R15_INCIDENT" else (plan.severity if plan else "normal")
         if sev == "normal" and ev.classification and (ev.classification.urgency or 0) >= 0.75:
             sev = "high"
-        title = (plan.ticket_title.strip() if plan and plan.ticket_title.strip() else f"{module}: {ev.masked_text[:70]}").strip()
+        # the planner saw unmasked text: everything it wrote is masked before it reaches a ticket or the record
+        title = mask(plan.ticket_title.strip() if plan and plan.ticket_title.strip() else f"{module}: {ev.masked_text[:70]}").strip()
         if d.rule_id == "R15_INCIDENT":
             title = f"Incident: {module} {code or ''} reported by {ev.distinct_reporters_15m} agents".strip()
         if d.rule_id == "R07_HANDOFF":
@@ -880,10 +1134,18 @@ class Pipeline:
 
     # ---- record ---------------------------------------------------------------------------------------------------------------------
     def _record(self, inc, msgs, ev: Evidence, decision: Decision, *, ticket=None, pending=None, guard=None, reply=None,
-                total_ms: float | None = None) -> DecisionRecord:
+                total_ms: float | None = None, sent_iid: str | None = None) -> DecisionRecord:
         iid = inc["incident_id"]
         inputs = [{"wamid": m.wamid, "format": FORMAT.get(m.type, m.type.value),
                    "derived_by": (m.media.derived_by if m.media else None)} for m in msgs]
+        for i, m in enumerate(msgs):  # OCR / PDF / ASR provenance lives on the processed media row
+            if m.media is not None and not inputs[i]["derived_by"]:
+                inputs[i]["derived_by"] = self._derived_by(m.media.asset_id)
+        sent = self._sent_messages(sent_iid or iid, reply)  # sent_iid: a UI decision notice goes out on the hold's incident
+        if sent_iid:  # list only what this record sent; the hold notice of that incident belongs to the hold's record
+            sent = [m for m in sent if reply and reply.get("wamid") and m["wamid"] == reply["wamid"]]
+        if sent:
+            reply = {**(reply or {"text": None, "language": None, "wamid": None, "quoted_wamid": None}), "sent": sent}
         timings = self.tracer.timings_for(iid)
         if total_ms is not None:
             timings["total"] = round(total_ms, 1)
@@ -900,6 +1162,62 @@ class Pipeline:
         log_audit(self.db, "agent", "decision", iid, {"rule": decision.rule_id, "action": decision.action.value,
                                                        "tier": decision.risk_tier.value})
         return rec
+
+    def _executed(self, iid: str) -> bool:
+        """True when a pending action of this incident was approved and EXECUTED (only then may text say it happened)."""
+        row = self.db.one("SELECT 1 FROM pending_actions WHERE incident_id=? AND status='EXECUTED' LIMIT 1", (iid,))
+        return row is not None
+
+    def _derived_by(self, asset_id: str | None) -> str | None:
+        """derived_by of the processed media row (the messages loaded at the start of the run predate normalise)."""
+        if not asset_id:
+            return None
+        row = self.db.one("SELECT derived_by FROM media_assets WHERE asset_id=?", (asset_id,))
+        return row["derived_by"] if row and row["derived_by"] else None
+
+    def _sent_messages(self, iid: str, reply: dict | None) -> list[dict]:
+        """Every outbound text message of this incident, in order, earlier turns included (brief item 9)."""
+        rows = self.db.query("SELECT wamid, kind, body_json, status, created_at, updated_at FROM outbound_messages"
+                             " WHERE incident_id=? AND kind != 'reaction' AND status='sent' ORDER BY created_at, rowid", (iid,))
+        out = []
+        for r in rows:
+            try:
+                body = json.loads(r["body_json"] or "{}")
+            except ValueError:
+                body = {}
+            text = body.get("text") or ""
+            if reply and reply.get("wamid") and r["wamid"] == reply["wamid"] and reply.get("language"):
+                lang = reply["language"]
+            else:
+                lang = REPLY_LANG.get(detect_language(text), "en")
+            out.append({"kind": r["kind"], "text": text, "language": lang, "wamid": r["wamid"],
+                        "quoted_wamid": body.get("quote"), "ts": r["updated_at"] or r["created_at"]})
+        return out
+
+
+def _with_source(text: str, cited: list[SOPHit], lang: str) -> str:
+    """Append 'Source: SOP-ASN-03 §2' ('स्रोत: ...' for Devanagari) for the first cited chunk: its own line, or at the
+    end of the last line when the answer already has 4 lines (replies stay at 2-4 lines). The guard checks it against
+    the citations (reply_guard.split_source)."""
+    if not cited or not text:
+        return text
+    h = cited[0]
+    sec = h.section or h.chunk_id.split("#")[-1]
+    label = "स्रोत" if lang == "hi-Deva" else "Source"
+    src = f"{label}: {h.sop_id} §{sec}"
+    if len([ln for ln in text.splitlines() if ln.strip()]) >= 4:
+        return f"{text.rstrip()} ({src})"
+    return f"{text.rstrip()}\n{src}"
+
+
+def _own_ids(ticket: Ticket | None, pending: PendingAction | None, ev: Evidence) -> set[str]:
+    """Ids the system itself generated or the portal returned for this reply: the guard must not read them as plates."""
+    ids = {ticket.ticket_id if ticket else None, pending.action_id if pending else None}
+    wos = (ev.portal or {}).get("open_work_orders") or []
+    ids |= {str(w.get("wo_id")) for w in wos if isinstance(w, dict) and w.get("wo_id")}
+    if pending is not None and pending.args.get("wo_id"):
+        ids.add(str(pending.args["wo_id"]))
+    return {i for i in ids if i}
 
 
 def _trim_portal(p: dict, n: int = 6000) -> dict:

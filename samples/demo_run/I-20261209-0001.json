@@ -1,0 +1,755 @@
+{
+  "incident_id": "I-20261209-0001",
+  "origin_incident": "I-20261209-0001",
+  "status": "CLOSED",
+  "language": "hi-Latn",
+  "created_at": "2026-12-09T00:59:20.032720+05:30",
+  "record_created_at": "2026-12-08T19:29:51.421339+00:00",
+  "decision_record": {
+    "schema_version": "1.0",
+    "incident_id": "I-20261209-0001",
+    "trace_id": "I-20261209-0001",
+    "chat_id": "120363000000000001@g.us",
+    "message_ids": [
+      "wamid.SIM.m0001",
+      "wamid.SIM.m0002"
+    ],
+    "sender": {
+      "id_masked": "IN.…0001",
+      "name": "Ravi (Pune field)",
+      "role": "field_agent"
+    },
+    "received_at": "2026-12-09T00:59:20+05:30",
+    "inputs": [
+      {
+        "wamid": "wamid.SIM.m0001",
+        "format": "text",
+        "derived_by": null
+      },
+      {
+        "wamid": "wamid.SIM.m0002",
+        "format": "image",
+        "derived_by": "lightonai/LightOnOCR-3-4B"
+      }
+    ],
+    "language": "hi-Latn",
+    "extraction": [
+      {
+        "label": "vehicle_reg",
+        "raw": "MH01EW6115",
+        "normalised": "MH01EW6115",
+        "score": 1.0,
+        "source": "regex",
+        "origin_format": "text",
+        "span": {
+          "block_id": "wamid.SIM.m0001:text",
+          "start": 0,
+          "end": 10,
+          "text": "MH01EW6115"
+        }
+      },
+      {
+        "label": "driver_partner_id",
+        "raw": "DP31244",
+        "normalised": "DP31244",
+        "score": 1.0,
+        "source": "regex",
+        "origin_format": "ocr",
+        "span": {
+          "block_id": "wamid.SIM.m0002:ocr",
+          "start": 74,
+          "end": 81,
+          "text": "DP31244"
+        }
+      },
+      {
+        "label": "error_code",
+        "raw": "ASN-409",
+        "normalised": "ASN-409",
+        "score": 1.0,
+        "source": "regex",
+        "origin_format": "ocr",
+        "span": {
+          "block_id": "wamid.SIM.m0002:ocr",
+          "start": 191,
+          "end": 198,
+          "text": "ASN-409"
+        }
+      },
+      {
+        "label": "error_message",
+        "raw": "assign nahi ho rahi",
+        "normalised": null,
+        "score": 0.669,
+        "source": "sie.gliner2",
+        "origin_format": "text",
+        "span": {
+          "block_id": "wamid.SIM.m0001:text",
+          "start": 11,
+          "end": 30,
+          "text": "assign nahi ho rahi"
+        }
+      },
+      {
+        "label": "error_message",
+        "raw": "error aa raha hai",
+        "normalised": null,
+        "score": 0.533,
+        "source": "sie.gliner2",
+        "origin_format": "text",
+        "span": {
+          "block_id": "wamid.SIM.m0001:text",
+          "start": 32,
+          "end": 49,
+          "text": "error aa raha hai"
+        }
+      },
+      {
+        "label": "portal_screen",
+        "raw": "Fleet Portal",
+        "normalised": null,
+        "score": 0.995,
+        "source": "sie.gliner2",
+        "origin_format": "ocr",
+        "span": {
+          "block_id": "wamid.SIM.m0002:ocr",
+          "start": 2,
+          "end": 14,
+          "text": "Fleet Portal"
+        }
+      }
+    ],
+    "match": [
+      {
+        "entity_label": "vehicle_reg",
+        "query": "MH01EW6115",
+        "status": "matched",
+        "best": {
+          "id": "MH01EW6115",
+          "display": "MH 01 EW 6115",
+          "confidence": 1.0,
+          "reasons": [
+            "exact canonical match"
+          ]
+        },
+        "alternatives": [
+          {
+            "id": "MH01EW6175",
+            "display": "MH 01 EW 6175",
+            "confidence": 0.9,
+            "reasons": [
+              "1->7 digit substitution, cost 1.0"
+            ]
+          }
+        ],
+        "method": "exact",
+        "thresholds": {
+          "accept": 0.9,
+          "margin_cost": 1.0,
+          "no_match": 0.75
+        }
+      },
+      {
+        "entity_label": "driver_partner_id",
+        "query": "DP31244",
+        "status": "matched",
+        "best": {
+          "id": "DP31244",
+          "display": "Suresh Patil (DP31244)",
+          "confidence": 1.0,
+          "reasons": [
+            "exact driver partner id"
+          ]
+        },
+        "alternatives": [],
+        "method": "exact",
+        "thresholds": {
+          "accept": 1.0,
+          "no_match": 0.75
+        }
+      }
+    ],
+    "portal": {
+      "available": true,
+      "fetched_at": "2026-12-08T19:29:35+00:00",
+      "vehicle": {
+        "reg_canonical": "MH01EW6115",
+        "reg_display": "MH 01 EW 6115",
+        "state": "MH",
+        "rto": 1,
+        "series": "EW",
+        "num": 6115,
+        "kind": "std",
+        "status": "active",
+        "chassis_last6": "M8RS7A",
+        "make_model": "Compact CNG",
+        "hub": "Pune",
+        "created_at": "2026-11-20"
+      },
+      "active_assignment": {
+        "id": 460,
+        "vehicle_reg": "MH01EW6115",
+        "dp_id": "DP20931",
+        "active": 1,
+        "started_at": "2026-10-15",
+        "ended_at": null,
+        "driver_name": "Ramesh Patil",
+        "driver_status": "inactive",
+        "inactive_since": "2026-11-30"
+      },
+      "assigned_driver_status": "inactive",
+      "open_work_orders": [],
+      "vehicle_documents": [
+        {
+          "id": 1624,
+          "owner_type": "vehicle",
+          "owner_id": "MH01EW6115",
+          "doc_type": "RC",
+          "status": "valid",
+          "expiry_date": "2029-09-23",
+          "uploaded_at": "2026-07-18"
+        },
+        {
+          "id": 1625,
+          "owner_type": "vehicle",
+          "owner_id": "MH01EW6115",
+          "doc_type": "Insurance",
+          "status": "valid",
+          "expiry_date": "2027-11-12",
+          "uploaded_at": "2026-07-24"
+        },
+        {
+          "id": 1626,
+          "owner_type": "vehicle",
+          "owner_id": "MH01EW6115",
+          "doc_type": "Fitness",
+          "status": "valid",
+          "expiry_date": "2027-11-21",
+          "uploaded_at": "2026-09-27"
+        }
+      ],
+      "driver": {
+        "dp_id": "DP31244",
+        "name": "Suresh Patil",
+        "name_deva": null,
+        "phone_masked": "XXXXXX3290",
+        "hub": "Pune",
+        "status": "active",
+        "inactive_since": null,
+        "created_at": "2026-07-10"
+      },
+      "onboarding": null,
+      "driver_documents": [
+        {
+          "id": 4019,
+          "owner_type": "driver",
+          "owner_id": "DP31244",
+          "doc_type": "Driving licence",
+          "status": "valid",
+          "expiry_date": "2029-11-14",
+          "uploaded_at": "2026-06-07"
+        },
+        {
+          "id": 4020,
+          "owner_type": "driver",
+          "owner_id": "DP31244",
+          "doc_type": "Aadhaar",
+          "status": "rejected",
+          "expiry_date": null,
+          "uploaded_at": "2026-07-24"
+        }
+      ]
+    },
+    "classification": {
+      "kind": "bug",
+      "kind_probs": {
+        "flow_confusion": 0.0202,
+        "bug": 0.9491,
+        "unclear": 0.0219,
+        "other": 0.0087
+      },
+      "kind_margin": 0.9272,
+      "module": "assignment",
+      "module_probs": {
+        "assignment": 0.9957,
+        "vehicle_creation": 0.0004,
+        "driver_creation": 0.0005,
+        "onboarding": 0.0024,
+        "documents_kyc": 0.0002,
+        "maintenance": 0.0004,
+        "payouts": 0.0001,
+        "access_app": 0.0002,
+        "reports": 0.0
+      },
+      "module_margin": 0.9933,
+      "urgency": 1.0446827419167055,
+      "instructs_bot": 0.3344,
+      "model": "fastino/GLiNER2.5-Decide",
+      "overridden_by_rule": null
+    },
+    "sop": {
+      "answerable": true,
+      "hits": [
+        {
+          "chunk_id": "SOP-ASN-03#4",
+          "sop_id": "SOP-ASN-03",
+          "title": "Why assignment is blocked (maintenance, KYC pending, expired documents)",
+          "section": "4",
+          "dense": 0.5066,
+          "sparse": 0.1476,
+          "rerank": 0.9723250865936279,
+          "rank": 0,
+          "text": "Why assignment is blocked (maintenance, KYC pending, expired documents) > Quick answer (Hinglish)\nASN-423 ka matlab gaadi maintenance mein hai. Jab tak open work order close nahi hota, assign nahi hoga, ye bug nahi hai. KYC pending ho ya document expire ho gaya ho to pehle wo theek karo."
+        },
+        {
+          "chunk_id": "SOP-ASN-03#1",
+          "sop_id": "SOP-ASN-03",
+          "title": "Why assignment is blocked (maintenance, KYC pending, expired documents)",
+          "section": "1",
+          "dense": 0.4043,
+          "sparse": 0.0776,
+          "rerank": 0.9633986949920654,
+          "rank": 1,
+          "text": "Why assignment is blocked (maintenance, KYC pending, expired documents) > Common reasons\nAssignment is blocked for one of these reasons:\n- The vehicle is under maintenance (error ASN-423).\n- The driver's KYC is pending or failed.\n- A vehicle document (RC, insurance, fitness, permit) has expired.\n- The vehicle or driver already has an active assignment (error ASN-409)."
+        },
+        {
+          "chunk_id": "SOP-VEH-01#2",
+          "sop_id": "SOP-VEH-01",
+          "title": "Create a vehicle (standard plates, chassis and engine fields)",
+          "section": "2",
+          "dense": 0.393,
+          "sparse": 0.0982,
+          "rerank": 0.9296457171440125,
+          "rank": 2,
+          "text": "Create a vehicle (standard plates, chassis and engine fields) > Steps to create a vehicle\n1. Go to Vehicles and press Add vehicle.\n2. Enter the registration number without spaces, for example MH01EW6115. Series letters never include I or O.\n3. Enter the chassis number and the engine number exactly as printed on the RC.\n4. Select the make, model and hub.\n5. Upload the RC (see SOP-DOC-01) and press Save.\n6. The new vehicle appears with status Pending approval (see SOP-VEH-03)."
+        }
+      ],
+      "cited_chunk_ids": [],
+      "reply_text": null,
+      "degraded": false
+    },
+    "decision": {
+      "rule_id": "R08_BUG_TICKET",
+      "explanation": "Classified as bug (0.95) in assignment -> pod-allocation; entity MH01EW6115 matched at 1.00.",
+      "action": "raise_ticket",
+      "risk_tier": "notify",
+      "requires_approval": false,
+      "planner_action": "raise_ticket",
+      "overrode_planner": false,
+      "clarifying_slot": "none",
+      "reply_hint": null
+    },
+    "ticket": {
+      "ticket_id": "PA-0142",
+      "pod": "pod-allocation",
+      "module": "assignment",
+      "title": "ASN-409 stale active_assignment on MH01EW6115 (driver DP20931 inactive since 2026-11-30)",
+      "summary_masked": "Vehicle MH01EW6115 shows error ASN-409 \"Vehicle already mapped\" when assigning to DP31244 (Suresh Patil). Portal snapshot: active_assignment id 460 still open for DP20931 (Ramesh Patil), started 2026-10-15, ended_at null, but driver_status is inactive since 2026-11-30. No open work orders; vehicle docs valid. Expected: assignment should proceed or stale mapping cleared; Actual: blocked by ASN-409. Module: assignment.",
+      "severity": "high",
+      "dedupe_key": "assignment:MH01EW6115:ASN-409",
+      "entity_refs": [
+        "MH01EW6115",
+        "DP31244"
+      ],
+      "error_code": "ASN-409",
+      "evidence": [
+        {
+          "kind": "text",
+          "wamid": "wamid.SIM.m0001",
+          "masked_excerpt": "MH01EW6115 assign nahi ho rahi, error aa raha hai",
+          "url": null
+        },
+        {
+          "kind": "image",
+          "wamid": "wamid.SIM.m0002",
+          "masked_excerpt": "ye dekho # Fleet Portal\n\n## Assign vehicle\n\nVehicle  \nMH01EW6115\n\nDriver partner  \nDP31244 Suresh Patil\n\n<div style=\"border: 2px solid red; background-color: #ffe6e6; padding: 10px; margin: 10px 0;\">\n",
+          "url": "http://127.0.0.1:8000/media/A-c770cc266d"
+        }
+      ],
+      "reporters": [
+        "IN.…0001"
+      ],
+      "portal_snapshot": {
+        "available": true,
+        "fetched_at": "2026-12-08T19:29:35+00:00",
+        "vehicle": {
+          "reg_canonical": "MH01EW6115",
+          "reg_display": "MH 01 EW 6115",
+          "state": "MH",
+          "rto": 1,
+          "series": "EW",
+          "num": 6115,
+          "kind": "std",
+          "status": "active",
+          "chassis_last6": "M8RS7A",
+          "make_model": "Compact CNG",
+          "hub": "Pune",
+          "created_at": "2026-11-20"
+        },
+        "active_assignment": {
+          "id": 460,
+          "vehicle_reg": "MH01EW6115",
+          "dp_id": "DP20931",
+          "active": 1,
+          "started_at": "2026-10-15",
+          "ended_at": null,
+          "driver_name": "Ramesh Patil",
+          "driver_status": "inactive",
+          "inactive_since": "2026-11-30"
+        },
+        "assigned_driver_status": "inactive",
+        "open_work_orders": [],
+        "vehicle_documents": [
+          {
+            "id": 1624,
+            "owner_type": "vehicle",
+            "owner_id": "MH01EW6115",
+            "doc_type": "RC",
+            "status": "valid",
+            "expiry_date": "2029-09-23",
+            "uploaded_at": "2026-07-18"
+          },
+          {
+            "id": 1625,
+            "owner_type": "vehicle",
+            "owner_id": "MH01EW6115",
+            "doc_type": "Insurance",
+            "status": "valid",
+            "expiry_date": "2027-11-12",
+            "uploaded_at": "2026-07-24"
+          },
+          {
+            "id": 1626,
+            "owner_type": "vehicle",
+            "owner_id": "MH01EW6115",
+            "doc_type": "Fitness",
+            "status": "valid",
+            "expiry_date": "2027-11-21",
+            "uploaded_at": "2026-09-27"
+          }
+        ],
+        "driver": {
+          "dp_id": "DP31244",
+          "name": "Suresh Patil",
+          "name_deva": null,
+          "phone_masked": "XXXXXX3290",
+          "hub": "Pune",
+          "status": "active",
+          "inactive_since": null,
+          "created_at": "2026-07-10"
+        },
+        "onboarding": null,
+        "driver_documents": [
+          {
+            "id": 4019,
+            "owner_type": "driver",
+            "owner_id": "DP31244",
+            "doc_type": "Driving licence",
+            "status": "valid",
+            "expiry_date": "2029-11-14",
+            "uploaded_at": "2026-06-07"
+          },
+          {
+            "id": 4020,
+            "owner_type": "driver",
+            "owner_id": "DP31244",
+            "doc_type": "Aadhaar",
+            "status": "rejected",
+            "expiry_date": null,
+            "uploaded_at": "2026-07-24"
+          }
+        ]
+      },
+      "source_incident_ids": [
+        "I-20261209-0001"
+      ],
+      "status": "open"
+    },
+    "pending_action": null,
+    "guard": {
+      "safety": "Safe",
+      "language_ok": true,
+      "pii_ok": true,
+      "promise_ok": true,
+      "id_echo_ok": true,
+      "grounding_ok": true,
+      "regenerated": false,
+      "used_template": true,
+      "detail": "Safety: Safe\nCategories: None"
+    },
+    "reply": {
+      "text": "Maine pod-allocation team ke paas ticket PA-0142 bana diya hai.",
+      "language": "hi-Latn",
+      "wamid": "wamid.SIM.OUT.o0004",
+      "quoted_wamid": "wamid.SIM.m0002",
+      "sent": [
+        {
+          "kind": "reply",
+          "text": "Maine pod-allocation team ke paas ticket PA-0142 bana diya hai.",
+          "language": "hi-Latn",
+          "wamid": "wamid.SIM.OUT.o0004",
+          "quoted_wamid": "wamid.SIM.m0002",
+          "ts": "2026-12-09T00:59:51.420171+05:30"
+        }
+      ]
+    },
+    "sie_calls": [
+      {
+        "step": "ocr",
+        "primitive": "extract",
+        "model": "lightonai/LightOnOCR-3-4B",
+        "latency_ms": 3072.9,
+        "request_id": "01a25721-ef76-7991-973a-7d19a54459b3",
+        "credits": 34.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "redact",
+        "primitive": "extract",
+        "model": "superlinked/pii-redact",
+        "latency_ms": 551.7,
+        "request_id": "01a25721-f5d0-7a53-accf-1f0c55975d0a",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.extract",
+        "primitive": "extract",
+        "model": "fastino/gliner2-large-v1",
+        "latency_ms": 421.3,
+        "request_id": "01a25721-f782-77e1-8d6b-92187ebe2877",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 941.0,
+        "request_id": "01a25721-f98d-7f81-b9f9-17b6dcc2f75a",
+        "credits": 9.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 978.5,
+        "request_id": "01a25721-f992-7032-afb5-4050e61f72cc",
+        "credits": 5.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify.shield",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 990.1,
+        "request_id": "01a25721-f99e-78b3-a9b3-c532a023ddc0",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 1013.0,
+        "request_id": "01a25721-f99d-7c30-b2ea-0670e5d3bdd9",
+        "credits": 6.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 1057.0,
+        "request_id": "01a25721-f993-7fb0-a583-351a37645c00",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 989.5,
+        "request_id": "01a25721-fd80-7062-aaf7-f56a92e90b43",
+        "credits": 16.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 1433.2,
+        "request_id": "01a25721-ffc1-7433-be49-798ac123d346",
+        "credits": 90.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 1363.4,
+        "request_id": "01a25722-055a-7110-aa57-564c36127e9e",
+        "credits": 55.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 12203.1,
+        "request_id": "01a25722-0be7-7ee2-9b8c-3cf665ad5c62",
+        "credits": 160.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode.ticket",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 415.7,
+        "request_id": "01a25722-3a6f-7582-8c9e-70dd19d888fa",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "guard",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3Guard-Gen-4B",
+        "latency_ms": 455.5,
+        "request_id": "01a25722-3c45-7e30-aac8-4363f0b7e39a",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      }
+    ],
+    "degraded": [],
+    "timings_ms": {
+      "ocr": 3072.9,
+      "normalise": 3098.7,
+      "lang": 2.3,
+      "redact": 1105.4,
+      "sie.extract": 421.3,
+      "sie.classify": 2932.5,
+      "sie.classify.shield": 990.1,
+      "sie.encode": 1057.0,
+      "sie.score": 989.5,
+      "match": 44.7,
+      "portal.lookup": 5.0,
+      "llm.plan": 30011.6,
+      "rules": 0.4,
+      "sie.encode.ticket": 415.7,
+      "act": 423.6,
+      "guard": 913.7,
+      "total": 21665.8
+    }
+  },
+  "inbound": [
+    {
+      "wamid": "wamid.SIM.m0001",
+      "ts": "2026-12-09T00:59:20+05:30",
+      "format": "text",
+      "language": "hi-Latn",
+      "sender_role": "field_agent",
+      "text_masked": "MH01EW6115 assign nahi ho rahi, error aa raha hai",
+      "media": null
+    },
+    {
+      "wamid": "wamid.SIM.m0002",
+      "ts": "2026-12-09T00:59:21+05:30",
+      "format": "image",
+      "language": "hi-Latn",
+      "sender_role": "field_agent",
+      "text_masked": "",
+      "media": {
+        "mime_type": "image/png",
+        "derived_by": "lightonai/LightOnOCR-3-4B",
+        "derive_status": "ok"
+      }
+    }
+  ],
+  "inbound_of": "I-20261209-0001",
+  "outbound": [
+    {
+      "wamid": "wamid.SIM.OUT.o0004",
+      "kind": "reply",
+      "status": "sent",
+      "attempts": 1,
+      "created_at": "2026-12-09T00:59:51.416267+05:30",
+      "text": "Maine pod-allocation team ke paas ticket PA-0142 bana diya hai.",
+      "quote": "wamid.SIM.m0002"
+    }
+  ],
+  "sent": [
+    {
+      "wamid": "wamid.SIM.OUT.o0004",
+      "kind": "reply",
+      "language": "hi-Latn",
+      "quoted_wamid": "wamid.SIM.m0002",
+      "ts": "2026-12-09T00:59:51.416267+05:30",
+      "text": "Maine pod-allocation team ke paas ticket PA-0142 bana diya hai.",
+      "source": "outbound_messages"
+    }
+  ],
+  "not_delivered": [],
+  "pending_actions": [],
+  "sie": {
+    "calls": 14,
+    "credits": 388.0,
+    "errors": 0,
+    "per_model": {
+      "Qwen/Qwen3.8-27B-FP8": {
+        "calls": 3,
+        "credits": 305.0,
+        "latency_ms": 14999.7
+      },
+      "lightonai/LightOnOCR-3-4B": {
+        "calls": 1,
+        "credits": 34.0,
+        "latency_ms": 3072.9
+      },
+      "fastino/GLiNER2.5-Decide": {
+        "calls": 4,
+        "credits": 23.0,
+        "latency_ms": 3922.6
+      },
+      "Qwen/Qwen3-Reranker-4B": {
+        "calls": 1,
+        "credits": 16.0,
+        "latency_ms": 989.5
+      },
+      "superlinked/pii-redact": {
+        "calls": 1,
+        "credits": 3.0,
+        "latency_ms": 551.7
+      },
+      "fastino/gliner2-large-v1": {
+        "calls": 1,
+        "credits": 3.0,
+        "latency_ms": 421.3
+      },
+      "BAAI/bge-m3": {
+        "calls": 2,
+        "credits": 2.0,
+        "latency_ms": 1472.7
+      },
+      "Qwen/Qwen3Guard-Gen-4B": {
+        "calls": 1,
+        "credits": 2.0,
+        "latency_ms": 455.5
+      }
+    }
+  }
+}

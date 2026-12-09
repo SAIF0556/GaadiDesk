@@ -1,0 +1,20 @@
+/* Injected into the WhatsApp simulator page by scripts/record_demo.py (recording only; the vendored simulator is unchanged).
+   Hides the operator side panel and the manual send form, and enlarges the chat for a 1080p video. */
+body{grid-template-columns:1fr !important;background:#e5ddd5 !important}
+aside, form#f{display:none !important}
+header#title{font-size:0 !important;padding:14px 18px !important;background:#075e54 !important}
+header#title::before{content:var(--chat-name, "Fleet Portal Support");font-size:21px;font-weight:700;color:#fff;display:block}
+header#title::after{content:"WhatsApp group · 5 members · replayed from samples/demo.json";font-size:14px;font-weight:400;color:#d8f3ee;display:block;margin-top:2px}
+#msgs{padding:16px 18px !important;gap:9px !important}
+.m{max-width:84% !important;font-size:17px !important;line-height:1.38 !important;padding:8px 12px !important;border-radius:10px !important}
+.m .who{font-size:14px !important;margin-bottom:2px}
+.m .q{font-size:14px !important;background:#00000008;border-radius:4px;padding:3px 8px !important}
+.m .meta{font-size:12px !important}
+.m img{max-width:330px !important;max-height:230px !important;object-fit:contain;background:#fff;margin:4px 0}
+.m audio{width:300px;height:36px}
+.m a{font-weight:600}
+/* The page is one viewport tall and #msgs is the scroll container, so the recorder can keep the newest message in view. */
+html,body{height:100vh !important;overflow:hidden !important}
+body{grid-template-rows:100vh !important}
+#chat{height:100vh !important;min-height:0 !important;overflow:hidden !important}
+#msgs{min-height:0 !important}

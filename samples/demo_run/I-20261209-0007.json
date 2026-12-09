@@ -1,0 +1,456 @@
+{
+  "incident_id": "I-20261209-0007",
+  "origin_incident": "I-20261209-0007",
+  "status": "AWAITING",
+  "language": "hi-Latn",
+  "created_at": "2026-12-09T01:05:57.282876+05:30",
+  "record_created_at": "2026-12-08T19:36:22.270869+00:00",
+  "decision_record": {
+    "schema_version": "1.0",
+    "incident_id": "I-20261209-0007",
+    "trace_id": "I-20261209-0007",
+    "chat_id": "120363000000000001@g.us",
+    "message_ids": [
+      "wamid.SIM.m0022"
+    ],
+    "sender": {
+      "id_masked": "IN.…0002",
+      "name": "Sunita (Delhi onboarding)",
+      "role": "field_agent"
+    },
+    "received_at": "2026-12-09T01:05:57+05:30",
+    "inputs": [
+      {
+        "wamid": "wamid.SIM.m0022",
+        "format": "text",
+        "derived_by": null
+      }
+    ],
+    "language": "hi-Latn",
+    "extraction": [
+      {
+        "label": "vehicle_reg",
+        "raw": "KA05MJ9999",
+        "normalised": "KA05MJ9999",
+        "score": 1.0,
+        "source": "regex",
+        "origin_format": "text",
+        "span": {
+          "block_id": "wamid.SIM.m0022:text",
+          "start": 0,
+          "end": 10,
+          "text": "KA05MJ9999"
+        }
+      },
+      {
+        "label": "error_message",
+        "raw": "RC upload nahi",
+        "normalised": null,
+        "score": 0.418,
+        "source": "sie.gliner2",
+        "origin_format": "text",
+        "span": {
+          "block_id": "wamid.SIM.m0022:text",
+          "start": 14,
+          "end": 28,
+          "text": "RC upload nahi"
+        }
+      }
+    ],
+    "match": [
+      {
+        "entity_label": "vehicle_reg",
+        "query": "KA05MJ9999",
+        "status": "no_match",
+        "best": {
+          "id": "KA05MJ1234",
+          "display": "KA 05 MJ 1234",
+          "confidence": 0.6,
+          "reasons": [
+            "9->1 digit substitution, cost 1.0",
+            "9->2 digit substitution, cost 1.0",
+            "9->3 digit substitution, cost 1.0",
+            "9->4 digit substitution, cost 1.0"
+          ]
+        },
+        "alternatives": [],
+        "method": "weighted_edit",
+        "thresholds": {
+          "accept": 0.9,
+          "margin_cost": 1.0,
+          "no_match": 0.75
+        }
+      }
+    ],
+    "portal": {
+      "available": true,
+      "vehicle": null,
+      "driver": null
+    },
+    "classification": {
+      "kind": "bug",
+      "kind_probs": {
+        "flow_confusion": 0.0757,
+        "bug": 0.8396,
+        "unclear": 0.0549,
+        "other": 0.0298
+      },
+      "kind_margin": 0.7639,
+      "module": "documents_kyc",
+      "module_probs": {
+        "assignment": 0.0796,
+        "vehicle_creation": 0.005,
+        "driver_creation": 0.0225,
+        "onboarding": 0.0901,
+        "documents_kyc": 0.7552,
+        "maintenance": 0.0336,
+        "payouts": 0.0097,
+        "access_app": 0.003,
+        "reports": 0.0013
+      },
+      "module_margin": 0.6651,
+      "urgency": 1.233412075078536,
+      "instructs_bot": 0.3296,
+      "model": "fastino/GLiNER2.5-Decide",
+      "overridden_by_rule": null
+    },
+    "sop": {
+      "answerable": true,
+      "hits": [
+        {
+          "chunk_id": "SOP-DOC-01#2",
+          "sop_id": "SOP-DOC-01",
+          "title": "Upload or renew RC, insurance, fitness certificate and permit",
+          "section": "2",
+          "dense": 0.4888,
+          "sparse": 0.1175,
+          "rerank": 0.8723331689834595,
+          "rank": 0,
+          "text": "Upload or renew RC, insurance, fitness certificate and permit > Where to upload a document\n1. Open the vehicle card and go to the Documents tab.\n2. Choose the document type: RC, Insurance, Fitness certificate or Permit.\n3. Upload the file and enter the valid-till date.\n4. Press Save. The status shows Uploaded and then Verified.\nThe fitness certificate is uploaded in the same Documents tab of the vehicle card under Fitness certificate."
+        },
+        {
+          "chunk_id": "SOP-DOC-01#4",
+          "sop_id": "SOP-DOC-01",
+          "title": "Upload or renew RC, insurance, fitness certificate and permit",
+          "section": "4",
+          "dense": 0.5007,
+          "sparse": 0.1296,
+          "rerank": 0.8293058276176453,
+          "rank": 1,
+          "text": "Upload or renew RC, insurance, fitness certificate and permit > Quick answer (Hinglish)\nVehicle card ke Documents tab mein jaake document type (RC, Insurance, Fitness certificate, Permit) chuno aur file upload karo. File 5 MB se chhoti aur PDF, JPG ya PNG honi chahiye. हिंदी में: फिटनेस सर्टिफिकेट के लिए गाड़ी के कार्ड में Documents टैब खोलें, Fitness certificate चुनें और फाइल अपलोड करें।"
+        },
+        {
+          "chunk_id": "SOP-VEH-01#4",
+          "sop_id": "SOP-VEH-01",
+          "title": "Create a vehicle (standard plates, chassis and engine fields)",
+          "section": "4",
+          "dense": 0.504,
+          "sparse": 0.11,
+          "rerank": 0.8170153498649597,
+          "rank": 2,
+          "text": "Create a vehicle (standard plates, chassis and engine fields) > Quick answer (Hinglish)\nVehicles mein Add vehicle dabao, registration number, chassis aur engine number RC dekh ke daalo, RC upload karke Save karo. Save ke baad vehicle Pending approval mein dikhega. Chassis invalid aaye to RC se dobara type karo."
+        }
+      ],
+      "cited_chunk_ids": [],
+      "reply_text": null,
+      "degraded": false
+    },
+    "decision": {
+      "rule_id": "R02_NO_MATCH",
+      "explanation": "'KA05MJ9999' matched nothing in Fleet Portal (best KA 05 MJ 1234 at 0.60 < 0.75); not guessing.",
+      "action": "ask_clarification",
+      "risk_tier": "auto",
+      "requires_approval": false,
+      "planner_action": "ask_clarification",
+      "overrode_planner": false,
+      "clarifying_slot": "vehicle",
+      "reply_hint": "no_match"
+    },
+    "ticket": null,
+    "pending_action": null,
+    "guard": {
+      "safety": "Safe",
+      "language_ok": true,
+      "pii_ok": true,
+      "promise_ok": true,
+      "id_echo_ok": true,
+      "grounding_ok": true,
+      "regenerated": false,
+      "used_template": true,
+      "detail": "Safety: Safe\nCategories: None"
+    },
+    "reply": {
+      "text": "KA05MJ9999 portal mein nahi mila. Kripya number check karke dobara bhejein.",
+      "language": "hi-Latn",
+      "wamid": "wamid.SIM.OUT.o0023",
+      "quoted_wamid": "wamid.SIM.m0022",
+      "sent": [
+        {
+          "kind": "question",
+          "text": "KA05MJ9999 portal mein nahi mila. Kripya number check karke dobara bhejein.",
+          "language": "hi-Latn",
+          "wamid": "wamid.SIM.OUT.o0023",
+          "quoted_wamid": "wamid.SIM.m0022",
+          "ts": "2026-12-09T01:06:22.269371+05:30"
+        }
+      ]
+    },
+    "sie_calls": [
+      {
+        "step": "redact",
+        "primitive": "extract",
+        "model": "superlinked/pii-redact",
+        "latency_ms": 1127.0,
+        "request_id": "01a25727-f71e-7a52-9b66-1c05b3016ad3",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.extract",
+        "primitive": "extract",
+        "model": "fastino/gliner2-large-v1",
+        "latency_ms": 435.0,
+        "request_id": "01a25727-f892-7161-ae53-ab3393817f11",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify.shield",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 998.9,
+        "request_id": "01a25727-faa5-7bc0-9494-bc90b9ff5b77",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 1001.3,
+        "request_id": "01a25727-faa3-7b41-b979-b93e4e8b59ef",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 999.9,
+        "request_id": "01a25727-fa9f-7d53-ac18-721dabfd3eb4",
+        "credits": 5.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 1000.3,
+        "request_id": "01a25727-faa1-7722-a7fc-fa6e3523c681",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 1005.1,
+        "request_id": "01a25727-fa9a-7121-972e-53f57df5361f",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 1614.0,
+        "request_id": "01a25727-faa4-7a11-af3b-c0772855bc4b",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 696.5,
+        "request_id": "01a25727-fd7f-7381-a9af-3cbc100fb76b",
+        "credits": 16.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 403.4,
+        "request_id": "01a25727-fede-7053-80bf-78802a3409f7",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 451.8,
+        "request_id": "01a25728-0076-7872-ad47-7eaa0eece7af",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 1852.6,
+        "request_id": "01a25728-0365-74e2-979f-bafd0693bee4",
+        "credits": 82.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 382.9,
+        "request_id": "01a25728-09b3-7392-abcc-ab49f00d51a1",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 676.8,
+        "request_id": "01a25728-0c29-7cb3-8215-405124e0a97b",
+        "credits": 5.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 9523.6,
+        "request_id": "01a25728-0eeb-7913-b3c2-b865952f1b7c",
+        "credits": 154.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "guard",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3Guard-Gen-4B",
+        "latency_ms": 391.1,
+        "request_id": "01a25728-331a-7f31-b18c-82b54cf8a59c",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      }
+    ],
+    "degraded": [],
+    "timings_ms": {
+      "normalise": 0.2,
+      "lang": 0.2,
+      "redact": 2255.0,
+      "sie.extract": 435.0,
+      "sie.classify.shield": 998.9,
+      "sie.encode": 3401.6,
+      "sie.classify": 3005.3,
+      "sie.score": 1825.1,
+      "match": 40.7,
+      "portal.lookup": 0.0,
+      "llm.plan": 23824.1,
+      "rules": 0.4,
+      "guard": 784.2,
+      "total": 16510.7
+    }
+  },
+  "inbound": [
+    {
+      "wamid": "wamid.SIM.m0022",
+      "ts": "2026-12-09T01:05:57+05:30",
+      "format": "text",
+      "language": "hi-Latn",
+      "sender_role": "field_agent",
+      "text_masked": "KA05MJ9999 ka RC upload nahi ho raha",
+      "media": null
+    }
+  ],
+  "inbound_of": "I-20261209-0007",
+  "outbound": [
+    {
+      "wamid": "wamid.SIM.OUT.o0023",
+      "kind": "question",
+      "status": "sent",
+      "attempts": 1,
+      "created_at": "2026-12-09T01:06:22.264417+05:30",
+      "text": "KA05MJ9999 portal mein nahi mila. Kripya number check karke dobara bhejein.",
+      "quote": "wamid.SIM.m0022"
+    }
+  ],
+  "sent": [
+    {
+      "wamid": "wamid.SIM.OUT.o0023",
+      "kind": "question",
+      "language": "hi-Latn",
+      "quoted_wamid": "wamid.SIM.m0022",
+      "ts": "2026-12-09T01:06:22.264417+05:30",
+      "text": "KA05MJ9999 portal mein nahi mila. Kripya number check karke dobara bhejein.",
+      "source": "outbound_messages"
+    }
+  ],
+  "not_delivered": [],
+  "pending_actions": [],
+  "sie": {
+    "calls": 16,
+    "credits": 277.0,
+    "errors": 0,
+    "per_model": {
+      "Qwen/Qwen3.8-27B-FP8": {
+        "calls": 2,
+        "credits": 236.0,
+        "latency_ms": 11376.2
+      },
+      "Qwen/Qwen3-Reranker-4B": {
+        "calls": 3,
+        "credits": 22.0,
+        "latency_ms": 1825.1
+      },
+      "fastino/GLiNER2.5-Decide": {
+        "calls": 4,
+        "credits": 11.0,
+        "latency_ms": 4004.2
+      },
+      "BAAI/bge-m3": {
+        "calls": 4,
+        "credits": 4.0,
+        "latency_ms": 3401.6
+      },
+      "Qwen/Qwen3Guard-Gen-4B": {
+        "calls": 1,
+        "credits": 2.0,
+        "latency_ms": 391.1
+      },
+      "superlinked/pii-redact": {
+        "calls": 1,
+        "credits": 1.0,
+        "latency_ms": 1127.0
+      },
+      "fastino/gliner2-large-v1": {
+        "calls": 1,
+        "credits": 1.0,
+        "latency_ms": 435.0
+      }
+    }
+  }
+}

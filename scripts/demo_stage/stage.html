@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GaadiDesk demo stage</title>
+<!-- Recording surface for scripts/record_demo.py: the WhatsApp simulator (left) and the ops dashboard (right) in iframes,
+     a title strip and a caption bar. Driven from Python through window.stage (page.evaluate). No network access of its own. -->
+<style>
+:root{
+  --bg:#0c1118; --panel:#141b26; --panel2:#1b2432; --line:#273244; --text:#e7edf6; --mute:#8b9ab0;
+  --ticket:#22c55e; --sop:#38bdf8; --ask:#a78bfa; --hold:#fb923c; --ign:#7d8ba1; --bad:#f87171; --warn:#facc15;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --top:64px; --cap:104px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+#top{position:absolute;left:0;right:0;top:0;height:var(--top);display:flex;align-items:center;gap:18px;padding:0 26px;
+  background:linear-gradient(90deg,#101826,#152033);border-bottom:1px solid var(--line)}
+#top .logo{font-weight:800;font-size:26px;letter-spacing:.01em}
+#top .logo b{color:var(--ticket)}
+#top .sub{font-size:19px;color:#c9d4e3}
+#top .sp{flex:1}
+#top .pill{font-size:16px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:#c9d4e3;white-space:nowrap}
+#top .mode{display:flex;align-items:center;gap:8px}
+#top .mode i{width:10px;height:10px;border-radius:50%;background:var(--ticket);box-shadow:0 0 10px var(--ticket)}
+#top .mode.fake i{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+#panes{position:absolute;left:0;right:0;top:var(--top);bottom:var(--cap);display:flex;background:var(--line);gap:2px}
+.pane{position:relative;height:100%;background:#fff;overflow:hidden;transition:width .45s ease}
+#p-sim{width:40%} #p-dash{flex:1;background:var(--bg)}
+.pane iframe{border:0;width:100%;height:100%;display:block}
+.pane .tag{position:absolute;right:10px;bottom:10px;font:12px var(--mono);padding:3px 9px;border-radius:6px;
+  background:#0c1118cc;color:#c9d4e3;border:1px solid var(--line);pointer-events:none}
+body.dash #p-sim{width:0}
+#cap{position:absolute;left:0;right:0;bottom:0;height:var(--cap);display:flex;align-items:center;gap:22px;padding:0 26px;
+  background:var(--panel);border-top:1px solid var(--line)}
+#cap .case{min-width:92px;text-align:center;font:800 30px/1 var(--mono);padding:14px 12px;border-radius:12px;
+  background:var(--panel2);border:2px solid var(--c,var(--sop));color:var(--c,var(--sop))}
+#cap .txt{flex:1;min-width:0}
+#cap .t1{font-size:27px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cap .t2{font:19px/1.35 var(--mono);color:var(--c2,var(--mute));margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:26px}
+#cap .dots{display:flex;gap:7px;align-items:center}
+#cap .dots span{font:13px var(--mono);padding:4px 7px;border-radius:7px;border:1px solid var(--line);color:var(--mute)}
+#cap .dots span.done{color:var(--text);border-color:#3b4a60;background:var(--panel2)}
+#cap .dots span.on{color:#0c1118;background:var(--sop);border-color:var(--sop);font-weight:700}
+#cap .clock{font:14px var(--mono);color:var(--mute);text-align:right;min-width:150px;line-height:1.5}
+#cap .clock b{color:var(--text);font-weight:600}
+.fx{position:absolute;pointer-events:none;z-index:20}
+.ping{width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid var(--warn);background:#facc1533;
+  animation:ping .9s ease-out forwards}
+@keyframes ping{from{transform:scale(.35);opacity:1}to{transform:scale(1.6);opacity:0}}
+#hl{display:none;border:3px solid var(--warn);border-radius:10px;box-shadow:0 0 0 4000px #0c111866;transition:all .35s ease}
+#hl b{position:absolute;left:-3px;bottom:calc(100% + 8px);white-space:nowrap;font:700 18px/1 -apple-system,system-ui,sans-serif;
+  background:var(--warn);color:#0c1118;padding:7px 12px;border-radius:8px}
+.overlay{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(1200px 700px at 30% 20%,#17243a,#0b1017 70%)}
+.overlay.on{display:flex;animation:fade .5s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.card{width:1500px;max-width:92vw}
+.card h1{font-size:64px;margin:0 0 6px;letter-spacing:-.01em}
+.card h1 b{color:var(--ticket)}
+.card .lead{font-size:28px;color:#c9d4e3;margin:0 0 34px}
+.card .rows{display:grid;grid-template-columns:150px 1fr;gap:16px 26px;font-size:24px;line-height:1.4}
+.card .rows dt{font-weight:800;color:var(--sop);text-transform:uppercase;letter-spacing:.06em;font-size:19px;padding-top:4px}
+.card .rows dd{margin:0;color:#e7edf6}
+.card .foot{margin-top:38px;font-size:19px;color:var(--mute);border-top:1px solid var(--line);padding-top:18px}
+.card .foot code{font-family:var(--mono);color:#c9d4e3}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px}
+.kpi{background:#141b26cc;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.kpi .v{font:800 46px/1.1 -apple-system,system-ui,sans-serif;color:var(--text)}
+.kpi .v small{font-size:22px;color:var(--mute);font-weight:600;margin-left:6px}
+.kpi .l{font-size:19px;color:#c9d4e3;margin-top:6px}
+.kpi .s{font:15px var(--mono);color:var(--mute);margin-top:6px}
+.kpi.good .v{color:var(--ticket)} .kpi.warn .v{color:var(--hold)} .kpi.info .v{color:var(--sop)}
+.card h2{font-size:22px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin:26px 0 10px}
+/* the summary card holds up to four rows of numbers: keep it inside 1080 px */
+#sumcard h1{font-size:54px;margin-bottom:2px}
+#sumcard .lead{font-size:23px;margin-bottom:6px}
+#sumcard h2{font-size:18px;margin:20px 0 8px}
+#sumcard .kpis{gap:14px}
+#sumcard .kpi{padding:12px 18px}
+#sumcard .kpi .v{font-size:40px}
+#sumcard .kpi .l{font-size:18px;margin-top:3px}
+#sumcard .kpi .s{font-size:14px;margin-top:3px}
+#sumcard .foot{margin-top:24px;padding-top:12px;font-size:17px}
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="logo">Gaadi<b>Desk</b></div>
+  <div class="sub">WhatsApp support triage for a fleet portal</div>
+  <div class="sp"></div>
+  <div class="pill">Infer-a-thon Track 1</div>
+  <div class="pill mode" id="mode"><i></i><span id="modetxt">live SIE calls</span></div>
+</div>
+<div id="panes">
+  <div class="pane" id="p-sim"><iframe id="sim" title="WhatsApp simulator"></iframe><div class="tag">WhatsApp group (simulator)</div></div>
+  <div class="pane" id="p-dash"><iframe id="dash" title="Ops dashboard"></iframe><div class="tag">ops dashboard /ui</div></div>
+</div>
+<div id="cap">
+  <div class="case" id="case">GD</div>
+  <div class="txt"><div class="t1" id="t1">Starting the stack</div><div class="t2" id="t2"></div></div>
+  <div class="dots" id="dots"></div>
+  <div class="clock" id="clock"></div>
+</div>
+<div class="fx" id="hl"><b id="hltxt"></b></div>
+<div class="overlay" id="intro"><div class="card" id="introcard"></div></div>
+<div class="overlay" id="summary"><div class="card" id="sumcard"></div></div>
+<script>
+const q = new URLSearchParams(location.search);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const COL = {D1:"var(--ticket)",D2:"var(--ticket)",D3:"var(--ask)",D4:"var(--sop)",D5:"var(--hold)",D6:"var(--ask)",
+             D7:"var(--sop)",D8:"var(--ticket)",D9:"var(--bad)",Proof:"var(--warn)"};
+const ACTCOL = {raise_ticket:"var(--ticket)",reply_sop:"var(--sop)",ask_clarification:"var(--ask)",hold_for_approval:"var(--hold)",ignore:"var(--ign)"};
+const CASES = (q.get("cases") || "D1,D2,D3,D4,D5,D6,D7,D8,D9").split(",").concat(["Proof"]);
+$("#dots").innerHTML = CASES.map(c => `<span data-c="${esc(c)}">${esc(c)}</span>`).join("");
+if (q.get("mode") === "fake") { $("#mode").classList.add("fake"); $("#modetxt").textContent = "SIE_FAKE replay"; }
+$("#sim").src = q.get("sim") || "about:blank";
+$("#dash").src = q.get("dash") || "about:blank";
+
+window.stage = {
+  caption(tag, title, result, actionOrColor) {
+    $("#case").textContent = tag || "";
+    $("#cap").style.setProperty("--c", COL[tag] || "var(--sop)");
+    $("#t1").textContent = title || "";
+    this.result(result || "", actionOrColor);
+    let seen = true;
+    document.querySelectorAll("#dots span").forEach(s => {
+      if (s.dataset.c === tag) { s.className = "on"; seen = false; } else { s.className = seen && CASES.includes(tag) ? "done" : ""; }
+    });
+  },
+  result(text, action) {
+    $("#t2").textContent = text || "";
+    $("#cap").style.setProperty("--c2", ACTCOL[action] || (action && action.startsWith("var(") ? action : "var(--mute)"));
+  },
+  clock(html) { $("#clock").innerHTML = html || ""; },
+  layout(name) { document.body.classList.toggle("dash", name === "dash"); },
+  ping(x, y) {
+    const d = document.createElement("div"); d.className = "fx ping"; d.style.left = x + "px"; d.style.top = y + "px";
+    document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
+  },
+  highlight(r, label) {
+    const h = $("#hl");
+    if (!r) { h.style.display = "none"; return; }
+    const pad = 6;
+    Object.assign(h.style, {display: "block", left: (r.x - pad) + "px", top: (r.y - pad) + "px",
+                            width: (r.width + 2 * pad) + "px", height: (r.height + 2 * pad) + "px"});
+    $("#hltxt").textContent = label || ""; $("#hltxt").style.display = label ? "block" : "none";
+    if (r.y < 70) { $("#hltxt").style.bottom = "auto"; $("#hltxt").style.top = "calc(100% + 8px)"; }
+    else { $("#hltxt").style.top = "auto"; $("#hltxt").style.bottom = "calc(100% + 8px)"; }
+  },
+  intro(d) {
+    if (!d) { $("#intro").classList.remove("on"); return; }
+    $("#introcard").innerHTML = `<h1>Gaadi<b>Desk</b></h1><p class="lead">${esc(d.lead)}</p>
+      <dl class="rows">${(d.rows || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+      <div class="foot">${esc(d.foot)}</div>`;
+    $("#intro").classList.add("on");
+  },
+  summary(d) {
+    if (!d) { $("#summary").classList.remove("on"); return; }
+    const kp = k => `<div class="kpi ${esc(k.tone || "")}"><div class="v">${esc(k.value)}${k.unit ? `<small>${esc(k.unit)}</small>` : ""}</div>
+      <div class="l">${esc(k.label)}</div>${k.sub ? `<div class="s">${esc(k.sub)}</div>` : ""}</div>`;
+    $("#sumcard").innerHTML = `<h1>${esc(d.title)}</h1><p class="lead">${esc(d.lead)}</p>` +
+      (d.groups || []).map(g => `<h2>${esc(g.title)}</h2><div class="kpis">${g.kpis.map(kp).join("")}</div>`).join("") +
+      `<div class="foot">${esc(d.foot)}</div>`;
+    $("#summary").classList.add("on");
+  },
+};
+</script>
+</body>
+</html>

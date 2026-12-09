@@ -1,0 +1,496 @@
+{
+  "incident_id": "I-20261209-0004",
+  "origin_incident": "I-20261209-0004",
+  "status": "CLOSED",
+  "language": "hi-Latn",
+  "created_at": "2026-12-09T01:03:05.144788+05:30",
+  "record_created_at": "2026-12-08T19:33:24.984311+00:00",
+  "decision_record": {
+    "schema_version": "1.0",
+    "incident_id": "I-20261209-0004",
+    "trace_id": "I-20261209-0004",
+    "chat_id": "120363000000000001@g.us",
+    "message_ids": [
+      "wamid.SIM.m0015"
+    ],
+    "sender": {
+      "id_masked": "IN.…0001",
+      "name": "Ravi (Pune field)",
+      "role": "field_agent"
+    },
+    "received_at": "2026-12-09T01:03:05+05:30",
+    "inputs": [
+      {
+        "wamid": "wamid.SIM.m0015",
+        "format": "text",
+        "derived_by": null
+      }
+    ],
+    "language": "hi-Latn",
+    "extraction": [
+      {
+        "label": "vehicle_reg",
+        "raw": "MH12QW4471",
+        "normalised": "MH12QW4471",
+        "score": 1.0,
+        "source": "regex",
+        "origin_format": "text",
+        "span": {
+          "block_id": "wamid.SIM.m0015:text",
+          "start": 0,
+          "end": 10,
+          "text": "MH12QW4471"
+        }
+      },
+      {
+        "label": "error_code",
+        "raw": "ASN-423",
+        "normalised": "ASN-423",
+        "score": 1.0,
+        "source": "regex",
+        "origin_format": "text",
+        "span": {
+          "block_id": "wamid.SIM.m0015:text",
+          "start": 32,
+          "end": 39,
+          "text": "ASN-423"
+        }
+      },
+      {
+        "label": "error_message",
+        "raw": "assign nahi ho rahi",
+        "normalised": null,
+        "score": 0.457,
+        "source": "sie.gliner2",
+        "origin_format": "text",
+        "span": {
+          "block_id": "wamid.SIM.m0015:text",
+          "start": 11,
+          "end": 30,
+          "text": "assign nahi ho rahi"
+        }
+      }
+    ],
+    "match": [
+      {
+        "entity_label": "vehicle_reg",
+        "query": "MH12QW4471",
+        "status": "matched",
+        "best": {
+          "id": "MH12QW4471",
+          "display": "MH 12 QW 4471",
+          "confidence": 1.0,
+          "reasons": [
+            "exact canonical match"
+          ]
+        },
+        "alternatives": [
+          {
+            "id": "KA42UD4471",
+            "display": "KA 42 UD 4471",
+            "confidence": 0.5,
+            "reasons": [
+              "M->K letter substitution, cost 1.0",
+              "H->A letter substitution, cost 1.0",
+              "1->4 digit substitution, cost 1.0",
+              "Q->U letter substitution, cost 1.0",
+              "W->D letter substitution, cost 1.0"
+            ]
+          },
+          {
+            "id": "MH24SL4271",
+            "display": "MH 24 SL 4271",
+            "confidence": 0.5,
+            "reasons": [
+              "1->2 digit substitution, cost 1.0",
+              "2->4 digit substitution, cost 1.0",
+              "Q->S letter substitution, cost 1.0",
+              "W->L letter substitution, cost 1.0",
+              "4->2 digit substitution, cost 1.0"
+            ]
+          }
+        ],
+        "method": "exact",
+        "thresholds": {
+          "accept": 0.9,
+          "margin_cost": 1.0,
+          "no_match": 0.75
+        }
+      }
+    ],
+    "portal": {
+      "available": true,
+      "fetched_at": "2026-12-08T19:33:16+00:00",
+      "vehicle": {
+        "reg_canonical": "MH12QW4471",
+        "reg_display": "MH 12 QW 4471",
+        "state": "MH",
+        "rto": 12,
+        "series": "QW",
+        "num": 4471,
+        "kind": "std",
+        "status": "under_maintenance",
+        "chassis_last6": "B2CMYM",
+        "make_model": "SUV EV",
+        "hub": "Pune",
+        "created_at": "2026-10-22"
+      },
+      "active_assignment": null,
+      "assigned_driver_status": null,
+      "open_work_orders": [
+        {
+          "wo_id": "WO-311",
+          "vehicle_reg": "MH12QW4471",
+          "status": "open",
+          "opened_at": "2026-11-27",
+          "description": "Battery pack replacement",
+          "estimate": 18000,
+          "invoice_amount": 18500,
+          "invoice_status": "pending_approval",
+          "approved_by": null
+        }
+      ],
+      "vehicle_documents": [
+        {
+          "id": 1876,
+          "owner_type": "vehicle",
+          "owner_id": "MH12QW4471",
+          "doc_type": "RC",
+          "status": "valid",
+          "expiry_date": "2028-03-20",
+          "uploaded_at": "2026-08-19"
+        },
+        {
+          "id": 1877,
+          "owner_type": "vehicle",
+          "owner_id": "MH12QW4471",
+          "doc_type": "Insurance",
+          "status": "valid",
+          "expiry_date": "2027-01-02",
+          "uploaded_at": "2026-10-15"
+        },
+        {
+          "id": 1878,
+          "owner_type": "vehicle",
+          "owner_id": "MH12QW4471",
+          "doc_type": "Fitness",
+          "status": "valid",
+          "expiry_date": "2029-06-28",
+          "uploaded_at": "2026-09-21"
+        }
+      ],
+      "driver": null,
+      "onboarding": null,
+      "driver_documents": []
+    },
+    "classification": {
+      "kind": "flow_confusion",
+      "kind_probs": {
+        "flow_confusion": 0.2487,
+        "bug": 0.5293,
+        "unclear": 0.1454,
+        "other": 0.0766
+      },
+      "kind_margin": 0.2806,
+      "module": "assignment",
+      "module_probs": {
+        "assignment": 0.5218,
+        "vehicle_creation": 0.0078,
+        "driver_creation": 0.0649,
+        "onboarding": 0.201,
+        "documents_kyc": 0.064,
+        "maintenance": 0.0827,
+        "payouts": 0.0444,
+        "access_app": 0.0101,
+        "reports": 0.0032
+      },
+      "module_margin": 0.3208,
+      "urgency": 1.265107903961377,
+      "instructs_bot": 0.3391,
+      "model": "fastino/GLiNER2.5-Decide",
+      "overridden_by_rule": "R05_KNOWN_USER_ERROR"
+    },
+    "sop": {
+      "answerable": true,
+      "hits": [
+        {
+          "chunk_id": "SOP-ASN-03#4",
+          "sop_id": "SOP-ASN-03",
+          "title": "Why assignment is blocked (maintenance, KYC pending, expired documents)",
+          "section": "4",
+          "dense": 0.5606,
+          "sparse": 0.2743,
+          "rerank": 0.9992820620536804,
+          "rank": 0,
+          "text": "Why assignment is blocked (maintenance, KYC pending, expired documents) > Quick answer (Hinglish)\nASN-423 ka matlab gaadi maintenance mein hai. Jab tak open work order close nahi hota, assign nahi hoga, ye bug nahi hai. KYC pending ho ya document expire ho gaya ho to pehle wo theek karo."
+        },
+        {
+          "chunk_id": "SOP-MNT-01#4",
+          "sop_id": "SOP-MNT-01",
+          "title": "Open, update and close a maintenance work order; service schedules",
+          "section": "4",
+          "dense": 0.5217,
+          "sparse": 0.1391,
+          "rerank": 0.9980497360229492,
+          "rank": 1,
+          "text": "Open, update and close a maintenance work order; service schedules > Quick answer (Hinglish)\nMaintenance tab mein New work order banao. Jab tak work order open hai gaadi Under maintenance rahegi aur assign nahi hogi (ASN-423). Kaam hone par Close work order dabao, gaadi Active ho jayegi."
+        },
+        {
+          "chunk_id": "SOP-ASN-03#2",
+          "sop_id": "SOP-ASN-03",
+          "title": "Why assignment is blocked (maintenance, KYC pending, expired documents)",
+          "section": "2",
+          "dense": 0.4853,
+          "sparse": 0.1967,
+          "rerank": 0.9975391626358032,
+          "rank": 2,
+          "text": "Why assignment is blocked (maintenance, KYC pending, expired documents) > Vehicle under maintenance (ASN-423)\nASN-423 \"Vehicle under maintenance\" is expected while the vehicle has an open work order. It is not a bug.\n1. Open the vehicle card and go to the Maintenance tab.\n2. Find the open work order (for example WO-311).\n3. Ask the garage or ops to complete and close the work order.\n4. After it is closed the vehicle status returns to Active and you can assign a driver."
+        }
+      ],
+      "cited_chunk_ids": [
+        "SOP-ASN-03#4",
+        "SOP-MNT-01#4",
+        "SOP-ASN-03#2"
+      ],
+      "reply_text": null,
+      "degraded": false
+    },
+    "decision": {
+      "rule_id": "R05_KNOWN_USER_ERROR",
+      "explanation": "Error ASN-423 is expected while an open work order (WO-311) exists on the vehicle; answered with SOP-ASN-03 instead of a ticket.",
+      "action": "reply_sop",
+      "risk_tier": "auto",
+      "requires_approval": false,
+      "planner_action": "reply_sop",
+      "overrode_planner": false,
+      "clarifying_slot": "none",
+      "reply_hint": null
+    },
+    "ticket": null,
+    "pending_action": null,
+    "guard": {
+      "safety": "Safe",
+      "language_ok": true,
+      "pii_ok": true,
+      "promise_ok": true,
+      "id_echo_ok": true,
+      "grounding_ok": true,
+      "regenerated": false,
+      "used_template": false,
+      "detail": "Safety: Safe\nCategories: None"
+    },
+    "reply": {
+      "text": "ASN-423 ka matlab hai gaadi abhi maintenance mein hai, ye bug nahi hai. *MH12QW4471* par open work order *WO-311* (Battery pack replacement) hai. Garage/ops se karwa ke Close work order dabao, phir gaadi Active ho jayegi aur assign ho jayegi.\nSource: SOP-ASN-03 §4",
+      "language": "hi-Latn",
+      "wamid": "wamid.SIM.OUT.o0016",
+      "quoted_wamid": "wamid.SIM.m0015",
+      "sent": [
+        {
+          "kind": "reply",
+          "text": "ASN-423 ka matlab hai gaadi abhi maintenance mein hai, ye bug nahi hai. *MH12QW4471* par open work order *WO-311* (Battery pack replacement) hai. Garage/ops se karwa ke Close work order dabao, phir gaadi Active ho jayegi aur assign ho jayegi.\nSource: SOP-ASN-03 §4",
+          "language": "hi-Latn",
+          "wamid": "wamid.SIM.OUT.o0016",
+          "quoted_wamid": "wamid.SIM.m0015",
+          "ts": "2026-12-09T01:03:24.983230+05:30"
+        }
+      ]
+    },
+    "sie_calls": [
+      {
+        "step": "redact",
+        "primitive": "extract",
+        "model": "superlinked/pii-redact",
+        "latency_ms": 1184.0,
+        "request_id": "01a25725-569b-7cb3-a1e6-0ed85a76104d",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.extract",
+        "primitive": "extract",
+        "model": "fastino/gliner2-large-v1",
+        "latency_ms": 467.8,
+        "request_id": "01a25725-5881-7bb1-9022-9bd87330259c",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify.shield",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 898.2,
+        "request_id": "01a25725-5a86-77c3-b17e-e78b9ba866f0",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 903.1,
+        "request_id": "01a25725-5a81-7f33-bb1e-6486e6b388ee",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 927.6,
+        "request_id": "01a25725-5a8e-7400-adc8-e89a0f10812e",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 935.1,
+        "request_id": "01a25725-5a90-7231-9a83-5740556959fa",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 1068.8,
+        "request_id": "01a25725-5ad7-79f0-a602-f4576d2a5959",
+        "credits": 6.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 537.9,
+        "request_id": "01a25725-5bf7-74b0-9839-5cae06361f17",
+        "credits": 17.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 8264.8,
+        "request_id": "01a25725-5e5b-79e2-9f52-28c0aa7649d8",
+        "credits": 172.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "guard",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3Guard-Gen-4B",
+        "latency_ms": 381.9,
+        "request_id": "01a25725-7e96-7be0-96d0-cd05d7b9b31a",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      }
+    ],
+    "degraded": [],
+    "timings_ms": {
+      "normalise": 0.1,
+      "lang": 0.2,
+      "redact": 2368.5,
+      "sie.extract": 467.8,
+      "sie.classify.shield": 898.2,
+      "sie.encode": 903.1,
+      "sie.classify": 2931.5,
+      "sie.score": 537.9,
+      "match": 42.8,
+      "portal.lookup": 4.2,
+      "llm.plan": 16531.8,
+      "rules": 0.5,
+      "guard": 767.7,
+      "total": 11346.5
+    }
+  },
+  "inbound": [
+    {
+      "wamid": "wamid.SIM.m0015",
+      "ts": "2026-12-09T01:03:05+05:30",
+      "format": "text",
+      "language": "hi-Latn",
+      "sender_role": "field_agent",
+      "text_masked": "MH12QW4471 assign nahi ho rahi, ASN-423 aa raha hai",
+      "media": null
+    }
+  ],
+  "inbound_of": "I-20261209-0004",
+  "outbound": [
+    {
+      "wamid": "wamid.SIM.OUT.o0016",
+      "kind": "reply",
+      "status": "sent",
+      "attempts": 1,
+      "created_at": "2026-12-09T01:03:24.979282+05:30",
+      "text": "ASN-423 ka matlab hai gaadi abhi maintenance mein hai, ye bug nahi hai. *MH12QW4471* par open work order *WO-311* (Battery pack replacement) hai. Garage/ops se karwa ke Close work order dabao, phir gaadi Active ho jayegi aur assign ho jayegi.\nSource: SOP-ASN-03 §4",
+      "quote": "wamid.SIM.m0015"
+    }
+  ],
+  "sent": [
+    {
+      "wamid": "wamid.SIM.OUT.o0016",
+      "kind": "reply",
+      "language": "hi-Latn",
+      "quoted_wamid": "wamid.SIM.m0015",
+      "ts": "2026-12-09T01:03:24.979282+05:30",
+      "text": "ASN-423 ka matlab hai gaadi abhi maintenance mein hai, ye bug nahi hai. *MH12QW4471* par open work order *WO-311* (Battery pack replacement) hai. Garage/ops se karwa ke Close work order dabao, phir gaadi Active ho jayegi aur assign ho jayegi.\nSource: SOP-ASN-03 §4",
+      "source": "outbound_messages"
+    }
+  ],
+  "not_delivered": [],
+  "pending_actions": [],
+  "sie": {
+    "calls": 10,
+    "credits": 207.0,
+    "errors": 0,
+    "per_model": {
+      "Qwen/Qwen3.8-27B-FP8": {
+        "calls": 1,
+        "credits": 172.0,
+        "latency_ms": 8264.8
+      },
+      "Qwen/Qwen3-Reranker-4B": {
+        "calls": 1,
+        "credits": 17.0,
+        "latency_ms": 537.9
+      },
+      "fastino/GLiNER2.5-Decide": {
+        "calls": 4,
+        "credits": 13.0,
+        "latency_ms": 3829.7
+      },
+      "Qwen/Qwen3Guard-Gen-4B": {
+        "calls": 1,
+        "credits": 2.0,
+        "latency_ms": 381.9
+      },
+      "superlinked/pii-redact": {
+        "calls": 1,
+        "credits": 1.0,
+        "latency_ms": 1184.0
+      },
+      "fastino/gliner2-large-v1": {
+        "calls": 1,
+        "credits": 1.0,
+        "latency_ms": 467.8
+      },
+      "BAAI/bge-m3": {
+        "calls": 1,
+        "credits": 1.0,
+        "latency_ms": 903.1
+      }
+    }
+  }
+}

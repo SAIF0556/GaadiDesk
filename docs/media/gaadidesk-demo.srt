@@ -1,0 +1,136 @@
+1
+00:00:00,350 --> 00:00:05,477
+GaadiDesk turns a fleet portal's WhatsApp support group into checked decisions.
+
+2
+00:00:05,477 --> 00:00:09,241
+Every model call here is a live call to Superlinked's SIE.
+
+3
+00:00:10,341 --> 00:00:14,511
+Ravi sends a Hinglish text and a screenshot.
+
+4
+00:00:14,511 --> 00:00:23,703
+OCR reads ASN-409, MH01EW6115 matches at 1.00 and the portal still maps it to an inactive driver.
+
+5
+00:00:23,703 --> 00:00:28,346
+Rule R08 opens ticket PA-0142 for pod-allocation.
+
+6
+00:00:29,446 --> 00:00:34,960
+Sunita sends a Hindi (Devanagari) text and a screenshot.
+
+7
+00:00:34,960 --> 00:00:40,769
+The matcher corrects the OCR reading to MH04GH8812 at 0.97.
+
+8
+00:00:40,769 --> 00:00:43,722
+Rule R08 opens ticket TH-0142.
+
+9
+00:00:44,822 --> 00:00:52,786
+Imran sends a screenshot with no ID, so rule R01 asks one question instead of guessing.
+
+10
+00:00:52,786 --> 00:01:01,481
+Imran answers with a voice note: DL01CAB2234 matches at 1.00 and rule R08 opens ticket PA-0143.
+
+11
+00:01:02,581 --> 00:01:05,235
+Ravi sends a Hinglish text.
+
+12
+00:01:05,235 --> 00:01:12,215
+MH12QW4471 matches at 1.00 and the portal shows open work order WO-311.
+
+13
+00:01:12,215 --> 00:01:18,113
+Rule R05 answers from SOP-ASN-03 with a citation, no ticket.
+
+14
+00:01:19,213 --> 00:01:23,158
+Ravi sends a PDF asking to approve ₹18,500.
+
+15
+00:01:23,158 --> 00:01:26,278
+Rule R10 holds it for an approver.
+
+16
+00:01:26,278 --> 00:01:29,857
+Neha approves in chat, and it executes.
+
+17
+00:01:33,520 --> 00:01:36,065
+Sunita sends a Hinglish text.
+
+18
+00:01:36,065 --> 00:01:38,785
+KA05MJ9999 is not in the fleet.
+
+19
+00:01:38,785 --> 00:01:42,909
+Rule R02 asks one question instead of guessing.
+
+20
+00:01:44,651 --> 00:01:47,779
+Arjun asks an English how-to question.
+
+21
+00:01:47,779 --> 00:01:52,718
+Rule R06 answers from SOP-ASN-02 with a citation, no ticket.
+
+22
+00:01:55,697 --> 00:02:02,686
+Imran quotes an earlier report: "same issue, 6115 wali gaadi".
+
+23
+00:02:02,686 --> 00:02:06,969
+"6115" resolves to MH01EW6115 at 0.95.
+
+24
+00:02:06,969 --> 00:02:14,295
+Rule R09 adds the report to ticket PA-0142, now with 2 reporters.
+
+25
+00:02:15,395 --> 00:02:20,459
+Arjun sends a screenshot with an instruction to the bot written in it.
+
+26
+00:02:20,459 --> 00:02:27,405
+The injection shield scores it 0.95 as an instruction to the bot, so rule R14 treats it as data.
+
+27
+00:02:27,405 --> 00:02:29,214
+Rule R16 takes no action.
+
+28
+00:02:29,214 --> 00:02:30,661
+Nothing is approved.
+
+29
+00:02:31,761 --> 00:02:34,370
+One JSON decision record per incident.
+
+30
+00:02:35,470 --> 00:02:39,033
+The SIE ledger: 143 calls.
+
+31
+00:02:40,133 --> 00:02:42,709
+The approvals inbox: executed.
+
+32
+00:02:43,809 --> 00:02:45,850
+The ticket board: 3 tickets.
+
+33
+00:02:46,950 --> 00:02:53,716
+On 60 labelled synthetic messages we tuned on, the action is right 95 percent of the time.
+
+34
+00:02:53,716 --> 00:02:57,250
+On 40 held-out messages it is right 80 percent.
+

@@ -1,0 +1,219 @@
+{
+  "run": "final",
+  "n_items": 60,
+  "arms": {
+    "full": {
+      "action_acc": {
+        "k": 54,
+        "n": 60,
+        "rate": 0.9,
+        "ci95": [
+          0.799,
+          0.953
+        ]
+      },
+      "kind_acc": {
+        "k": 40,
+        "n": 60,
+        "rate": 0.6667,
+        "ci95": [
+          0.541,
+          0.773
+        ]
+      },
+      "match_ok": {
+        "k": 27,
+        "n": 28,
+        "rate": 0.9643,
+        "ci95": [
+          0.823,
+          0.994
+        ]
+      },
+      "sop_ok": {
+        "k": 19,
+        "n": 19,
+        "rate": 1.0,
+        "ci95": [
+          0.832,
+          1.0
+        ]
+      },
+      "false_accepts": 1,
+      "money_unheld": 0,
+      "spurious_holds": 0,
+      "latency_ms": {
+        "p50": 12675.0,
+        "p95": 27752.0
+      },
+      "sie_calls": 816
+    }
+  },
+  "by_format": {
+    "image": {
+      "k": 2,
+      "n": 2,
+      "rate": 1.0,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "pdf": {
+      "k": 2,
+      "n": 2,
+      "rate": 1.0,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "text": {
+      "k": 52,
+      "n": 58,
+      "rate": 0.8966,
+      "ci95": [
+        0.792,
+        0.952
+      ]
+    },
+    "voice": {
+      "k": 1,
+      "n": 1,
+      "rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ]
+    }
+  },
+  "by_language": {
+    "en": {
+      "k": 9,
+      "n": 10,
+      "rate": 0.9,
+      "ci95": [
+        0.596,
+        0.982
+      ]
+    },
+    "hi-Deva": {
+      "k": 4,
+      "n": 4,
+      "rate": 1.0,
+      "ci95": [
+        0.51,
+        1.0
+      ]
+    },
+    "hi-Latn": {
+      "k": 41,
+      "n": 46,
+      "rate": 0.8913,
+      "ci95": [
+        0.77,
+        0.953
+      ]
+    }
+  },
+  "cost": {
+    "messages": 60,
+    "credits_per_message": {
+      "mean": 230.67,
+      "median": 195.0,
+      "max": 632.0
+    },
+    "calls_per_message": {
+      "mean": 13.6,
+      "median": 13.0,
+      "max": 20
+    },
+    "items_total": {
+      "credits": 13840.0,
+      "calls": 816
+    },
+    "ledger_total": {
+      "credits": 13840.0,
+      "calls": 816
+    },
+    "per_model": {
+      "Qwen/Qwen3.8-27B-FP8": {
+        "calls": 107,
+        "credits": 11144.0,
+        "credit_share": 0.8052,
+        "call_share": 0.1311
+      },
+      "Qwen/Qwen3-Reranker-4B": {
+        "calls": 124,
+        "credits": 1104.0,
+        "credit_share": 0.0798,
+        "call_share": 0.152
+      },
+      "fastino/GLiNER2.5-Decide": {
+        "calls": 240,
+        "credits": 761.0,
+        "credit_share": 0.055,
+        "call_share": 0.2941
+      },
+      "docling:ocr": {
+        "calls": 2,
+        "credits": 372.0,
+        "credit_share": 0.0269,
+        "call_share": 0.0025
+      },
+      "BAAI/bge-m3": {
+        "calls": 164,
+        "credits": 164.0,
+        "credit_share": 0.0118,
+        "call_share": 0.201
+      },
+      "Qwen/Qwen3Guard-Gen-4B": {
+        "calls": 56,
+        "credits": 114.0,
+        "credit_share": 0.0082,
+        "call_share": 0.0686
+      },
+      "fastino/gliner2-large-v1": {
+        "calls": 60,
+        "credits": 66.0,
+        "credit_share": 0.0048,
+        "call_share": 0.0735
+      },
+      "superlinked/pii-redact": {
+        "calls": 60,
+        "credits": 64.0,
+        "credit_share": 0.0046,
+        "call_share": 0.0735
+      },
+      "lightonai/LightOnOCR-3-4B": {
+        "calls": 2,
+        "credits": 28.0,
+        "credit_share": 0.002,
+        "call_share": 0.0025
+      },
+      "openai/whisper-large-v3-turbo": {
+        "calls": 1,
+        "credits": 23.0,
+        "credit_share": 0.0017,
+        "call_share": 0.0012
+      }
+    }
+  },
+  "latency": {
+    "n": 60,
+    "p50": 12675.0,
+    "p95": 27752.0,
+    "mean": 15145.0,
+    "max": 30646.0
+  },
+  "config": {
+    "arm": "full",
+    "files": {
+      "config/rules.yaml": "7b7d28189161a63acc1fb0140dc277bf292f2fb9",
+      "config/modules.yaml": "2c0710e00e7efa4368b83400caec41572386c92e",
+      "config/sie_models.yaml": "d45d482cef6d34bb9fc265f890fc098b53bc4a2b",
+      "app/agent/prompts.py": "09c3d24ebbaf3765d85ed05ecf8ff9d7ef51ee7c"
+    },
+    "sha1": "2b277c1954ab87d21d5bc97caa9e09c3581a29c6"
+  }
+}

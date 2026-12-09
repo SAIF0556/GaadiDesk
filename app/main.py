@@ -19,18 +19,17 @@ import yaml
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 
-from app.agent.pipeline import REPLY_LANG, Pipeline
+from app.agent.pipeline import Pipeline
 from app.agent.trace import Tracer
 from app.channels.webhook import make_webhook_router
 from app.channels.whatsapp_cloud import WhatsAppCloudAdapter
 from app.clients.portal import PortalClient
 from app.clients.ticketing import TicketingClient
-from app.contracts.schemas import ARMS, Lang
+from app.contracts.schemas import ARMS
 from app.conversation.service import ConversationService
 from app.db import open_db
 from app.kb.search import KnowledgeBase
 from app.maintenance import purge_expired_media
-from app.policy import templates
 from app.policy.approvals import ActionNotFound, AlreadyDecided, ApprovalService, NotApprover
 from app.policy.reply_guard import ReplyGuard
 from app.policy.rules import RuleEngine
@@ -177,16 +176,10 @@ def create_app(settings: Settings | None = None, *, sie=None, portal=None, ticke
             "possible_duplicate_of": inc.get("possible_duplicate_of")}
 
     def notify_decision(pa) -> None:
-        """Approve/reject from the UI: tell the group, quoting the request, and close the original incident."""
+        """Approve/reject from the UI: tell the group (the notice passes ReplyGuard), quoting the request, close the
+        original incident and write an APPROVAL_UI DecisionRecord (Pipeline.notify_ui_decision)."""
         try:
-            origin = svc.incident(pa.incident_id)
-            lang = REPLY_LANG.get(Lang(origin["language"]) if origin.get("language") else Lang.en, "en")
-            kind = {"EXECUTED": "approved", "REJECTED": "rejected", "FAILED": "approval_failed"}.get(pa.status)
-            if kind:
-                msgs = svc.messages(pa.incident_id)
-                svc.send_reply(pa.incident_id, templates.render(kind, lang), quote_wamid=msgs[-1].wamid if msgs else None,
-                               kind="approval_result")
-                svc.close(pa.incident_id)
+            pipeline.notify_ui_decision(pa)
         except Exception:  # noqa: BLE001
             log.exception("could not notify the group about %s", pa.action_id)
 
@@ -239,6 +232,19 @@ def create_app(settings: Settings | None = None, *, sie=None, portal=None, ticke
     def list_approvals(status: str | None = None):
         return [a.model_dump(mode="json") for a in reversed(approvals.list(status=status))]
 
+    # Approve / reject and /media need OPS_TOKEN. Unset, or left at the default in app/settings.py (in the repo, so no
+    # secret), there is no usable token and every request is refused until OPS_TOKEN is set in .env.
+    ops_secret = s.ops_token if s.ops_token != Settings.model_fields["ops_token"].default else ""
+    if not ops_secret:
+        log.warning("OPS_TOKEN is %s: approve / reject from the ops console and /media answer 401 until you set OPS_TOKEN"
+                    " in .env and restart the agent", "the public default from app/settings.py" if s.ops_token else "empty")
+
+    def _require_ops_token(x_ops_token: str | None) -> None:
+        """X-Ops-Token check for approve, reject and /media. Constant-time compare; fails closed without a usable token."""
+        import hmac
+        if not ops_secret or not x_ops_token or not hmac.compare_digest(x_ops_token.encode(), ops_secret.encode()):
+            raise HTTPException(401, "ops token required")
+
     def _decide(action_id: str, op: str, body: dict):
         who = body.get("approver_id", "")
         try:
@@ -254,11 +260,13 @@ def create_app(settings: Settings | None = None, *, sie=None, portal=None, ticke
         return pa.model_dump(mode="json")
 
     @app.post("/api/approvals/{action_id}/approve")
-    async def approve(action_id: str, request: Request):
+    async def approve(action_id: str, request: Request, x_ops_token: str | None = Header(default=None)):
+        _require_ops_token(x_ops_token)
         return _decide(action_id, "approve", await _json(request))
 
     @app.post("/api/approvals/{action_id}/reject")
-    async def reject(action_id: str, request: Request):
+    async def reject(action_id: str, request: Request, x_ops_token: str | None = Header(default=None)):
+        _require_ops_token(x_ops_token)
         return _decide(action_id, "reject", await _json(request))
 
     @app.get("/api/tickets")
@@ -282,8 +290,7 @@ def create_app(settings: Settings | None = None, *, sie=None, portal=None, ticke
 
     @app.get("/media/{asset_id}")
     def media(asset_id: str, x_ops_token: str | None = Header(default=None)):
-        if x_ops_token != s.ops_token:
-            raise HTTPException(401, "ops token required")
+        _require_ops_token(x_ops_token)  # raw uploads (licence or Aadhaar photos, invoices): never the public default
         r = db.one("SELECT local_path, mime_type FROM media_assets WHERE asset_id=?", (asset_id,))
         if not r or not r["local_path"] or not Path(r["local_path"]).exists():
             raise HTTPException(404, "no such media (or purged)")

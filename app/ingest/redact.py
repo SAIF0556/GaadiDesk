@@ -30,7 +30,8 @@ DL = re.compile(r"(?<![A-Za-z0-9])[A-Z]{2}[-\s]?\d{2}\s?(?:19|20)\d{2}\d{7}(?!\d
 AADHAAR = re.compile(r"(?<!\d)[2-9]\d{3}\s?\d{4}\s?\d{4}(?!\d)")
 BANK = re.compile(r"(?i)(?:a/c|acc(?:ount)?(?:\s*(?:no|number|num))?\.?|khata|खाता)[^0-9]{0,20}(\d{9,18})(?!\d)")
 AADHAAR_KW = re.compile(r"(?i)(?:aadhaa?r|adhar|uid|आधार)[^0-9]{0,20}([2-9]\d{3}\s?\d{4}\s?\d{4})(?!\d)")
-MOBILE = re.compile(r"(?<![\d])(?:\+?91[\-\s]?|0)?[6-9]\d{9}(?!\d)")
+# Not after our own id prefixes: hold ids 'act_' + 10 hex and media ids 'A-' + 10 hex are sometimes all digits.
+MOBILE = re.compile(r"(?<![\d])(?<!act_)(?<!A-)(?:\+?91[\-\s]?|0)?[6-9]\d{9}(?!\d)")
 
 
 def _digits(s: str) -> str:

@@ -13,3 +13,7 @@ traces/
 eval/results/dev*/
 eval/results/smoke/
 logs/
+# Demo recorder: the kept run state is for `make export` on this machine (copies of demo media, the SOP index, DBs);
+# the raw frames of a take are about 850 MB. Commit docs/media's video, script, timeline and screenshots only.
+docs/media/state/
+docs/media/raw/

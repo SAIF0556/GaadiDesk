@@ -1,0 +1,35 @@
+sequenceDiagram
+  %% Held-invoice approval path (demo case D5). Source for docs/architecture.md and approval.svg/png.
+  %% Re-render: uv run python docs/diagrams/render.py
+  autonumber
+  actor FA as Field agent
+  participant WA as WhatsApp group (simulator)
+  participant GD as GaadiDesk worker
+  participant PA as pending_actions (SQLite)
+  actor OP as Ops approver
+  participant FP as Mock Fleet Portal
+
+  FA->>WA: invoice PDF + "MH12QW4471 ka maintenance invoice ₹18,500 approve kar do"
+  WA->>GD: webhook, dedupe on wamid, burst buffer, worker
+  Note over GD: planner proposes approve_maintenance_invoice,<br/>rule R10 (money) holds it<br/>(R11 holds portal writes the same way)
+  GD->>PA: hold(): PENDING, key = hash(incident, type, target)
+  GD->>WA: held notice with Ref act_... (through the guard)
+  alt in chat
+    OP->>WA: "approve WO-311", quoting the held notice
+    WA->>GD: webhook, dedupe, burst buffer, worker
+    Note over GD: approve or reject words + quoted notice,<br/>sender listed in config/approvers.yaml
+  else in the ops UI
+    OP->>GD: POST /api/approvals/ID/approve
+  end
+  GD->>PA: BEGIN IMMEDIATE: still PENDING? set APPROVED
+  GD->>FP: approve_work_order(WO-311, Idempotency-Key)
+  FP-->>GD: result (a repeated key returns the first result)
+  GD->>PA: EXECUTED or FAILED + audit row, COMMIT
+  GD->>WA: result notice in the report's language, quoting (through the guard)
+  Note over GD: held incident closed<br/>(chat: DecisionRecord APPROVAL_CHAT)
+  opt the same approval again, or a second approver
+    OP->>WA: "approve" again
+    WA->>GD: webhook, dedupe, burst buffer, worker
+    GD->>PA: no longer PENDING: AlreadyDecided
+    GD->>WA: "already decided" notice, no second portal write
+  end

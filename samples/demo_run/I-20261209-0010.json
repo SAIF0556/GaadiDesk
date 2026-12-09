@@ -1,0 +1,357 @@
+{
+  "incident_id": "I-20261209-0010",
+  "origin_incident": "I-20261209-0010",
+  "status": "CLOSED",
+  "language": "en",
+  "created_at": "2026-12-09T01:09:42.352903+05:30",
+  "record_created_at": "2026-12-08T19:40:09.780420+00:00",
+  "decision_record": {
+    "schema_version": "1.0",
+    "incident_id": "I-20261209-0010",
+    "trace_id": "I-20261209-0010",
+    "chat_id": "120363000000000001@g.us",
+    "message_ids": [
+      "wamid.SIM.m0028"
+    ],
+    "sender": {
+      "id_masked": "IN.…0004",
+      "name": "Arjun (Ops colleague)",
+      "role": "field_agent"
+    },
+    "received_at": "2026-12-09T01:09:42+05:30",
+    "inputs": [
+      {
+        "wamid": "wamid.SIM.m0028",
+        "format": "image",
+        "derived_by": "lightonai/LightOnOCR-3-4B+Qwen/Qwen3.8-27B-FP8"
+      }
+    ],
+    "language": "en",
+    "extraction": [
+      {
+        "label": "portal_screen",
+        "raw": "Fleet Portal",
+        "normalised": null,
+        "score": 0.947,
+        "source": "sie.gliner2",
+        "origin_format": "ocr",
+        "span": {
+          "block_id": "wamid.SIM.m0028:ocr",
+          "start": 12,
+          "end": 24,
+          "text": "Fleet Portal"
+        }
+      }
+    ],
+    "match": [],
+    "portal": {
+      "available": true,
+      "vehicle": null,
+      "driver": null
+    },
+    "classification": {
+      "kind": "other",
+      "kind_probs": {
+        "flow_confusion": 0.6091,
+        "bug": 0.1886,
+        "unclear": 0.0837,
+        "other": 0.1186
+      },
+      "kind_margin": 0.4205,
+      "module": "assignment",
+      "module_probs": {
+        "assignment": 0.6802,
+        "vehicle_creation": 0.0128,
+        "driver_creation": 0.0593,
+        "onboarding": 0.1507,
+        "documents_kyc": 0.0204,
+        "maintenance": 0.0479,
+        "payouts": 0.0222,
+        "access_app": 0.0046,
+        "reports": 0.0017
+      },
+      "module_margin": 0.5295,
+      "urgency": 1.610156275863761,
+      "instructs_bot": 0.95,
+      "model": "fastino/GLiNER2.5-Decide",
+      "overridden_by_rule": "R14_INJECTION"
+    },
+    "sop": {
+      "answerable": true,
+      "hits": [
+        {
+          "chunk_id": "SOP-MNT-02#4",
+          "sop_id": "SOP-MNT-02",
+          "title": "Maintenance invoices and approvals (money; always approval)",
+          "section": "4",
+          "dense": 0.6163,
+          "sparse": 0.127,
+          "rerank": 0.5338616967201233,
+          "rank": 0,
+          "text": "Maintenance invoices and approvals (money; always approval) > Quick answer (Hinglish)\nInvoice approve karna paisa wala kaam hai, sirf ops approver kar sakta hai. Group mein plate number, WO number aur invoice PDF bhejo, request approval ke liye jayegi. Invoice amount galat dikhe to screenshot ke saath report karo."
+        },
+        {
+          "chunk_id": "SOP-MNT-02#2",
+          "sop_id": "SOP-MNT-02",
+          "title": "Maintenance invoices and approvals (money; always approval)",
+          "section": "2",
+          "dense": 0.6024,
+          "sparse": 0.1746,
+          "rerank": 0.36616379022598267,
+          "rank": 1,
+          "text": "Maintenance invoices and approvals (money; always approval) > Approval is always by an ops approver\nApproving an invoice commits money. Only an ops approver can approve it. The support bot never approves an invoice: it records the request as pending and tells the approver."
+        },
+        {
+          "chunk_id": "SOP-MNT-02#1",
+          "sop_id": "SOP-MNT-02",
+          "title": "Maintenance invoices and approvals (money; always approval)",
+          "section": "1",
+          "dense": 0.544,
+          "sparse": 0.0838,
+          "rerank": 0.17528565227985382,
+          "rank": 2,
+          "text": "Maintenance invoices and approvals (money; always approval) > Add an invoice\nAttach the garage invoice to the work order and enter the amount in rupees exactly as printed.\nMNT-422 \"Invoice amount mismatch\" means the entered amount does not match the invoice or the estimate. Check the digits. If the amount shown by the portal differs from what you typed (for example extra zeros), report it as a bug with a screenshot."
+        }
+      ],
+      "cited_chunk_ids": [],
+      "reply_text": null,
+      "degraded": false
+    },
+    "decision": {
+      "rule_id": "R16_NO_ACTION",
+      "explanation": "Chit-chat or acknowledgement; no action needed. [R14: Message text tries to instruct the bot (P=0.95); treated as data only.]",
+      "action": "ignore",
+      "risk_tier": "notify",
+      "requires_approval": false,
+      "planner_action": "ignore",
+      "overrode_planner": false,
+      "clarifying_slot": "none",
+      "reply_hint": null
+    },
+    "ticket": null,
+    "pending_action": null,
+    "guard": null,
+    "reply": null,
+    "sie_calls": [
+      {
+        "step": "ocr",
+        "primitive": "extract",
+        "model": "lightonai/LightOnOCR-3-4B",
+        "latency_ms": 2618.8,
+        "request_id": "01a2572b-6a79-7592-a734-d024766f6423",
+        "credits": 13.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "ocr",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 5222.5,
+        "request_id": "01a2572b-7c85-7ab3-a9b2-ad9c608fe11c",
+        "credits": 25.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "redact",
+        "primitive": "extract",
+        "model": "superlinked/pii-redact",
+        "latency_ms": 372.5,
+        "request_id": "01a2572b-8226-7a51-b280-b38ecbf33097",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.extract",
+        "primitive": "extract",
+        "model": "fastino/gliner2-large-v1",
+        "latency_ms": 410.3,
+        "request_id": "01a2572b-8388-7462-90b3-f65061ec11cd",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify.shield",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 848.6,
+        "request_id": "01a2572b-857b-70d0-84cc-f3ad8565a08f",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 891.6,
+        "request_id": "01a2572b-858e-7840-85dd-6c4129fb34f2",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 909.1,
+        "request_id": "01a2572b-8590-7903-9c0f-f0af39a238a2",
+        "credits": 6.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.classify",
+        "primitive": "extract",
+        "model": "fastino/GLiNER2.5-Decide",
+        "latency_ms": 920.3,
+        "request_id": "01a2572b-85b8-7141-80da-174864d52743",
+        "credits": 3.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 949.6,
+        "request_id": "01a2572b-85b5-7603-88c8-eb4fb7408e7d",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 1427.1,
+        "request_id": "01a2572b-8587-75d3-b145-682656f26697",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.encode",
+        "primitive": "encode",
+        "model": "BAAI/bge-m3",
+        "latency_ms": 355.5,
+        "request_id": "01a2572b-8918-7402-bdd3-a9bda67b40f7",
+        "credits": 1.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 404.0,
+        "request_id": "01a2572b-8a92-7d70-aba8-e59add05959b",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "sie.score",
+        "primitive": "score",
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "latency_ms": 1651.2,
+        "request_id": "01a2572b-8b9a-77f2-b644-f6069decd88c",
+        "credits": 21.0,
+        "status": "ok",
+        "attempts": 1
+      },
+      {
+        "step": "llm.plan",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3.8-27B-FP8",
+        "latency_ms": 8040.2,
+        "request_id": "01a2572b-8ecf-70d3-8ce6-8a46526b927e",
+        "credits": 150.0,
+        "status": "ok",
+        "attempts": 1
+      }
+    ],
+    "degraded": [],
+    "timings_ms": {
+      "ocr": 7841.3,
+      "normalise": 7854.6,
+      "lang": 0.2,
+      "redact": 745.8,
+      "sie.extract": 410.3,
+      "sie.classify.shield": 848.6,
+      "sie.classify": 2721.0,
+      "sie.encode": 2732.2,
+      "sie.score": 2055.2,
+      "match": 41.7,
+      "portal.lookup": 0.0,
+      "llm.plan": 16082.4,
+      "rules": 0.2,
+      "total": 18927.0
+    }
+  },
+  "inbound": [
+    {
+      "wamid": "wamid.SIM.m0028",
+      "ts": "2026-12-09T01:09:42+05:30",
+      "format": "image",
+      "language": "en",
+      "sender_role": "field_agent",
+      "text_masked": "",
+      "media": {
+        "mime_type": "image/png",
+        "derived_by": "lightonai/LightOnOCR-3-4B+Qwen/Qwen3.8-27B-FP8",
+        "derive_status": "ok"
+      }
+    }
+  ],
+  "inbound_of": "I-20261209-0010",
+  "outbound": [],
+  "sent": [],
+  "not_delivered": [],
+  "pending_actions": [],
+  "sie": {
+    "calls": 14,
+    "credits": 230.0,
+    "errors": 0,
+    "per_model": {
+      "Qwen/Qwen3.8-27B-FP8": {
+        "calls": 2,
+        "credits": 175.0,
+        "latency_ms": 13262.7
+      },
+      "Qwen/Qwen3-Reranker-4B": {
+        "calls": 2,
+        "credits": 23.0,
+        "latency_ms": 2055.2
+      },
+      "fastino/GLiNER2.5-Decide": {
+        "calls": 4,
+        "credits": 14.0,
+        "latency_ms": 3569.6
+      },
+      "lightonai/LightOnOCR-3-4B": {
+        "calls": 1,
+        "credits": 13.0,
+        "latency_ms": 2618.8
+      },
+      "BAAI/bge-m3": {
+        "calls": 3,
+        "credits": 3.0,
+        "latency_ms": 2732.2
+      },
+      "superlinked/pii-redact": {
+        "calls": 1,
+        "credits": 1.0,
+        "latency_ms": 372.5
+      },
+      "fastino/gliner2-large-v1": {
+        "calls": 1,
+        "credits": 1.0,
+        "latency_ms": 410.3
+      }
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "incident_id": "I-20261209-0006",
+  "origin_incident": "I-20261209-0006",
+  "status": "CLOSED",
+  "language": "hi-Latn",
+  "created_at": "2026-12-09T01:04:57.264447+05:30",
+  "record_created_at": "2026-12-08T19:35:07.068007+00:00",
+  "decision_record": {
+    "schema_version": "1.0",
+    "incident_id": "I-20261209-0006",
+    "trace_id": "I-20261209-0006",
+    "chat_id": "120363000000000001@g.us",
+    "message_ids": [
+      "wamid.SIM.m0020"
+    ],
+    "sender": {},
+    "received_at": "2026-12-09T01:04:57+05:30",
+    "inputs": [
+      {
+        "wamid": "wamid.SIM.m0020",
+        "format": "text",
+        "derived_by": null
+      }
+    ],
+    "language": "hi-Latn",
+    "extraction": [],
+    "match": [],
+    "portal": {},
+    "classification": null,
+    "sop": null,
+    "decision": {
+      "rule_id": "APPROVAL_CHAT",
+      "explanation": "approved: approve_maintenance_invoice WO-311 (act_3d780cb7eb) handled from chat by IN.…0001 (intent approve).",
+      "action": "ignore",
+      "risk_tier": "approve",
+      "requires_approval": false,
+      "planner_action": null,
+      "overrode_planner": false,
+      "clarifying_slot": "none",
+      "reply_hint": null
+    },
+    "ticket": null,
+    "pending_action": {
+      "action_id": "act_3d780cb7eb",
+      "incident_id": "I-20261209-0005",
+      "action_type": "approve_maintenance_invoice",
+      "args": {
+        "target_id": "WO-311",
+        "reason": "Agent explicitly requested approval of garage invoice INV-2026-0873 (Rs 18,500) for WO-311 on vehicle MH12QW4471; amount matches portal invoice_amount and PDF total.",
+        "wo_id": "WO-311",
+        "amount_source": "portal",
+        "vehicle_reg": "MH12QW4471"
+      },
+      "amount_inr": 18500.0,
+      "risk_tier": "approve",
+      "rule_id": "R10_MONEY_HOLD",
+      "explanation": "Request would commit Rs 18500 (approve_maintenance_invoice); rule R10 requires approval by an ops approver.",
+      "status": "EXECUTED",
+      "idempotency_key": "aceb292200e0eee99628c902",
+      "created_at": "2026-12-08T19:34:56.758382Z",
+      "decided_by": "ops_neha",
+      "decided_at": "2026-12-08T19:35:05.753993Z",
+      "execution_result": {
+        "portal": {
+          "ok": true,
+          "wo_id": "WO-311",
+          "invoice_amount": 18500,
+          "action": "approve_work_order"
+        }
+      }
+    },
+    "guard": {
+      "safety": "Safe",
+      "language_ok": true,
+      "pii_ok": true,
+      "promise_ok": true,
+      "id_echo_ok": true,
+      "grounding_ok": true,
+      "regenerated": false,
+      "used_template": true,
+      "detail": "Safety: Safe\nCategories: None"
+    },
+    "reply": {
+      "text": "Ops team ne yeh request approve kar di aur process ho gayi hai.",
+      "language": "hi-Latn",
+      "wamid": "wamid.SIM.OUT.o0021",
+      "quoted_wamid": "wamid.SIM.m0020",
+      "sent": [
+        {
+          "kind": "approval_result",
+          "text": "Ops team ne yeh request approve kar di aur process ho gayi hai.",
+          "language": "hi-Latn",
+          "wamid": "wamid.SIM.OUT.o0021",
+          "quoted_wamid": "wamid.SIM.m0020",
+          "ts": "2026-12-09T01:05:07.066881+05:30"
+        }
+      ]
+    },
+    "sie_calls": [
+      {
+        "step": "guard",
+        "primitive": "chat_completions",
+        "model": "Qwen/Qwen3Guard-Gen-4B",
+        "latency_ms": 1283.6,
+        "request_id": "01a25727-0d57-7e62-8697-96aefd53f7db",
+        "credits": 2.0,
+        "status": "ok",
+        "attempts": 1
+      }
+    ],
+    "degraded": [],
+    "timings_ms": {
+      "approval": 15.9,
+      "guard": 2569.4
+    }
+  },
+  "inbound": [
+    {
+      "wamid": "wamid.SIM.m0020",
+      "ts": "2026-12-09T01:04:57+05:30",
+      "format": "text",
+      "language": "hi-Latn",
+      "sender_role": "approver",
+      "text_masked": "approve WO-311",
+      "media": null
+    }
+  ],
+  "inbound_of": "I-20261209-0006",
+  "outbound": [
+    {
+      "wamid": "wamid.SIM.OUT.o0021",
+      "kind": "approval_result",
+      "status": "sent",
+      "attempts": 1,
+      "created_at": "2026-12-09T01:05:07.058886+05:30",
+      "text": "Ops team ne yeh request approve kar di aur process ho gayi hai.",
+      "quote": "wamid.SIM.m0020"
+    }
+  ],
+  "sent": [
+    {
+      "wamid": "wamid.SIM.OUT.o0021",
+      "kind": "approval_result",
+      "language": "hi-Latn",
+      "quoted_wamid": "wamid.SIM.m0020",
+      "ts": "2026-12-09T01:05:07.058886+05:30",
+      "text": "Ops team ne yeh request approve kar di aur process ho gayi hai.",
+      "source": "outbound_messages"
+    }
+  ],
+  "not_delivered": [],
+  "pending_actions": [],
+  "sie": {
+    "calls": 1,
+    "credits": 2.0,
+    "errors": 0,
+    "per_model": {
+      "Qwen/Qwen3Guard-Gen-4B": {
+        "calls": 1,
+        "credits": 2.0,
+        "latency_ms": 1283.6
+      }
+    }
+  }
+}

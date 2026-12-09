@@ -1,0 +1,160 @@
+<!doctype html>
+<!-- GaadiDesk architecture, simplified for a 16:9 slide. Render: uv run python docs/diagrams/render.py architecture-slide.html
+     Every model name below is the id in config/sie_models.yaml; the detailed, code-checked version is docs/architecture.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GaadiDesk architecture (slide)</title>
+<style>
+  :root {
+    --ink: #0f172a; --muted: #475569; --line: #475569;
+    --code-bg: #eef2f7; --code-bd: #64748b;
+    --sie-bg: #dbeafe;  --sie-bd: #2563eb;
+    --llm-bg: #ffedd5;  --llm-bd: #ea580c;
+    --dec-bg: #dcfce7;  --dec-bd: #16a34a;
+    --hum-bg: #fef9c3;  --hum-bd: #ca8a04;
+    --gate-bd: #1e3a8a;
+  }
+  html, body { margin: 0; background: #ffffff; }
+  #frame {
+    width: 1920px; height: 1080px; box-sizing: border-box; padding: 40px 40px 34px;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); background: #ffffff;
+    display: flex; flex-direction: column;
+  }
+  h1 { font-size: 46px; margin: 0; letter-spacing: -0.5px; }
+  .sub { font-size: 25px; color: var(--muted); margin: 10px 0 0; }
+  .sub b { color: var(--ink); }
+  .flow { display: flex; align-items: stretch; margin-top: 34px; gap: 0; flex: 0 0 auto; }
+  .col {
+    flex: 1 1 0; min-width: 0; border-radius: 14px; border: 2px solid var(--code-bd); background: #f8fafc;
+    padding: 16px 9px 16px; display: flex; flex-direction: column; gap: 15px;
+  }
+  .col h2 { font-size: 27px; margin: 0 0 2px; text-align: center; line-height: 1.15; }
+  .col h2 small { display: block; font-size: 18px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+  .item {
+    border-radius: 9px; border: 1.5px solid var(--code-bd); background: var(--code-bg);
+    font-size: 21px; line-height: 1.25; padding: 13px 7px; text-align: center;
+  }
+  .item b { display: block; font-size: 21px; }
+  .item span { display: block; font-size: 18.5px; color: #1e293b; margin-top: 2px; }
+  .m { white-space: nowrap; }
+  .item span span { display: inline; margin: 0; font-size: inherit; }
+  .gate .item.guard b { font-size: 19.5px; letter-spacing: -0.2px; }
+  .sie .item { background: var(--sie-bg); border-color: var(--sie-bd); }
+  .col.sie { border-color: var(--sie-bd); }
+  .col.llm { border-color: var(--llm-bd); border-width: 3px; }
+  .llm .item { background: var(--llm-bg); border-color: var(--llm-bd); }
+  .col.dec { border-color: var(--dec-bd); border-width: 3px; }
+  .dec .item.rule { background: var(--dec-bg); border-color: var(--dec-bd); border-width: 2.5px; }
+  .item.hold { background: var(--hum-bg); border-color: var(--hum-bd); }
+  .col.gate { border-color: var(--gate-bd); border-width: 4px; }
+  .gate .item.guard { background: var(--sie-bg); border-color: var(--gate-bd); border-width: 3px; }
+  .arrow { flex: 0 0 30px; display: flex; align-items: center; justify-content: center; }
+  .arrow svg { width: 30px; height: 30px; }
+  .tag { font-size: 16px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--muted);
+         text-align: center; margin-top: -4px; }
+  .approval {
+    margin-top: 28px; border-radius: 14px; border: 2px solid var(--hum-bd); background: var(--hum-bg);
+    padding: 20px 22px; font-size: 21px; line-height: 1.35; display: flex; align-items: center; gap: 18px;
+  }
+  .approval .label { font-weight: 700; white-space: nowrap; }
+  .approval .steps { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .approval .steps span { white-space: nowrap; }
+  .approval .steps i { font-style: normal; color: var(--muted); }
+  .foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; }
+  .legend { display: flex; gap: 14px; font-size: 18px; flex-wrap: nowrap; }
+  .chip { border-radius: 7px; padding: 5px 11px; border: 2px solid; white-space: nowrap; }
+  .chip.sie { background: var(--sie-bg); border-color: var(--sie-bd); }
+  .chip.code { background: var(--code-bg); border-color: var(--code-bd); }
+  .chip.llm { background: var(--llm-bg); border-color: var(--llm-bd); }
+  .chip.dec { background: var(--dec-bg); border-color: var(--dec-bd); }
+  .chip.hum { background: var(--hum-bg); border-color: var(--hum-bd); }
+  .chip.gate { background: var(--sie-bg); border-color: var(--gate-bd); border-width: 3px; }
+  .measured { font-size: 17px; color: var(--muted); text-align: right; line-height: 1.35; max-width: 820px; }
+</style>
+</head>
+<body>
+<div id="frame">
+  <h1>GaadiDesk: one WhatsApp report, end to end</h1>
+  <p class="sub">SIE models read and rank. <b>An LLM proposes, deterministic code decides</b>, and a guard checks every message before it is sent.</p>
+
+  <div class="flow">
+    <div class="col">
+      <h2>WhatsApp in<small>code</small></h2>
+      <div class="item"><b>Field agents' group</b><span>text, screenshots, PDFs, voice notes</span></div>
+      <div class="item"><b>Webhook, 200 fast</b><span>dedupe on wamid</span></div>
+      <div class="item"><b>Burst buffer</b><span>8 s of quiet (30 s in prod) = one incident</span></div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 34 30"><path d="M2 15 H26 M18 6 L28 15 L18 24" fill="none" stroke="#475569" stroke-width="3.5"/></svg></div>
+    <div class="col sie">
+      <h2>Read<small>SIE models</small></h2>
+      <div class="item"><b>Screenshot OCR</b><span class="m">LightOnOCR-3-4B</span></div>
+      <div class="item"><b>PDF</b><span class="m">docling:ocr</span></div>
+      <div class="item"><b>Voice note</b><span class="m">whisper-large-v3-turbo</span></div>
+      <div class="item"><b>Mask PII</b><span>regex first + <span class="m">pii-redact</span></span></div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 34 30"><path d="M2 15 H26 M18 6 L28 15 L18 24" fill="none" stroke="#475569" stroke-width="3.5"/></svg></div>
+    <div class="col sie">
+      <h2>Understand<small>SIE models, in parallel</small></h2>
+      <div class="item"><b>Plates, IDs, errors</b><span>regex + <span class="m">gliner2-large-v1</span></span></div>
+      <div class="item"><b>Bug or how-to, module</b><span class="m">GLiNER2.5-Decide</span></div>
+      <div class="item"><b>SOP passages</b><span><span class="m">bge-m3</span>, then <span class="m">Qwen3-Reranker-4B</span></span></div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 34 30"><path d="M2 15 H26 M18 6 L28 15 L18 24" fill="none" stroke="#475569" stroke-width="3.5"/></svg></div>
+    <div class="col">
+      <h2>Ground<small>code + Fleet Portal</small></h2>
+      <div class="item"><b>Match the ID</b><span>OCR-aware edit distance against the portal</span></div>
+      <div class="item"><b>Not sure? Ask</b><span>below 0.90 or too close: never a guessed vehicle</span></div>
+      <div class="item"><b>Portal state</b><span>assignment, work orders, documents</span></div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 34 30"><path d="M2 15 H26 M18 6 L28 15 L18 24" fill="none" stroke="#475569" stroke-width="3.5"/></svg></div>
+    <div class="col llm">
+      <h2>LLM proposes<small class="m">Qwen3.8-27B on SIE</small></h2>
+      <div class="item"><b>Bounded planner</b><span>up to 4 read-only tool calls</span></div>
+      <div class="item"><b>One proposal</b><span>an action + a draft reply, or nothing</span></div>
+      <div class="tag">cannot act on its own</div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 34 30"><path d="M2 15 H26 M18 6 L28 15 L18 24" fill="none" stroke="#475569" stroke-width="3.5"/></svg></div>
+    <div class="col dec">
+      <h2>Code decides<small>rule table R00-R16</small></h2>
+      <div class="item rule"><b>Accept, override, hold or block</b></div>
+      <div class="item"><b>SOP answer</b><span>with the cited passage</span></div>
+      <div class="item"><b>Ticket</b><span>to the owning pod, repeats merged</span></div>
+      <div class="item"><b>One question</b><span>fixed template</span></div>
+      <div class="item hold"><b>Hold for approver</b><span>money, portal writes</span></div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 34 30"><path d="M2 15 H26 M18 6 L28 15 L18 24" fill="none" stroke="#475569" stroke-width="3.5"/></svg></div>
+    <div class="col gate">
+      <h2>Guard gate<small>every outgoing message</small></h2>
+      <div class="item guard"><b class="m">Qwen3Guard-Gen-4B</b><span>+ language, PII, promise, ID-echo, grounding checks</span></div>
+      <div class="item"><b>Fails? Fail closed</b><span>safe template + ticket; fails again: nothing sent</span></div>
+      <div class="item"><b>Reply</b><span>in the sender's language, quoting them</span></div>
+      <div class="item"><b>Decision record</b><span>JSON + SIE trace and ledger</span></div>
+    </div>
+  </div>
+
+  <div class="approval">
+    <div class="label">Approval path</div>
+    <div class="steps">
+      <span>held action</span><i>&#8594;</i>
+      <span>a listed approver replies "approve", quoting the notice</span><i>&#8594;</i>
+      <span>one DB transaction + Idempotency-Key: the portal write runs once</span><i>&#8594;</i>
+      <span>result, through the guard</span>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="legend">
+      <span class="chip sie">SIE model call</span>
+      <span class="chip code">deterministic code</span>
+      <span class="chip llm">LLM proposes only</span>
+      <span class="chip dec">code decides</span>
+      <span class="chip hum">human approver</span>
+      <span class="chip gate">guard gate</span>
+    </div>
+    <div class="measured">On the 60 development messages: about 14 SIE calls and 226 credits per message,
+      80% of the credits on Qwen3.8-27B (almost all planner calls); p50 14.6 s, p95 29.8 s end to end.</div>
+  </div>
+</div>
+</body>
+</html>

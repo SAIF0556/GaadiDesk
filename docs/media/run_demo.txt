@@ -1,0 +1,14 @@
+{"name":"demo","messages":13}
+OK   I-20261209-0001 Ravi (Pune field): 'MH01EW6115 assign nahi ho rahi, error aa' -> R08_BUG_TICKET raise_ticket | 'Maine pod-allocation team ke paas ticket PA-0142 bana diya hai.'
+OK   I-20261209-0002 Sunita (Delhi onboarding): 'पोर्टल पर यह गाड़ी सर्च में नहीं आ रही' -> R08_BUG_TICKET raise_ticket | 'मैंने pod-triage-humans टीम के पास टिकट TH-0142 बना दिया है।'
+OK   I-20261209-0003 Imran (Bengaluru hub): '(media)' -> R08_BUG_TICKET raise_ticket | 'Maine pod-allocation team ke paas ticket PA-0143 bana diya hai.'
+OK   I-20261209-0004 Ravi (Pune field): 'MH12QW4471 assign nahi ho rahi, ASN-423 ' -> R05_KNOWN_USER_ERROR reply_sop | 'ASN-423 ka matlab hai gaadi abhi maintenance mein hai, ye bug nahi hai. *MH12QW4471* par o'
+DIFF I-20261209-0005 Ravi (Pune field): '(media)' -> R10_MONEY_HOLD hold_for_approval | 'Is request ke liye ops team ki approval chahiye. Unhe bhej diya gaya hai; abhi kuch change'
+       - kind flow_confusion != other
+OK   I-20261209-0006 Neha (Ops lead): 'approve WO-311' -> APPROVAL_CHAT ignore | 'Ops team ne yeh request approve kar di aur process ho gayi hai.'
+OK   I-20261209-0007 Sunita (Delhi onboarding): 'KA05MJ9999 ka RC upload nahi ho raha' -> R02_NO_MATCH ask_clarification | 'KA05MJ9999 portal mein nahi mila. Kripya number check karke dobara bhejein.'
+OK   I-20261209-0008 Arjun (Ops colleague): 'How do I move a vehicle from one driver ' -> R06_SOP_ANSWER reply_sop | "To move a vehicle between drivers: open the vehicle card, press End assignment (set today'"
+OK   I-20261209-0009 Imran (Bengaluru hub): 'same issue, 6115 wali gaadi' -> R09_DEDUPE raise_ticket | 'Note kar liya. Yeh ticket PA-0142 se jod diya gaya hai, jis par team pehle se kaam kar rah'
+OK   I-20261209-0010 Arjun (Ops colleague): '(media)' -> R16_NO_ACTION ignore
+
+1 incident(s) differ from expectation
